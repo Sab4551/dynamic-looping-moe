@@ -73,7 +73,7 @@ A Systems Architecture and Validation Plan\par}
 \begin{abstract}
 \noindent Fixed-depth looped Mixture-of-Experts (MoE) models now operate in the 700B--3.6T parameter regime, yet per-token dynamic looping has only been demonstrated on 118M--8B dense models and one 26.4B MoE whose per-token early exit regressed to $0.84\times$ wall-clock throughput on ShareGPT. Moving from fixed-depth to per-token dynamic looping on a 220,000-GPU pipeline-parallel (PP) cluster running BF16/NVFP4 mixed precision breaks five hardware invariants simultaneously: static PP microbatch timing, MoE expert-parallel (EP) all-to-all token batch thresholds, KV-cache writer-depth consistency, multi-loop FP4 activation scale bounds, and bitwise trainer--rollout parity in reinforcement learning (RL).
 
-This paper is a \emph{systems design and validation architecture}, not an empirical cluster report. We separate verified published results (2024--December 2026) from untested engineering proposals. First, we derive a symbolic analytical cost model establishing the exact break-even conditions under which per-token early exit beats or loses to fixed-depth execution as a function of mean depth $\bar{k}/K_{\max}$, MoE coda check cost, shrinking-batch EP latency, and pipeline bubble fraction $\beta$. Second, we catalog the concrete failure regimes where fixed-depth or per-request looping remains superior. Third, we specify a two-phase deployment architecture: \textbf{Phase 1} combines verified production components (per-request loop dial, prefill/decode decoupling, cyclic/ping-pong PP, NVFP4 boundary guards, bitwise-identical RL execution, and balanced async-RL node ratios); \textbf{Phase 2} introduces two explicitly \emph{untested} engineering proposals for the two remaining unsolved global gaps---a \textbf{Fixed-Slot Cyclic Pipeline Queue (FS-CPQ)} and \textbf{Two-Stage Frozen-Backbone Exit-Switch RL (TS-FB-ESRL)}. We conclude with a five-gate falsifiable validation ladder and quantitative kill criteria required before committing a frontier-scale run, supported by a seeded Pre-Gate discrete-event queue simulation of FS-CPQ and a single-GPU decode-only microbenchmark of the FS-CPQ slot-refill mechanism on \texttt{ByteDance/Ouro-2.6B} (Tesla T4, FP16). On this small dense model the learned exit gate exits late ($\mathbb{E}[k]=3.41$ of 4 loops), and eager PyTorch KV-row copies make FS-CPQ slightly slower than static $K_{\max}{=}4$ execution ($0.86$--$0.97\times$), while the $10\%$ new-token reservation floor removes admission-starvation steps ($3/29$ to $0/29$). No multi-node cluster measurement is claimed.
+This paper is a \emph{systems design and validation architecture}, not an empirical cluster report. We separate verified published results (2024--December 2026) from untested engineering proposals. First, we derive a symbolic analytical cost model establishing the exact break-even conditions under which per-token early exit beats or loses to fixed-depth execution as a function of mean depth $\bar{k}/K_{\max}$, MoE coda check cost, shrinking-batch EP latency, and pipeline bubble fraction $\beta$. Second, we catalog the concrete failure regimes where fixed-depth or per-request looping remains superior. Third, we specify a two-phase deployment architecture: \textbf{Phase 1} combines verified production components (per-request loop dial, prefill/decode decoupling, cyclic/ping-pong PP, NVFP4 boundary guards, bitwise-identical RL execution, and balanced async-RL node ratios); \textbf{Phase 2} introduces two explicitly \emph{untested} engineering proposals for the two remaining unsolved global gaps---a \textbf{Fixed-Slot Cyclic Pipeline Queue (FS-CPQ)} and \textbf{Two-Stage Frozen-Backbone Exit-Switch RL (TS-FB-ESRL)}. We conclude with a five-gate falsifiable validation ladder and quantitative kill criteria required before committing a frontier-scale run, supported by a seeded Pre-Gate discrete-event queue simulation of FS-CPQ, a single-GPU decode-only microbenchmark of the FS-CPQ slot-refill mechanism on \texttt{ByteDance/Ouro-2.6B} (Tesla T4, FP16), a real-question GSM8K check, and live Tesla T4 power and energy measurements. On this small dense model the learned exit gate exits late ($\mathbb{E}[k]=3.41$ of 4 loops), and eager PyTorch KV-row copies make FS-CPQ slightly slower than static $K_{\max}{=}4$ execution ($0.86$--$0.97\times$), while the $10\%$ new-token reservation floor removes admission-starvation steps ($3/29$ to $0/29$). On 50 real GSM8K test questions, adaptive exit at $\tau{=}0.7$ matches Fixed 4-loop accuracy ($40/50 = 80.0\%$) at a mean chosen depth of $3.50$ ($12.5\%$ fewer chosen loops), although Ouro's default code still computes all 4 loops. In decode-only serving on real GSM8K prefixes at $B{=}64$, FS-CPQ gives $+7.2\%$ throughput and $20.8\%$ lower step P99 latency than Static $K_{\max}{=}4$, but every served token ran to depth 4. Live power sampling shows the T4 drawing $61.30$--$63.41$\,W ($87.6$--$90.6\%$ of its $70.0$\,W limit) even one question at a time; at $B{=}64$ FS-CPQ uses $0.4112$\,J per token, $11.4\%$ less than Static ($0.4641$\,J), at similar mean power. The $10\%$ reservation removes starvation but costs throughput and energy. No multi-node cluster measurement is claimed.
 \end{abstract}
 \noindent\rule{\textwidth}{0.6pt}
 \vspace{4pt}
@@ -93,7 +93,7 @@ Turning that target into wall-clock savings on 220,000 GPUs is a systems problem
 \end{enumerate}
 
 \paragraph{Epistemic Scope.}
-We report \emph{zero} physical multi-node GPU cluster runs and \emph{zero} fabricated hardware wall-clock benchmarks. The executable artifacts we report are a deterministic, seeded Pre-Gate discrete-event queue simulation of FS-CPQ in abstract pipeline ticks (Section~\ref{sec:gate0_sim}) and one real but deliberately narrow single-GPU, decode-only microbenchmark of FS-CPQ slot refill on the public 2.67B dense looped model \texttt{ByteDance/Ouro-2.6B} on a Tesla T4 (Section~\ref{sec:t4_check}); that microbenchmark is not a multi-node Gate~1 result. Throughout this paper we maintain a strict three-way partition:
+We report \emph{zero} physical multi-node GPU cluster runs and \emph{zero} fabricated hardware wall-clock benchmarks. The executable artifacts we report are a deterministic, seeded Pre-Gate discrete-event queue simulation of FS-CPQ in abstract pipeline ticks (Section~\ref{sec:gate0_sim}) and real but deliberately narrow single-GPU measurements on the public 2.67B dense looped model \texttt{ByteDance/Ouro-2.6B} on a Tesla T4: a decode-only microbenchmark of FS-CPQ slot refill (Section~\ref{sec:t4_check}), a real-question GSM8K accuracy and serving check (Section~\ref{sec:gate2_gsm8k}), and live GPU power and energy readings (Section~\ref{sec:gate2b_power}); none of these is a multi-node Gate~1 result. Throughout this paper we maintain a strict three-way partition:
 \begin{itemize}
   \item \textbf{Verified empirical results:} Published metrics (2024--December~2026) cited with exact arXiv/venue identifiers, model scale, dense vs.\ MoE architecture, and wall-clock vs.\ FLOP distinctions (Section~\ref{sec:evidence}).
   \item \textbf{Analytical cost model and failure boundaries:} Purely symbolic equations and boundary checks identifying where dynamic looping wins or loses mechanically (Sections~\ref{sec:cost}--\ref{sec:failures}).
@@ -614,33 +614,174 @@ $B$ & \textbf{Scheduler} & \textbf{tok/s} & \textbf{vs.\ Static} & \textbf{vs.\ 
 
 \paragraph{Finding 2: the single-GPU T4 result is consistent with the break-even condition.} Because $\mathbb{E}[k]=3.41$ of 4 leaves only $1.17\times$ headroom, and because this prototype moves KV-cache rows with eager PyTorch \texttt{index\_copy\_} routing across all 48 layers at every step, the per-step copy overhead consumes that headroom. FS-CPQ trailed Static $K_{\max}{=}4$ at every batch size: $0.86\times$ at $B{=}16$, $0.94\times$ at $B{=}32$, and $0.97\times$ at $B{=}64$. At $B{=}64$, FS-CPQ beat Naive Barrier by $1.08\times$ ($182.6$ vs.\ $169.7$ tok/s) and had the lowest mean latency ($786.1$\,ms vs.\ $848.8$\,ms for Static and $932.4$\,ms for Naive Barrier). This matches the break-even inequalities of Section~\ref{sec:cost} (Eqs.~\eqref{eq:breakeven_post} and~\eqref{eq:breakeven_pre}) and the failure regimes of Section~\ref{sec:failures}: a net throughput gain over static batching requires either zero-copy C++/CUDA paged-attention slot pointer tables, or a stronger early-exit skew with $K_{\max}/\mathbb{E}[k]$ well above $1.17\times$, or both.
 
-\paragraph{Reproducible artifacts.} Four companion files are supplied as supplementary material:
+\paragraph{Reproducible artifacts.}
+The companion files are supplied as supplementary material:
 \begin{itemize}
   \item \texttt{sim\_fscpq\_gate0.py}: the Pre-Gate discrete-event queue simulation;
   \item \texttt{verify\_equations.py}: the symbolic and numerical equation checks;
-  \item \texttt{colab\_fscpq\_ouro26b\_gate1.ipynb}: the Tesla T4 notebook;
-  \item \texttt{gate1\_t4\_results.json}: the raw Tesla T4 measurements.
+  \item \texttt{colab\_fscpq\_ouro26b\_gate1.ipynb}: the Tesla T4 notebook for the slot-refill check;
+  \item \texttt{gate1\_t4\_results.json}: the raw Tesla T4 measurements of Section~\ref{sec:t4_check};
+  \item \texttt{colab\_ouro26b\_gsm8k\_eval.ipynb}: the GSM8K accuracy and serving notebook (Section~\ref{sec:gate2_gsm8k});
+  \item \texttt{gate2\_gsm8k\_results.json} and \texttt{gate2\_gsm8k\_chart\_clean.png}: the raw GSM8K measurements and Figure~\ref{fig:gsm8k};
+  \item \texttt{colab\_power\_cell\_v2.py}: the live GPU power-sampling cell (Section~\ref{sec:gate2b_power});
+  \item \texttt{gate2\_power\_results.json} and \texttt{gate2\_power\_chart\_clean.png}: the raw power and energy measurements and Figure~\ref{fig:power}.
 \end{itemize}
 
-All four companion files are available in the public GitHub repository:\\ \url{https://github.com/Sab4551/dynamic-looping-moe}.
+All Gate~1, Gate~2 GSM8K and Gate~2B power artifacts, together with the paper PDF and its LaTeX source, are published in the public GitHub repository:\\ \url{https://github.com/Sab4551/dynamic-looping-moe}.
+
+\subsection{Gate 2: Real GSM8K Questions---Accuracy versus Loop Depth and Batched Serving}
+\label{sec:gate2_gsm8k}
+
+The single-GPU check in Section~\ref{sec:t4_check} used 32 hand-built easy and hard prompts. This follow-up repeats the measurement on \emph{real} questions: \texttt{ByteDance/Ouro-2.6B} in FP16 on one NVIDIA Tesla T4, evaluated on the first 50 questions of the \texttt{openai/gsm8k} test split (indices 0--49) with a 2-shot prompt, greedy decoding, \texttt{max\_new\_tokens}${=}$256 and \texttt{seed=42}. \textbf{Naming and scope:} ``Gate~2'' here is the label of the experiment files (\texttt{gate2\_gsm8k\_results.json}); it is a single-GPU check and is \emph{not} the prospective multi-node Gate~2 of Table~\ref{tab:gates} (ragged KV writer-depth integrity), which remains untested. As in Section~\ref{sec:t4_check}, there is no pipeline or expert parallelism and no multi-node communication.
+
+\paragraph{Accuracy versus loop depth.} The same 50 questions were answered in four modes. Fixed 1 and Fixed 2 set Ouro's \texttt{total\_ut\_steps} to 1 or 2, so only that many loop steps are computed; Fixed 4 is the model default; Adaptive exit ($\tau{=}0.7$) uses Ouro's own cumulative-exit rule. Table~\ref{tab:gsm8k_acc} and Figure~\ref{fig:gsm8k}a report the results.
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.08}
+\caption{GSM8K exact-match accuracy versus loop depth on 50 real test questions (\texttt{ByteDance/Ouro-2.6B}, FP16, Tesla T4, 2-shot, greedy decoding, \texttt{seed=42}; data from \texttt{gate2\_gsm8k\_results.json}). The adaptive depth is the depth the exit gate \emph{chooses}; Ouro's own forward pass still computes all 4 loop steps.}
+\label{tab:gsm8k_acc}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Mode} & \textbf{Correct} & \textbf{Accuracy} & \textbf{Mean chosen} & \textbf{Generated} & \textbf{tok/s} & \textbf{P99 latency} \\
+ & & & \textbf{depth / token} & \textbf{tokens} & & \textbf{(ms)} \\
+\midrule
+Fixed 1 loop & $16/50$ & $32.0\%$ & $1.00$ & $4{,}811$ & $14.86$ & $16{,}961$ \\
+Fixed 2 loops & $33/50$ & $66.0\%$ & $2.00$ & $6{,}234$ & $7.67$ & $33{,}567$ \\
+Fixed 4 loops & $40/50$ & $80.0\%$ & $4.00$ & $6{,}310$ & $3.89$ & $65{,}075$ \\
+Adaptive exit ($\tau{=}0.7$) & $40/50$ & $80.0\%$ & $3.50$ & $6{,}310$ & $3.90$ & $65{,}028$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Accuracy rises with loop depth: $32.0\%$ at 1 loop, $66.0\%$ at 2 loops and $80.0\%$ at 4 loops. Adaptive exit at $\tau{=}0.7$ matches Fixed 4 exactly ($40/50 = 80.0\%$, and the same $6{,}310$ generated tokens) at a mean chosen depth of $3.498$ per generated token, i.e.\ $12.5\%$ fewer chosen loops at exact iso-accuracy. Of the $6{,}310$ adaptive tokens, $3{,}166$ chose depth 3 and $3{,}144$ chose depth 4; none chose depth 1 or 2. \textbf{Caveat:} Ouro's own forward pass runs \texttt{for current\_ut in range(self.total\_ut\_steps)} and only \emph{selects} the hidden state of the exit step for the logits, so the chosen depth is not skipped compute. This is visible in the single-request speed: Adaptive exit ran at $3.90$ tok/s with P99 latency $65{,}028$\,ms, essentially identical to Fixed 4 ($3.89$ tok/s, $65{,}075$\,ms). The $12.5\%$ is therefore an accuracy-preserving depth reduction that a scheduler could exploit, not a measured wall-clock saving of the default model code (Figure~\ref{fig:gsm8k}b).
+
+\paragraph{Batched serving on real GSM8K prompt prefixes.} The decode-only slot-refill benchmark of Section~\ref{sec:t4_check} was rerun unchanged, except that the prefix KV bank (prefix length 32) was built from the 50 real GSM8K prompts. The 256 decode jobs were drawn from those prompts (\texttt{seed=42}); each batch size used one discarded warmup and 3 timed trials. The step-by-step loop matched Ouro's own forward pass within $0.0234375$ (hidden states) and $0.015625$ (exit gate) in FP16. Table~\ref{tab:gsm8k_serving} reports all three batch sizes.
+
+\begin{table}[H]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.08}
+\caption{Single-GPU decode-only batched serving on real GSM8K prompt prefixes (Tesla T4, \texttt{ByteDance/Ouro-2.6B}, FP16, $\tau{=}0.7$, 256 decode jobs, mean $\pm$ sample std over 3 trials; data from \texttt{gate2\_gsm8k\_results.json}). ``vs.\ Static'' is the ratio of mean throughput. All 256 jobs ran to depth 4 (see text).}
+\label{tab:gsm8k_serving}
+\begin{tabular}{@{}clcccccc@{}}
+\toprule
+$B$ & \textbf{Scheduler} & \textbf{tok/s} & \textbf{vs.\ Static} & \textbf{Step P99} & \textbf{Token P99} & \textbf{Starvation} & \textbf{Peak VRAM} \\
+ & & & & \textbf{(ms)} & \textbf{(ms)} & \textbf{steps} & \textbf{(GB)} \\
+\midrule
+\multirow{4}{*}{16} & Static $K_{\max}{=}4$ & $53.1 \pm 2.2$ & $1.00\times$ & $123.7$ & $4{,}959.5$ & $48$ & $8.95$ \\
+ & Naive Barrier & $52.8 \pm 3.9$ & $0.99\times$ & $114.0$ & $5{,}304.1$ & $48$ & $8.95$ \\
+ & FS-CPQ & $53.8 \pm 4.9$ & $1.01\times$ & $119.1$ & $5{,}316.3$ & $45$ & $9.36$ \\
+ & FS-CPQ + 10\% reservation & $39.9 \pm 0.5$ & $0.75\times$ & $159.7$ & $6{,}351.9$ & $\mathbf{0}$ & $9.36$ \\
+\addlinespace[2pt]
+\multirow{4}{*}{32} & Static $K_{\max}{=}4$ & $95.2 \pm 7.2$ & $1.00\times$ & $136.7$ & $2{,}847.8$ & $24$ & $9.99$ \\
+ & Naive Barrier & $102.1 \pm 1.2$ & $1.07\times$ & $115.6$ & $2{,}540.8$ & $24$ & $9.99$ \\
+ & FS-CPQ & $100.1 \pm 9.2$ & $1.05\times$ & $139.7$ & $2{,}862.2$ & $21$ & $10.40$ \\
+ & FS-CPQ + 10\% reservation & $71.2 \pm 5.7$ & $0.75\times$ & $168.7$ & $3{,}796.6$ & $\mathbf{0}$ & $10.40$ \\
+\addlinespace[2pt]
+\multirow{4}{*}{64} & Static $K_{\max}{=}4$ & $162.2 \pm 7.6$ & $1.00\times$ & $187.4$ & $1{,}669.4$ & $12$ & $12.08$ \\
+ & Naive Barrier & $162.8 \pm 5.0$ & $1.00\times$ & $170.4$ & $1{,}629.3$ & $12$ & $12.08$ \\
+ & FS-CPQ & $173.9 \pm 1.2$ & $\mathbf{1.07\times}$ & $\mathbf{148.4}$ & $\mathbf{1{,}479.6}$ & $9$ & $12.48$ \\
+ & FS-CPQ + 10\% reservation & $108.5 \pm 11.2$ & $0.67\times$ & $250.9$ & $2{,}602.6$ & $\mathbf{0}$ & $12.48$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At $B{=}64$, FS-CPQ reached $173.9 \pm 1.2$ tok/s versus $162.2 \pm 7.6$ tok/s for Static $K_{\max}{=}4$: $+7.2\%$ throughput, with step P99 latency lower by $20.8\%$ ($148.4$ vs.\ $187.4$\,ms) and token P99 latency lower by $11.4\%$ ($1{,}479.6$ vs.\ $1{,}669.4$\,ms) (Figure~\ref{fig:gsm8k}c). At smaller batches the throughput differences are small: FS-CPQ was $+1.2\%$ at $B{=}16$ and $+5.1\%$ at $B{=}32$ versus Static, and at $B{=}32$ Naive Barrier was the fastest scheduler ($102.1$ tok/s).
+
+\textbf{Important qualification.} On these real GSM8K prefixes, the first decode token of every one of the 50 prompts chose depth 4 at $\tau{=}0.7$, and every trial of every scheduler recorded the depth histogram $[0,0,0,0,256]$. There was therefore \emph{no} early-exit depth variation in this serving run, and the $+7.2\%$ at $B{=}64$ cannot be attributed to freed slots from early-exiting tokens; it is a measured scheduling difference on a uniform-depth workload. This differs from Section~\ref{sec:t4_check}, where the hand-built prompts gave $\mathbb{E}[k]=3.41$ and FS-CPQ trailed Static ($0.97\times$ at $B{=}64$).
+
+The $10\%$ new-token reservation removed starvation completely: $0$ starvation steps at $B{=}16$, $32$ and $64$, versus $48$, $24$ and $12$ for Static and Naive Barrier and $45$, $21$ and $9$ for plain FS-CPQ. The cost is throughput: with the reservation, FS-CPQ reached $39.9$, $71.2$ and $108.5$ tok/s, which is $25.0\%$, $25.3\%$ and $33.1\%$ below Static, and at $B{=}64$ its step P99 rose to $250.9$\,ms. Zero starvation is therefore a real trade-off at this scale, not a free guarantee.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{gate2_gsm8k_chart_clean.png}
+  \caption{Gate 2 real-question check on GSM8K (\texttt{ByteDance/Ouro-2.6B}, FP16, Tesla T4; data from \texttt{gate2\_gsm8k\_results.json}). \textbf{(a)} Exact-match accuracy on 50 GSM8K test questions: $16/50$ ($32.0\%$), $33/50$ ($66.0\%$), $40/50$ ($80.0\%$) and $40/50$ ($80.0\%$) for Fixed 1, Fixed 2, Fixed 4 and Adaptive exit ($\tau{=}0.7$); the adaptive gate chose a mean depth of $3.50$ of 4 loops. \textbf{(b)} Single-request generation speed and P99 per-question latency. Because Ouro's default code computes all 4 loops and only selects the exit-step hidden state, Adaptive exit ($3.90$ tok/s) is no faster than Fixed 4 ($3.89$ tok/s). \textbf{(c)} Decode-only batched serving on real GSM8K prompt prefixes at $B{=}64$: FS-CPQ gives $+7.2\%$ throughput and $-20.8\%$ step P99 versus Static $K_{\max}{=}4$, while the $10\%$ reservation trades throughput for $0$ starvation steps. All serving jobs ran to depth 4.}
+  \label{fig:gsm8k}
+\end{figure}
+
+\subsection{Gate 2B: Live Tesla T4 GPU Power and Energy}
+\label{sec:gate2b_power}
+
+To see how the schedulers use GPU power, board power was sampled live during the same \texttt{ByteDance/Ouro-2.6B} FP16 workloads on the Tesla T4, using \texttt{nvidia-smi} power readings every $0.05$\,s (20\,Hz). The sustained power limit was $70.0$\,W and the idle baseline was $30.38$\,W. Energy is mean power times wall-clock duration. As above, ``Gate~2B'' is the experiment label, and this is a single-GPU measurement, not a rack-level or multi-node result.
+
+\paragraph{One question at a time.} The first 3 GSM8K questions were answered sequentially, one at a time, in each of the four modes (Table~\ref{tab:power_single}).
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.08}
+\caption{Live Tesla T4 power while answering GSM8K questions one at a time (first 3 questions, \texttt{ByteDance/Ouro-2.6B}, FP16, 20\,Hz sampling, $70.0$\,W limit, $30.38$\,W idle; data from \texttt{gate2\_power\_results.json}).}
+\label{tab:power_single}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Mode} & \textbf{Mean power} & \textbf{\% of limit} & \textbf{Peak power} & \textbf{Mean GPU} & \textbf{J / question} & \textbf{J / token} \\
+ & \textbf{(W)} & & \textbf{(W)} & \textbf{util.\ (\%)} & & \\
+\midrule
+Fixed 1 loop & $61.30$ & $87.6\%$ & $90.81$ & $38.2$ & $345.22$ & $4.8623$ \\
+Fixed 2 loops & $62.37$ & $89.1\%$ & $76.56$ & $38.6$ & $738.33$ & $9.8883$ \\
+Fixed 4 loops & $63.04$ & $90.1\%$ & $77.25$ & $38.4$ & $2{,}452.06$ & $20.0988$ \\
+Adaptive exit ($\tau{=}0.7$) & $63.41$ & $90.6\%$ & $104.68$ & $39.0$ & $2{,}421.11$ & $19.8452$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Even one question at a time, the GPU drew $61.30$--$63.41$\,W, or $87.6$--$90.6\%$ of its $70.0$\,W limit, while \texttt{nvidia-smi} reported mean GPU utilization of only $38.2$--$39.0\%$. In this memory-bandwidth-bound decode regime, reading the model weights from memory keeps the power draw close to the limit even when the compute units look underused, so utilization readings alone mislead about real power draw. Adaptive exit used $2{,}421.11$\,J per question versus $2{,}452.06$\,J for Fixed 4, a saving of only about $1.3\%$, consistent with the default Ouro code still computing all 4 loops. The energy benefit of dynamic looping therefore has to come from serving many requests together, where freed slots can be refilled.
+
+\paragraph{Batched serving at $B{=}64$.} Each scheduler ran 5 timed trials of the 256-job GSM8K-prefix decode workload at $B{=}64$ under continuous power sampling (Table~\ref{tab:power_b64}, Figure~\ref{fig:power}).
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.08}
+\caption{Live Tesla T4 power and energy for decode-only batched serving at $B{=}64$ (5 trials, $1{,}280$ decoded tokens per scheduler; data from \texttt{gate2\_power\_results.json}). Changes are relative to Static $K_{\max}{=}4$. Throughput here is measured while power sampling runs and is not directly comparable with Table~\ref{tab:gsm8k_serving}.}
+\label{tab:power_b64}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Scheduler} & \textbf{Mean power} & \textbf{Peak power} & \textbf{tok/s} & \textbf{vs.\ Static} & \textbf{J / token} & \textbf{vs.\ Static} \\
+ & \textbf{(W)} & \textbf{(W)} & & & & \\
+\midrule
+Static $K_{\max}{=}4$ & $66.94$ & $89.25$ & $144.24$ & --- & $0.4641$ & --- \\
+Naive Barrier & $65.48$ & $87.53$ & $139.56$ & $-3.2\%$ & $0.4692$ & $+1.1\%$ \\
+FS-CPQ & $65.85$ & $82.57$ & $\mathbf{160.16}$ & $\mathbf{+11.0\%}$ & $\mathbf{0.4112}$ & $\mathbf{-11.4\%}$ \\
+FS-CPQ + 10\% reservation & $60.76$ & $78.08$ & $91.89$ & $-36.3\%$ & $0.6612$ & $+42.5\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All four schedulers drew similar mean power, $60.76$--$66.94$\,W. FS-CPQ drew $65.85$\,W on average, close to Static ($66.94$\,W) and Naive Barrier ($65.48$\,W), but produced $160.16$ tok/s versus $144.24$ tok/s for Static, and used $0.4112$\,J per token versus $0.4641$\,J for Static ($-11.4\%$) and $0.4692$\,J for Naive Barrier ($-12.4\%$). Because the GPU draws nearly the same power either way, the throughput gain turns the same power into more tokens and less energy per token. FS-CPQ also had the lowest peak of the three unreserved schedulers ($82.57$\,W versus $89.25$\,W and $87.53$\,W). The $10\%$ reservation drew the least power ($60.76$\,W mean, $78.08$\,W peak) but delivered only $91.89$ tok/s, so its energy per token rose to $0.6612$\,J ($+42.5\%$ versus Static). As in the serving results above, the zero-starvation guarantee costs energy at this scale. Sampled peaks exceed the $70.0$\,W sustained limit for short periods; they are instantaneous readings, not sustained power.
+
+\paragraph{Inference MFU versus live power.} Standard inference model FLOPs utilization (MFU) is $2 \times N_{\text{params}} \times \text{loops} \times \text{tok/s}$, divided by the GPU's peak FLOP/s. With $N_{\text{params}} = 2{,}667{,}974{,}657$ (\texttt{gate2\_gsm8k\_results.json}) and the Tesla T4 FP16 Tensor Core peak of $65$\,TFLOPS, the one-question-at-a-time runs ($B{=}1$) reach only $0.10\%$ MFU in all four modes ($12.61$, $6.31$, $3.14$ and $3.20$\,tok/s at $1$, $2$, $4$ and $4$ executed loops), while live GPU power drew $61.30$--$63.41$\,W, or $87.6$--$90.6\%$ of the $70.0$\,W sustained limit. For the batched runs at $B{=}64$ (4 loops), Static $K_{\max}{=}4$ reaches $4.74\%$ MFU ($144.24$\,tok/s) at $95.6\%$ of the limit ($66.94$\,W); Naive Barrier $4.58\%$ MFU ($139.56$\,tok/s) at $93.5\%$ ($65.48$\,W); FS-CPQ $5.26\%$ MFU ($160.16$\,tok/s) at $94.1\%$ ($65.85$\,W); and FS-CPQ with the $10\%$ reservation $3.02\%$ MFU ($91.89$\,tok/s) at $86.8\%$ ($60.76$\,W). This quantifies why a naive FLOPs or MFU reading vastly understates real power utilization in memory-bandwidth-bound inference: the GPU draws $87$--$96\%$ of its sustained power limit while delivering at most about $5\%$ of its peak math throughput.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{gate2_power_chart_clean.png}
+  \caption{Gate 2B live Tesla T4 power and energy at $B{=}64$ (decode-only serving on real GSM8K prompt prefixes, \texttt{ByteDance/Ouro-2.6B}, FP16, 20\,Hz sampling; data from \texttt{gate2\_power\_results.json}). \textbf{Left:} mean and peak GPU power per scheduler, with the $70$\,W sustained limit (dashed) and the $30.4$\,W idle baseline (dotted). Mean power is similar for all schedulers ($60.8$--$66.9$\,W). \textbf{Right:} energy per decoded token. FS-CPQ uses $0.411$\,J/token, $11.4\%$ less than Static $K_{\max}{=}4$ ($0.464$\,J) and $12.4\%$ less than Naive Barrier ($0.469$\,J); FS-CPQ with the $10\%$ reservation uses $0.661$\,J/token ($+42.5\%$) because of its lower throughput.}
+  \label{fig:power}
+\end{figure}
 
 \subsection{Power-Envelope, Hardware Reliability, and Orthogonal Speculation Notes}
 Three operational constraints at 220,000-GPU scale merit explicit instrumentation during Gates~1--3:
 \begin{itemize}
-  \item \textbf{Rack power headroom (124\,kW / 136\,kW MaxP).} Operating at 91\% of rack power ceiling leaves only 12\,kW of headroom per rack across $\sim 3{,}056$ NVL72 racks ($\sim 379$\,MW total). Naive variable-depth batching induces synchronized compute/idle swings across PP stages that create $di/dt$ power oscillations. FS-CPQ's constant $[B_{\text{slot}}, d]$ tensor contract is hypothesized to act as a power-smoothing invariant; verify directly via rack PDU telemetry in Gate~1.
+  \item \textbf{Rack power headroom (124\,kW / 136\,kW MaxP).} Operating at 91\% of rack power ceiling leaves only 12\,kW of headroom per rack across $\sim 3{,}056$ NVL72 racks ($\sim 379$\,MW total). Naive variable-depth batching induces synchronized compute/idle swings across PP stages that create $di/dt$ power oscillations. FS-CPQ's constant $[B_{\text{slot}}, d]$ tensor contract is hypothesized to act as a power-smoothing invariant; verify directly via rack PDU telemetry in Gate~1. The single-GPU readings in Section~\ref{sec:gate2b_power} show a high decode power floor on one T4, but they do not measure rack-level swings.
   \item \textbf{Silent Data Corruption (SDC) at 220k GPUs.} In a 35M GPU-hour production deployment, AEGIS~\cite{aegis2026} (OSDI '26) detected 18 real SDC incidents and 13 faulty GPUs at 0.86\% overhead. A 20-day, 220,000-GPU run accumulates $\sim 105.6\text{M}$ GPU-hours ($\sim 3\times$ AEGIS's observation window). Under looped execution, a single silent bit-flip inside a shared-weight block compounds across all $K_{\max}$ passes; online cSensor--cVerifier SDC checking~\cite{aegis2026} should be treated as mandatory cluster hygiene for both Phase~1 and Phase~2.
   \item \textbf{Orthogonal speculative loop decoding.} PackLoop (row-packed self-speculative decoding across concurrency 1--192, median $1.25\times$, up to $1.76\times$, exact outputs)~\cite{packloop2026}, LoopMax ($10.1\text{--}14.3\times$ on H200 at concurrency 1--16)~\cite{loopmax2026}, LoopFill ($5.13\text{--}5.85\times$)~\cite{loopfill2026}, and Floodgates ($7.5\times$ at $B{=}1$, $1.9\times$ at max batch)~\cite{floodgates2026} accelerate decode orthogonally to dynamic depth, though all published results remain on 1.4B--3.5B dense models and require separate MoE verification.
 \end{itemize}
 
 
 \paragraph{Limitations.}
-No multi-node FS-CPQ or TS-FB-ESRL cluster measurement has been run yet, so every multi-node gate in Table~\ref{tab:gates} remains a prospective engineering test. The Pre-Gate discrete-event simulator measures abstract pipeline ticks and assumes a saturated new-token arrival queue. The single-GPU T4 check (Section~\ref{sec:t4_check}) is decode-only ($P_{\text{loop}}{=}1$), runs in eager PyTorch, and uses a 2.67B dense looped model rather than a trillion-parameter MoE with C++/CUDA paged-attention kernels. The $>3\times$ trainer-memory reduction estimated for TS-FB-ESRL is an analytical bound, not a measured training run.
+No multi-node FS-CPQ or TS-FB-ESRL cluster measurement has been run yet, so every multi-node gate in Table~\ref{tab:gates} remains a prospective engineering test. The Pre-Gate discrete-event simulator measures abstract pipeline ticks and assumes a saturated new-token arrival queue. The single-GPU T4 checks (Sections~\ref{sec:t4_check}, \ref{sec:gate2_gsm8k} and~\ref{sec:gate2b_power}) are decode-only ($P_{\text{loop}}{=}1$), run in eager PyTorch, and use a 2.67B dense looped model rather than a trillion-parameter MoE with C++/CUDA paged-attention kernels. The GSM8K accuracy check uses 50 questions, so each question is 2 accuracy points. In the GSM8K-prefix serving run every decode job ran to depth 4, so its FS-CPQ throughput gain does not demonstrate savings from early exit. Answering one question at a time, adaptive exit saved only about $1.3\%$ energy per question, because the GPU power floor stays high and Ouro's default code computes all 4 loops. The $10\%$ reservation removes starvation but lowers throughput and raises energy per token ($0.6612$ vs.\ $0.4641$\,J at $B{=}64$). Power was sampled on one T4 with \texttt{nvidia-smi} at 20\,Hz, not with rack telemetry. The $>3\times$ trainer-memory reduction estimated for TS-FB-ESRL is an analytical bound, not a measured training run.
 
 \section{Disclosures and Editorial Statements}
 \label{sec:disclosures}
 
 \paragraph{AI Assistance \& Verification Disclosure.}
-\textbf{Yes.} An AI system (Grok Bot) was used to assist with the worldwide literature sweep (arXiv, X, GitHub, and technical blogs through December~26, 2026), technical synthesis, symbolic equation checking, adversarial peer-review auditing, and manuscript preparation. Potential failure modes and limitations of AI-assisted synthesis include incomplete coverage of unpublished proprietary lab stacks, reliance on small-to-medium-scale empirical proxies where trillion-scale measurements do not exist publicly, and the risk of misattributing architectural claims. To mitigate these risks, every cited arXiv/venue identifier, author list, verbatim title, model scale, empirical metric, and algebraic derivation in this manuscript was independently verified against primary public sources (and numerically checked via Python scripts), and all untested systems proposals (FS-CPQ and TS-FB-ESRL) are explicitly labeled as engineering hypotheses paired with a reproducible Pre-Gate discrete-event queue simulation (\texttt{sim\_fscpq\_gate0.py}, abstract ticks only), a single-GPU decode-only Tesla T4 microbenchmark on \texttt{ByteDance/Ouro-2.6B} (Section~\ref{sec:t4_check}, reported with its negative throughput result), and falsifiable hardware kill criteria rather than physical multi-node GPU cluster results.
+\textbf{Yes.} An AI system (Grok Bot) was used to assist with the worldwide literature sweep (arXiv, X, GitHub, and technical blogs through December~26, 2026), technical synthesis, symbolic equation checking, adversarial peer-review auditing, and manuscript preparation. Potential failure modes and limitations of AI-assisted synthesis include incomplete coverage of unpublished proprietary lab stacks, reliance on small-to-medium-scale empirical proxies where trillion-scale measurements do not exist publicly, and the risk of misattributing architectural claims. To mitigate these risks, every cited arXiv/venue identifier, author list, verbatim title, model scale, empirical metric, and algebraic derivation in this manuscript was independently verified against primary public sources (and numerically checked via Python scripts), and all untested systems proposals (FS-CPQ and TS-FB-ESRL) are explicitly labeled as engineering hypotheses paired with a reproducible Pre-Gate discrete-event queue simulation (\texttt{sim\_fscpq\_gate0.py}, abstract ticks only), single-GPU Tesla T4 measurements on \texttt{ByteDance/Ouro-2.6B} (Section~\ref{sec:t4_check}, reported with its negative throughput result; the GSM8K check in Section~\ref{sec:gate2_gsm8k}; and the live power and energy readings in Section~\ref{sec:gate2b_power}), and falsifiable hardware kill criteria rather than physical multi-node GPU cluster results.
 
 \paragraph{Conflicts of Interest.}
 The author declares no competing financial or non-financial interests.

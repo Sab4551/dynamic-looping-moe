@@ -5,9 +5,9 @@
 **Email:** [sabrann735@gmail.com](mailto:sabrann735@gmail.com)  
 **Date:** December 26, 2026
 
-This repository holds the paper, LaTeX source, figures, verification scripts, Pre-Gate queue simulator, and the single-GPU Tesla T4 decode reality check for the manuscript above.
+This repository holds the paper, LaTeX source, figures, verification scripts, Pre-Gate queue simulator, and the single-GPU Tesla T4 measurements for the manuscript above: the Gate 1 decode slot-refill check, the Gate 2 GSM8K accuracy and serving check, and the Gate 2B live GPU power and energy check.
 
-The paper is a systems design and validation architecture. It reports a seeded Pre-Gate discrete-event queue simulation of Fixed-Slot Cyclic Pipeline Queue (FS-CPQ) in abstract pipeline ticks, plus one real single-GPU, decode-only microbenchmark of FS-CPQ slot refill on `ByteDance/Ouro-2.6B`. No multi-node cluster measurement is claimed.
+The paper is a systems design and validation architecture. It reports a seeded Pre-Gate discrete-event queue simulation of Fixed-Slot Cyclic Pipeline Queue (FS-CPQ) in abstract pipeline ticks, plus real single-GPU, decode-only measurements on `ByteDance/Ouro-2.6B`: the Gate 1 FS-CPQ slot-refill check, the Gate 2 check on 50 real GSM8K questions, and the Gate 2B live GPU power and energy check. No multi-node cluster measurement is claimed.
 
 ## Repository contents
 
@@ -23,6 +23,13 @@ The paper is a systems design and validation architecture. It reports a seeded P
 | [`colab_fscpq_ouro26b_gate1.ipynb`](colab_fscpq_ouro26b_gate1.ipynb) | Self-contained Google Colab T4 GPU benchmark notebook for `ByteDance/Ouro-2.6B` |
 | [`gate1_t4_results.json`](gate1_t4_results.json) | Raw JSON measurements from the Tesla T4 GPU run on `ByteDance/Ouro-2.6B` |
 | [`gate1_t4_chart.png`](gate1_t4_chart.png) | Summary PNG chart from the Tesla T4 GPU run |
+| [`colab_ouro26b_gsm8k_eval.ipynb`](colab_ouro26b_gsm8k_eval.ipynb) | Google Colab T4 notebook for the Gate 2 GSM8K accuracy and batched-serving check (Section 7.3) |
+| [`gate2_gsm8k_results.json`](gate2_gsm8k_results.json) | Raw JSON measurements from the Gate 2 GSM8K run |
+| [`gate2_gsm8k_chart_clean.png`](gate2_gsm8k_chart_clean.png) | Clean summary chart of the Gate 2 GSM8K run (Figure 6) |
+| [`gate2_gsm8k_chart.png`](gate2_gsm8k_chart.png) | Earlier version of the Gate 2 GSM8K chart |
+| [`colab_power_cell_v2.py`](colab_power_cell_v2.py) | Live Tesla T4 power-sampling cell for the Gate 2B check (Section 7.4) |
+| [`gate2_power_results.json`](gate2_power_results.json) | Raw JSON measurements from the Gate 2B live power run |
+| [`gate2_power_chart_clean.png`](gate2_power_chart_clean.png) | Clean summary chart of the Gate 2B live power run (Figure 7) |
 | [`README.md`](README.md) | This file |
 | [`.gitignore`](.gitignore) | Ignore rules for Python caches, macOS metadata, and LaTeX build artifacts |
 
@@ -50,7 +57,30 @@ The recorded run used `ByteDance/Ouro-2.6B`, FP16, a single Tesla T4 GPU, decode
 
 ![Tesla T4 decode reality check summary](gate1_t4_chart.png)
 
+## Gate 2: 50 real GSM8K questions
+
+The recorded run used `ByteDance/Ouro-2.6B`, FP16, a single Tesla T4 GPU, greedy decoding, 2-shot prompting, and the first 50 GSM8K test questions. Raw measurements are in [`gate2_gsm8k_results.json`](gate2_gsm8k_results.json).
+
+- Exact-match accuracy: `16/50` (32.0%) at Fixed 1 loop, `33/50` (66.0%) at Fixed 2 loops, `40/50` (80.0%) at Fixed 4 loops, and `40/50` (80.0%) with Adaptive exit (`tau=0.7`), which chose a mean depth of 3.50 of 4 loops.
+- Adaptive exit holds the Fixed 4 accuracy with 12.5% fewer chosen loops, but Ouro's default code still computes all 4 loops and only selects the exit-step hidden state, so Adaptive exit (3.90 tok/s) is no faster than Fixed 4 (3.89 tok/s) for one question at a time.
+- Decode-only batched serving on real GSM8K prompt prefixes at `B=64`: FS-CPQ reached `173.9 ± 1.2 tok/s` versus `162.2 ± 7.6 tok/s` for Static `K_max=4` (+7.2%), with step P99 20.8% lower and token P99 11.4% lower. Every job ran to depth 4, so this gain is a measured scheduling difference, not freed slots from early-exiting tokens. FS-CPQ with the 10% reservation had 0 starvation steps but lower throughput.
+
+![Gate 2 GSM8K accuracy and serving summary](gate2_gsm8k_chart_clean.png)
+
+## Gate 2B: live Tesla T4 GPU power, energy, and inference MFU
+
+Board power was sampled live with `nvidia-smi` every 0.05 s (20 Hz) during the same `ByteDance/Ouro-2.6B` FP16 workloads. The sustained power limit was 70.0 W and the idle baseline was 30.38 W. Raw measurements are in [`gate2_power_results.json`](gate2_power_results.json), and the sampling cell is [`colab_power_cell_v2.py`](colab_power_cell_v2.py).
+
+- One question at a time: mean power was 61.30–63.41 W (87.6–90.6% of the 70.0 W limit) while `nvidia-smi` reported mean GPU utilization of only 38.2–39.0%.
+- Batched serving at `B=64`: FS-CPQ reached 160.16 tok/s versus 144.24 tok/s for Static (+11.0%) and used 0.4112 J/token versus 0.4641 J/token for Static (-11.4%) and 0.4692 J/token for Naive Barrier (-12.4%). FS-CPQ with the 10% reservation used 0.6612 J/token (+42.5%).
+- Inference MFU versus live power, using `2 × N_params × loops × tok/s` with `N_params = 2,667,974,657` and the T4 FP16 Tensor Core peak of 65 TFLOPS:
+  - One question at a time (`B=1`): 0.10% MFU in all four modes (12.61, 6.31, 3.14 and 3.20 tok/s at 1, 2, 4 and 4 executed loops), while live power drew 87.6–90.6% of the 70.0 W limit.
+  - `B=64`, 4 loops: Static 4.74% MFU (144.24 tok/s) at 95.6% of the limit (66.94 W); Naive Barrier 4.58% MFU (139.56 tok/s) at 93.5% (65.48 W); FS-CPQ 5.26% MFU (160.16 tok/s) at 94.1% (65.85 W); FS-CPQ + 10% reservation 3.02% MFU (91.89 tok/s) at 86.8% (60.76 W).
+  - A naive FLOPs or MFU reading therefore vastly understates real power utilization in memory-bandwidth-bound inference.
+
+![Gate 2B live Tesla T4 power and energy summary](gate2_power_chart_clean.png)
+
 ## License
 
-- Paper and figures (`trillion-scale-dynamic-looping-moe.pdf`, `trillion-scale-dynamic-looping-moe.tex`, `fig3_breakeven.pdf`, `fig4_gate0_sim.pdf`, `fig5_t4_ouro.pdf`, `gate1_t4_chart.png`): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
-- Code scripts and notebook (`verify_equations.py`, `sim_fscpq_gate0.py`, `colab_fscpq_ouro26b_gate1.ipynb`): [MIT](https://opensource.org/licenses/MIT)
+- Paper and figures (`trillion-scale-dynamic-looping-moe.pdf`, `trillion-scale-dynamic-looping-moe.tex`, `fig3_breakeven.pdf`, `fig4_gate0_sim.pdf`, `fig5_t4_ouro.pdf`, `gate1_t4_chart.png`, `gate2_gsm8k_chart.png`, `gate2_gsm8k_chart_clean.png`, `gate2_power_chart_clean.png`): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- Code scripts and notebook (`verify_equations.py`, `sim_fscpq_gate0.py`, `colab_fscpq_ouro26b_gate1.ipynb`, `colab_ouro26b_gsm8k_eval.ipynb`, `colab_power_cell_v2.py`): [MIT](https://opensource.org/licenses/MIT)
