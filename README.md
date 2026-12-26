@@ -5,9 +5,7 @@
 **Email:** [sabrann735@gmail.com](mailto:sabrann735@gmail.com)  
 **Date:** December 26, 2026
 
-This repository holds the paper, LaTeX source, figures, verification scripts, Pre-Gate queue simulator, and the hardware measurements for the manuscript above: the Gate 1 decode slot-refill check, the Gate 2 GSM8K accuracy and serving check, the Gate 2B live Tesla T4 power and energy check, the live Modal H100 and B200 hardware validation, and the 4× NVIDIA H200 multi-GPU rack-power stability check.
-
-The paper is a systems design and validation architecture. It reports a seeded Pre-Gate discrete-event queue simulation of Fixed-Slot Cyclic Pipeline Queue (FS-CPQ) in abstract pipeline ticks, plus real decode-only measurements on `ByteDance/Ouro-2.6B`: the Gate 1 FS-CPQ slot-refill check, the Gate 2 check on 50 real GSM8K questions, the Gate 2B live GPU power and energy check, the live H100/B200 validation, and the 4× H200 multi-GPU power-stability check. No multi-node cluster measurement is claimed.
+This repository holds the paper, source, figures, simulators, and hardware measurements for `ByteDance/Ouro-2.6B` on Tesla T4, H100, 4× H200, and B200. No multi-node cluster measurement is claimed.
 
 ## Repository contents
 
@@ -38,6 +36,12 @@ The paper is a systems design and validation architecture. It reports a seeded P
 | [`benchmarks/modal_p1_h200/modal_p1_multi_h100.py`](benchmarks/modal_p1_h200/modal_p1_multi_h100.py) | Modal script for the 4× H200 multi-GPU power-stability benchmark |
 | [`benchmarks/modal_p1_h200/multi_h100_power_stability.json`](benchmarks/modal_p1_h200/multi_h100_power_stability.json) | Raw JSON and 20 Hz power series from the 4× H200 run |
 | [`figures/multi_h100_power_fluctuation_chart.png`](figures/multi_h100_power_fluctuation_chart.png) | Verified 3-panel chart of 4× H200 rack power, slew rate, and energy |
+| [`benchmarks/modal_p2_b200_gsm8k/modal_p2_b200_gsm8k.py`](benchmarks/modal_p2_b200_gsm8k/modal_p2_b200_gsm8k.py) | Modal script for the B200 live adaptive GSM8K check |
+| [`benchmarks/modal_p2_b200_gsm8k/b200_live_gsm8k_adaptive.json`](benchmarks/modal_p2_b200_gsm8k/b200_live_gsm8k_adaptive.json) | Raw JSON from the B200 live adaptive GSM8K check |
+| [`figures/b200_live_gsm8k_adaptive_chart.png`](figures/b200_live_gsm8k_adaptive_chart.png) | Verified chart of B200 GSM8K accuracy, throughput, and energy |
+| [`benchmarks/modal_p3_b200_stress/modal_p3_b200_stress.py`](benchmarks/modal_p3_b200_stress/modal_p3_b200_stress.py) | Modal script for the B200 scale and memory-wall stress test |
+| [`benchmarks/modal_p3_b200_stress/b200_scale_stress.json`](benchmarks/modal_p3_b200_stress/b200_scale_stress.json) | Raw JSON from the B200 scale and memory-wall stress test |
+| [`figures/b200_scale_stress_chart.png`](figures/b200_scale_stress_chart.png) | Verified chart of B200 scale throughput and the 192 GB memory wall |
 | [`shared_kv_looping/`](shared_kv_looping/) | Loop-Shared KV proof-of-concept: design note, CPU/CUDA demo, and pytest suite |
 | [`vllm_fscpq/`](vllm_fscpq/) | Installable FS-CPQ scheduler plugin, CLI benchmark, and pytest suite |
 | [`pyproject.toml`](pyproject.toml) | PEP 621 package metadata for `vllm-fscpq` 0.1.0 |
@@ -113,6 +117,28 @@ The Modal Priority 1 run on 26 December 2026 requested 4× H100 and was placed o
 
 ![4x H200 rack power fluctuation and straggler stability](figures/multi_h100_power_fluctuation_chart.png)
 
+## B200 live adaptive exit on 100 real GSM8K problems
+
+The Priority 2 run used `ByteDance/Ouro-2.6B`, BF16, one NVIDIA B200 (`191.51 GB` measured VRAM, `1000 W` MaxP), the first 100 GSM8K test questions, and 20 Hz NVML sampling. Raw measurements are in [`benchmarks/modal_p2_b200_gsm8k/b200_live_gsm8k_adaptive.json`](benchmarks/modal_p2_b200_gsm8k/b200_live_gsm8k_adaptive.json).
+
+- Static `K=4`: `58/100` (`58.0%`), depth `4.0`, `246.59 tok/s`, `2.2042 J/tok`, `54.35%` of MaxP.
+- Live adaptive `tau=0.7`, mean depth `3.484`: `69/100` (`69.0%`, `+11.0` points versus Static), identical between Barrier and FS-CPQ. FS-CPQ reached `269.83 tok/s` (`+9.42%` versus Static) and `2.06278 J/tok` (`6.42%` less than Static, `4.25%` less than Barrier).
+- Live adaptive `tau=0.5`, mean depth `3.11`: `63/100` (`63.0%`, `+5.0` points versus Static), identical between Barrier and FS-CPQ. FS-CPQ reached `308.11 tok/s` (`+24.95%` versus Static, `+15.12%` versus Barrier) and `1.79722 J/tok` (`18.46%` less than Static, `16.67%` less than Barrier).
+- Barrier adaptive runs still record `1020` GPU loop steps, the same count as Static. FS-CPQ records `957` steps at `tau=0.7` and `834` at `tau=0.5`.
+
+![B200 live adaptive GSM8K accuracy and serving](figures/b200_live_gsm8k_adaptive_chart.png)
+
+## B200 scale stress test and 192 GB memory wall
+
+The Priority 3 run used the same B200 and `ByteDance/Ouro-2.6B` BF16. Raw measurements are in [`benchmarks/modal_p3_b200_stress/b200_scale_stress.json`](benchmarks/modal_p3_b200_stress/b200_scale_stress.json).
+
+- Across the five heavy Shared-KV configs, FS-CPQ throughput is `1.656x–1.696x` versus Static and `1.655x–1.697x` versus Naive Barrier. Energy per token falls `37.22%–39.95%` versus Static and `39.29%–41.3%` versus Barrier.
+- At `B=1024`, `ctx=256`, FS-CPQ reached `13993 tok/s` and `0.0649 J/tok`.
+- At `B=512`, `ctx=768`, FS-CPQ mean/peak power was `923.6 W` / `962.2 W` (`92.4%` mean of the `1000 W` MaxP) while `K=4`-equivalent MFU was `6.08%`. Peak VRAM was `160.2 GB`.
+- Per-loop KV OOMs starting at `(B=256, ctx=512)`, theoretical footprint `206.2 GB` versus `191.51 GB` device memory. Shared KV passes through `(B=512, ctx=768)` at `159.95 GB` measured, while the matching per-loop theoretical footprint is `618.5 GB`. The drift check reports `0.000000` max abs logit drift and an exact greedy token match.
+
+![B200 scale stress and memory-wall crossover](figures/b200_scale_stress_chart.png)
+
 ## Shared KV-cache across loops
 
 [`shared_kv_looping/`](shared_kv_looping/) is a zero-download PyTorch proof-of-concept for the Ouro-2.6B KV bottleneck documented in [`shared_kv_looping/DESIGN_SHARED_KV.md`](shared_kv_looping/DESIGN_SHARED_KV.md). Ouro stores a separate KV slot per loop step (`current_ut * 48 + layer_idx`, 192 slots). Loop-Shared KV keeps one canonical slot per layer, written at the token exit step, so unused loops can be skipped exactly.
@@ -141,14 +167,7 @@ python -m vllm_fscpq.bench --quick
 pytest -v vllm_fscpq/
 ```
 
-On an H100 or other GPU, the same one-command benchmark is:
-
-```bash
-pip install -e .
-python -m vllm_fscpq.bench --batch-size 64 --jobs 256 --trials 3
-```
-
 ## License
 
-- Paper and figures (`trillion-scale-dynamic-looping-moe.pdf`, `trillion-scale-dynamic-looping-moe.tex`, `fig3_breakeven.pdf`, `fig4_gate0_sim.pdf`, `fig5_t4_ouro.pdf`, `gate1_t4_chart.png`, `gate2_gsm8k_chart.png`, `gate2_gsm8k_chart_clean.png`, `gate2_power_chart_clean.png`, `figures/h100_b200_power_mfu_chart.png`, `figures/multi_h100_power_fluctuation_chart.png`): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
-- Code scripts, notebooks, and packages (`verify_equations.py`, `sim_fscpq_gate0.py`, `colab_fscpq_ouro26b_gate1.ipynb`, `colab_ouro26b_gsm8k_eval.ipynb`, `colab_power_cell_v2.py`, `shared_kv_looping/`, `vllm_fscpq/`, `pyproject.toml`, `benchmarks/modal_h100_b200/modal_fscpq_bench.py`, `benchmarks/modal_p1_h200/modal_p1_multi_h100.py`): [MIT](https://opensource.org/licenses/MIT)
+- Paper and figures (`trillion-scale-dynamic-looping-moe.pdf`, `trillion-scale-dynamic-looping-moe.tex`, `fig3_breakeven.pdf`, `fig4_gate0_sim.pdf`, `fig5_t4_ouro.pdf`, `gate1_t4_chart.png`, `gate2_gsm8k_chart.png`, `gate2_gsm8k_chart_clean.png`, `gate2_power_chart_clean.png`, `figures/h100_b200_power_mfu_chart.png`, `figures/multi_h100_power_fluctuation_chart.png`, `figures/b200_live_gsm8k_adaptive_chart.png`, `figures/b200_scale_stress_chart.png`): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- Code scripts, notebooks, and packages (`verify_equations.py`, `sim_fscpq_gate0.py`, `colab_fscpq_ouro26b_gate1.ipynb`, `colab_ouro26b_gsm8k_eval.ipynb`, `colab_power_cell_v2.py`, `shared_kv_looping/`, `vllm_fscpq/`, `pyproject.toml`, `benchmarks/modal_h100_b200/modal_fscpq_bench.py`, `benchmarks/modal_p1_h200/modal_p1_multi_h100.py`, `benchmarks/modal_p2_b200_gsm8k/modal_p2_b200_gsm8k.py`, `benchmarks/modal_p3_b200_stress/modal_p3_b200_stress.py`): [MIT](https://opensource.org/licenses/MIT)

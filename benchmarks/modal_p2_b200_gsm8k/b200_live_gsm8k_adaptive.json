@@ -1,0 +1,182 @@
+{
+  "benchmark": "Priority 2: Live Adaptive Exit Gate on 100 Real GSM8K Math Problems on NVIDIA B200",
+  "hardware": {
+    "gpu_name": "NVIDIA B200",
+    "sm_capability": "sm_100",
+    "vram_gb": 191.51,
+    "peak_vram_gb": 146.79,
+    "power_limit_w": 1000.0,
+    "idle_power_w": 192.41,
+    "torch_version": "2.16.0+cu132",
+    "cuda_version": "13.2",
+    "driver_version": "620.70.10",
+    "transformers_version": "4.55.4"
+  },
+  "model": {
+    "model_id": "ByteDance/Ouro-2.6B",
+    "dtype": "bfloat16",
+    "parameters": 2667974657,
+    "K_max": 4
+  },
+  "dataset": {
+    "name": "openai/gsm8k (test 0..99, 2-shot CoT greedy)",
+    "n_questions": 100,
+    "max_new_tokens": 256
+  },
+  "runtime_s": 510.5,
+  "runs": {
+    "static_k4": {
+      "mode": "Static K=4",
+      "threshold": null,
+      "n_questions": 100,
+      "correct": 58,
+      "accuracy_pct": 58.0,
+      "total_generated_tokens": 25600,
+      "gpu_loop_steps": 1020,
+      "depth_hist_k1_to_k4": [
+        0,
+        0,
+        0,
+        25500
+      ],
+      "mean_exit_depth": 4.0,
+      "tokens_per_s": 246.59,
+      "joules_per_token": 2.2042,
+      "duration_s": 103.814,
+      "n_samples": 2064,
+      "power_limit_w": 1000.0,
+      "mean_power_w": 543.54,
+      "peak_power_w": 575.4,
+      "mean_pct_maxp": 54.35,
+      "peak_pct_maxp": 57.54,
+      "energy_joules": 56427.53,
+      "mean_gpu_util_pct": 90.9
+    },
+    "barrier_tau05": {
+      "mode": "Live Adaptive Barrier (tau=0.5)",
+      "threshold": 0.5,
+      "n_questions": 100,
+      "correct": 63,
+      "accuracy_pct": 63.0,
+      "total_generated_tokens": 25600,
+      "gpu_loop_steps": 1020,
+      "depth_hist_k1_to_k4": [
+        0,
+        196,
+        22307,
+        2997
+      ],
+      "mean_exit_depth": 3.11,
+      "tokens_per_s": 267.64,
+      "joules_per_token": 2.15676,
+      "duration_s": 95.651,
+      "n_samples": 1904,
+      "power_limit_w": 1000.0,
+      "mean_power_w": 577.24,
+      "peak_power_w": 642.4,
+      "mean_pct_maxp": 57.72,
+      "peak_pct_maxp": 64.24,
+      "energy_joules": 55213.14,
+      "mean_gpu_util_pct": 99.3
+    },
+    "fscpq_tau05": {
+      "mode": "Live Adaptive FS-CPQ (tau=0.5)",
+      "threshold": 0.5,
+      "n_questions": 100,
+      "correct": 63,
+      "accuracy_pct": 63.0,
+      "total_generated_tokens": 25600,
+      "gpu_loop_steps": 834,
+      "depth_hist_k1_to_k4": [
+        0,
+        196,
+        22307,
+        2997
+      ],
+      "mean_exit_depth": 3.11,
+      "tokens_per_s": 308.11,
+      "joules_per_token": 1.79722,
+      "duration_s": 83.086,
+      "n_samples": 1655,
+      "power_limit_w": 1000.0,
+      "mean_power_w": 553.75,
+      "peak_power_w": 590.82,
+      "mean_pct_maxp": 55.38,
+      "peak_pct_maxp": 59.08,
+      "energy_joules": 46008.77,
+      "mean_gpu_util_pct": 98.9
+    },
+    "barrier_tau07": {
+      "mode": "Live Adaptive Barrier (tau=0.7)",
+      "threshold": 0.7,
+      "n_questions": 100,
+      "correct": 69,
+      "accuracy_pct": 69.0,
+      "total_generated_tokens": 25600,
+      "gpu_loop_steps": 1020,
+      "depth_hist_k1_to_k4": [
+        0,
+        0,
+        13149,
+        12351
+      ],
+      "mean_exit_depth": 3.484,
+      "tokens_per_s": 268.41,
+      "joules_per_token": 2.15438,
+      "duration_s": 95.378,
+      "n_samples": 1899,
+      "power_limit_w": 1000.0,
+      "mean_power_w": 578.25,
+      "peak_power_w": 601.42,
+      "mean_pct_maxp": 57.82,
+      "peak_pct_maxp": 60.14,
+      "energy_joules": 55152.25,
+      "mean_gpu_util_pct": 99.5
+    },
+    "fscpq_tau07": {
+      "mode": "Live Adaptive FS-CPQ (tau=0.7)",
+      "threshold": 0.7,
+      "n_questions": 100,
+      "correct": 69,
+      "accuracy_pct": 69.0,
+      "total_generated_tokens": 25600,
+      "gpu_loop_steps": 957,
+      "depth_hist_k1_to_k4": [
+        0,
+        0,
+        13149,
+        12351
+      ],
+      "mean_exit_depth": 3.484,
+      "tokens_per_s": 269.83,
+      "joules_per_token": 2.06278,
+      "duration_s": 94.876,
+      "n_samples": 1890,
+      "power_limit_w": 1000.0,
+      "mean_power_w": 556.59,
+      "peak_power_w": 580.63,
+      "mean_pct_maxp": 55.66,
+      "peak_pct_maxp": 58.06,
+      "energy_joules": 52807.05,
+      "mean_gpu_util_pct": 99.1
+    }
+  },
+  "comparisons": {
+    "tau05": {
+      "fscpq_vs_static_speedup_x": 1.249,
+      "fscpq_vs_static_speedup_pct": 24.95,
+      "fscpq_vs_barrier_speedup_x": 1.151,
+      "fscpq_vs_barrier_speedup_pct": 15.12,
+      "fscpq_vs_static_energy_saved_pct": 18.46,
+      "fscpq_vs_barrier_energy_saved_pct": 16.67
+    },
+    "tau07": {
+      "fscpq_vs_static_speedup_x": 1.094,
+      "fscpq_vs_static_speedup_pct": 9.42,
+      "fscpq_vs_barrier_speedup_x": 1.005,
+      "fscpq_vs_barrier_speedup_pct": 0.53,
+      "fscpq_vs_static_energy_saved_pct": 6.42,
+      "fscpq_vs_barrier_energy_saved_pct": 4.25
+    }
+  }
+}

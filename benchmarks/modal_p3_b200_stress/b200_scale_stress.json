@@ -1,0 +1,374 @@
+{
+  "benchmark": "Priority 3: Heavy B200 Scale & 192 GB HBM3e Memory-Wall Stress Test",
+  "modal_app_ids": {
+    "part_a_and_b": "ap-PJdHDJHVBTLbhh6YWlhqCV",
+    "part_c_drift_check": "ap-gEmNrpPGshJYgZ4wRKDWTm"
+  },
+  "hardware": {
+    "gpu_name": "NVIDIA B200",
+    "sm_capability": "sm_100",
+    "vram_total_gb": 191.51,
+    "power_limit_w": 1000,
+    "idle_power_w": 189.05,
+    "peak_bf16_tflops_dense": 2250,
+    "torch_version": "2.16.0+cu132",
+    "cuda_version": "13.2",
+    "driver_version": "620.70.10",
+    "transformers_version": "4.55.4"
+  },
+  "model": {
+    "model_id": "ByteDance/Ouro-2.6B",
+    "dtype": "bfloat16",
+    "parameters": 2667974657,
+    "num_hidden_layers": 48,
+    "n_kv_heads": 16,
+    "head_dim": 128,
+    "K_max": 4,
+    "weights_vram_gb": 5.34
+  },
+  "runtime_s_approx": 180,
+  "memory_wall_crossover": [
+    {
+      "B": 64,
+      "ctx": 512,
+      "tokens_in_kv": 32768,
+      "per_loop_kv_theo_gb": 51.5,
+      "per_loop_status": "PASS",
+      "per_loop_total_vram_gb": 56.88,
+      "shared_kv_theo_gb": 12.9,
+      "shared_status": "PASS",
+      "shared_total_vram_gb": 18.22
+    },
+    {
+      "B": 128,
+      "ctx": 512,
+      "tokens_in_kv": 65536,
+      "per_loop_kv_theo_gb": 103.1,
+      "per_loop_status": "PASS",
+      "per_loop_total_vram_gb": 108.42,
+      "shared_kv_theo_gb": 25.8,
+      "shared_status": "PASS",
+      "shared_total_vram_gb": 31.11
+    },
+    {
+      "B": 256,
+      "ctx": 512,
+      "tokens_in_kv": 131072,
+      "per_loop_kv_theo_gb": 206.2,
+      "per_loop_status": "OOM",
+      "per_loop_total_vram_gb": null,
+      "shared_kv_theo_gb": 51.5,
+      "shared_status": "PASS",
+      "shared_total_vram_gb": 56.88
+    },
+    {
+      "B": 512,
+      "ctx": 512,
+      "tokens_in_kv": 262144,
+      "per_loop_kv_theo_gb": 412.3,
+      "per_loop_status": "OOM",
+      "per_loop_total_vram_gb": null,
+      "shared_kv_theo_gb": 103.1,
+      "shared_status": "PASS",
+      "shared_total_vram_gb": 108.42
+    },
+    {
+      "B": 256,
+      "ctx": 1024,
+      "tokens_in_kv": 262144,
+      "per_loop_kv_theo_gb": 412.3,
+      "per_loop_status": "OOM",
+      "per_loop_total_vram_gb": null,
+      "shared_kv_theo_gb": 103.1,
+      "shared_status": "PASS",
+      "shared_total_vram_gb": 108.42
+    },
+    {
+      "B": 1024,
+      "ctx": 256,
+      "tokens_in_kv": 262144,
+      "per_loop_kv_theo_gb": 412.3,
+      "per_loop_status": "OOM",
+      "per_loop_total_vram_gb": null,
+      "shared_kv_theo_gb": 103.1,
+      "shared_status": "PASS",
+      "shared_total_vram_gb": 108.42
+    },
+    {
+      "B": 512,
+      "ctx": 768,
+      "tokens_in_kv": 393216,
+      "per_loop_kv_theo_gb": 618.5,
+      "per_loop_status": "OOM",
+      "per_loop_total_vram_gb": null,
+      "shared_kv_theo_gb": 154.6,
+      "shared_status": "PASS",
+      "shared_total_vram_gb": 159.95
+    },
+    {
+      "B": 1024,
+      "ctx": 384,
+      "tokens_in_kv": 393216,
+      "per_loop_kv_theo_gb": 618.5,
+      "per_loop_status": "OOM",
+      "per_loop_total_vram_gb": null,
+      "shared_kv_theo_gb": 154.6,
+      "shared_status": "PASS",
+      "shared_total_vram_gb": 159.95
+    },
+    {
+      "B": 512,
+      "ctx": 1024,
+      "tokens_in_kv": 524288,
+      "per_loop_kv_theo_gb": 824.6,
+      "per_loop_status": "OOM",
+      "per_loop_total_vram_gb": null,
+      "shared_kv_theo_gb": 206.2,
+      "shared_status": "OOM",
+      "shared_total_vram_gb": null
+    },
+    {
+      "B": 1024,
+      "ctx": 512,
+      "tokens_in_kv": 524288,
+      "per_loop_kv_theo_gb": 824.6,
+      "per_loop_status": "OOM",
+      "per_loop_total_vram_gb": null,
+      "shared_kv_theo_gb": 206.2,
+      "shared_status": "OOM",
+      "shared_total_vram_gb": null
+    },
+    {
+      "B": 512,
+      "ctx": 2048,
+      "tokens_in_kv": 1048576,
+      "per_loop_kv_theo_gb": 1649.3,
+      "per_loop_status": "OOM",
+      "per_loop_total_vram_gb": null,
+      "shared_kv_theo_gb": 412.3,
+      "shared_status": "OOM",
+      "shared_total_vram_gb": null
+    }
+  ],
+  "heavy_scale_stress": {
+    "B256_ctx512": {
+      "B": 256,
+      "ctx": 512,
+      "resident_vram_gb": 57.08,
+      "static": {
+        "tokens_per_s": 3699.7,
+        "mean_power_w": 710.3,
+        "peak_power_w": 766,
+        "mean_pct_maxp": 71,
+        "joules_per_token": 0.192,
+        "mfu_k4_equiv_pct": 3.51,
+        "step_p50_ms": 17.3,
+        "peak_vram_gb": 57.1
+      },
+      "barrier": {
+        "tokens_per_s": 3692.9,
+        "mean_power_w": 739.2,
+        "peak_power_w": 772,
+        "mean_pct_maxp": 73.9,
+        "joules_per_token": 0.2002,
+        "mfu_k4_equiv_pct": 3.5,
+        "step_p50_ms": 17.3,
+        "peak_vram_gb": 57.1
+      },
+      "fscpq": {
+        "tokens_per_s": 6153.4,
+        "mean_power_w": 741.7,
+        "peak_power_w": 770.7,
+        "mean_pct_maxp": 74.2,
+        "joules_per_token": 0.1205,
+        "mfu_k4_equiv_pct": 5.84,
+        "step_p50_ms": 17.2,
+        "peak_vram_gb": 57.1
+      },
+      "comparisons": {
+        "fscpq_vs_static_speedup_x": 1.663,
+        "fscpq_vs_static_speedup_pct": 66.32,
+        "fscpq_vs_barrier_speedup_x": 1.666,
+        "fscpq_vs_static_energy_saved_pct": 37.22,
+        "fscpq_vs_barrier_energy_saved_pct": 39.79
+      }
+    },
+    "B512_ctx512": {
+      "B": 512,
+      "ctx": 512,
+      "resident_vram_gb": 108.62,
+      "static": {
+        "tokens_per_s": 4862.4,
+        "mean_power_w": 849,
+        "peak_power_w": 903.1,
+        "mean_pct_maxp": 84.9,
+        "joules_per_token": 0.1746,
+        "mfu_k4_equiv_pct": 4.61,
+        "step_p50_ms": 26.3,
+        "peak_vram_gb": 108.7
+      },
+      "barrier": {
+        "tokens_per_s": 4854.3,
+        "mean_power_w": 866.1,
+        "peak_power_w": 904.2,
+        "mean_pct_maxp": 86.6,
+        "joules_per_token": 0.1784,
+        "mfu_k4_equiv_pct": 4.6,
+        "step_p50_ms": 26.3,
+        "peak_vram_gb": 108.7
+      },
+      "fscpq": {
+        "tokens_per_s": 8136.4,
+        "mean_power_w": 865.8,
+        "peak_power_w": 905.4,
+        "mean_pct_maxp": 86.6,
+        "joules_per_token": 0.1064,
+        "mfu_k4_equiv_pct": 7.72,
+        "step_p50_ms": 26.3,
+        "peak_vram_gb": 108.7
+      },
+      "comparisons": {
+        "fscpq_vs_static_speedup_x": 1.673,
+        "fscpq_vs_static_speedup_pct": 67.33,
+        "fscpq_vs_barrier_speedup_x": 1.676,
+        "fscpq_vs_static_energy_saved_pct": 39.06,
+        "fscpq_vs_barrier_energy_saved_pct": 40.36
+      }
+    },
+    "B256_ctx1024": {
+      "B": 256,
+      "ctx": 1024,
+      "resident_vram_gb": 108.62,
+      "static": {
+        "tokens_per_s": 2637.4,
+        "mean_power_w": 828,
+        "peak_power_w": 880.6,
+        "mean_pct_maxp": 82.8,
+        "joules_per_token": 0.314,
+        "mfu_k4_equiv_pct": 2.5,
+        "step_p50_ms": 24.2,
+        "peak_vram_gb": 108.7
+      },
+      "barrier": {
+        "tokens_per_s": 2635.2,
+        "mean_power_w": 846.3,
+        "peak_power_w": 879.5,
+        "mean_pct_maxp": 84.6,
+        "joules_per_token": 0.3212,
+        "mfu_k4_equiv_pct": 2.5,
+        "step_p50_ms": 24.3,
+        "peak_vram_gb": 108.7
+      },
+      "fscpq": {
+        "tokens_per_s": 4472.9,
+        "mean_power_w": 843.3,
+        "peak_power_w": 881.1,
+        "mean_pct_maxp": 84.3,
+        "joules_per_token": 0.1885,
+        "mfu_k4_equiv_pct": 4.24,
+        "step_p50_ms": 24.2,
+        "peak_vram_gb": 108.7
+      },
+      "comparisons": {
+        "fscpq_vs_static_speedup_x": 1.696,
+        "fscpq_vs_static_speedup_pct": 69.59,
+        "fscpq_vs_barrier_speedup_x": 1.697,
+        "fscpq_vs_static_energy_saved_pct": 39.95,
+        "fscpq_vs_barrier_energy_saved_pct": 41.3
+      }
+    },
+    "B1024_ctx256": {
+      "B": 1024,
+      "ctx": 256,
+      "resident_vram_gb": 108.82,
+      "static": {
+        "tokens_per_s": 8448.8,
+        "mean_power_w": 884.4,
+        "peak_power_w": 943.6,
+        "mean_pct_maxp": 88.4,
+        "joules_per_token": 0.1047,
+        "mfu_k4_equiv_pct": 8.01,
+        "step_p50_ms": 30.2,
+        "peak_vram_gb": 108.9
+      },
+      "barrier": {
+        "tokens_per_s": 8453,
+        "mean_power_w": 903.6,
+        "peak_power_w": 945.8,
+        "mean_pct_maxp": 90.4,
+        "joules_per_token": 0.1069,
+        "mfu_k4_equiv_pct": 8.02,
+        "step_p50_ms": 30.2,
+        "peak_vram_gb": 108.9
+      },
+      "fscpq": {
+        "tokens_per_s": 13993,
+        "mean_power_w": 908.1,
+        "peak_power_w": 946.4,
+        "mean_pct_maxp": 90.8,
+        "joules_per_token": 0.0649,
+        "mfu_k4_equiv_pct": 13.27,
+        "step_p50_ms": 30.2,
+        "peak_vram_gb": 108.9
+      },
+      "comparisons": {
+        "fscpq_vs_static_speedup_x": 1.656,
+        "fscpq_vs_static_speedup_pct": 65.62,
+        "fscpq_vs_barrier_speedup_x": 1.655,
+        "fscpq_vs_static_energy_saved_pct": 38,
+        "fscpq_vs_barrier_energy_saved_pct": 39.29
+      }
+    },
+    "B512_ctx768": {
+      "B": 512,
+      "ctx": 768,
+      "resident_vram_gb": 160.17,
+      "static": {
+        "tokens_per_s": 3840.8,
+        "mean_power_w": 902.6,
+        "peak_power_w": 959,
+        "mean_pct_maxp": 90.3,
+        "joules_per_token": 0.235,
+        "mfu_k4_equiv_pct": 3.64,
+        "step_p50_ms": 33.3,
+        "peak_vram_gb": 160.2
+      },
+      "barrier": {
+        "tokens_per_s": 3841.5,
+        "mean_power_w": 921.5,
+        "peak_power_w": 962.3,
+        "mean_pct_maxp": 92.2,
+        "joules_per_token": 0.2399,
+        "mfu_k4_equiv_pct": 3.64,
+        "step_p50_ms": 33.3,
+        "peak_vram_gb": 160.2
+      },
+      "fscpq": {
+        "tokens_per_s": 6406.2,
+        "mean_power_w": 923.6,
+        "peak_power_w": 962.2,
+        "mean_pct_maxp": 92.4,
+        "joules_per_token": 0.1442,
+        "mfu_k4_equiv_pct": 6.08,
+        "step_p50_ms": 33.2,
+        "peak_vram_gb": 160.2
+      },
+      "comparisons": {
+        "fscpq_vs_static_speedup_x": 1.668,
+        "fscpq_vs_static_speedup_pct": 66.79,
+        "fscpq_vs_barrier_speedup_x": 1.668,
+        "fscpq_vs_static_energy_saved_pct": 38.66,
+        "fscpq_vs_barrier_energy_saved_pct": 39.9
+      }
+    }
+  },
+  "shared_kv_drift_verification": {
+    "max_abs_logit_drift": 0,
+    "exact_greedy_token_match": true,
+    "kv_reduction_x": 4,
+    "shared_kv_bytes": 32768,
+    "ouro_per_loop_kv_bytes": 131072,
+    "steps_skip": 80,
+    "steps_full": 128
+  }
+}
