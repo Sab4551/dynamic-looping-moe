@@ -578,7 +578,7 @@ To test the FS-CPQ slot-refill mechanism on real hardware, we ran a single-GPU, 
 \small
 \setlength{\tabcolsep}{5pt}
 \renewcommand{\arraystretch}{1.08}
-\caption{Single-GPU decode-only microbenchmark on Tesla T4 (\texttt{ByteDance/Ouro-2.6B}, FP16, $\tau{=}0.7$, 256 decode tokens, mean $\pm$ sample std over 3 trials). Speedups are ratios of mean throughput. $B{=}128$ ran out of memory on the 15.64\,GB T4 and is not reported.}
+\caption{Single-GPU decode-only microbenchmark on Tesla T4 (\texttt{ByteDance/Ouro-2.6B}, FP16, $\tau{=}0.7$, 256 decode tokens, mean $\pm$ sample std over 3 trials). Speedups are ratios of mean throughput.}
 \label{tab:t4}
 \begin{tabular}{@{}clcccccc@{}}
 \toprule
@@ -612,7 +612,7 @@ $B$ & \textbf{Scheduler} & \textbf{tok/s} & \textbf{vs.\ Static} & \textbf{vs.\ 
 
 \paragraph{Finding 1: anti-starvation validated on a real GPU.} In the $B{=}32$ hard-token wave (easy tokens, then a wave of hard-prompt tokens, then easy tokens), plain FS-CPQ had $3/29$ starvation steps, defined as steps where new tokens were still waiting but fewer than $10\%$ of slots ran new tokens. FS-CPQ with the $10\%$ reservation floor had $0/29$ starvation steps and deferred 10 recycled tokens. The floor costs throughput in this eager implementation: on the steady stream at $B{=}64$, FS-CPQ with reservation reached $147.2$ tok/s versus $182.6$ tok/s for plain FS-CPQ (Table~\ref{tab:t4}).
 
-\paragraph{Finding 2: the break-even condition is confirmed empirically.} Because $\mathbb{E}[k]=3.41$ of 4 leaves only $1.17\times$ headroom, and because this prototype moves KV-cache rows with eager PyTorch \texttt{index\_copy\_} routing across all 48 layers at every step, the per-step copy overhead consumes that headroom. FS-CPQ trailed Static $K_{\max}{=}4$ at every batch size: $0.86\times$ at $B{=}16$, $0.94\times$ at $B{=}32$, and $0.97\times$ at $B{=}64$. At $B{=}64$, FS-CPQ beat Naive Barrier by $1.08\times$ ($182.6$ vs.\ $169.7$ tok/s) and had the lowest mean latency ($786.1$\,ms vs.\ $848.8$\,ms for Static and $932.4$\,ms for Naive Barrier). This matches the break-even inequalities of Section~\ref{sec:cost} (Eqs.~\eqref{eq:breakeven_post} and~\eqref{eq:breakeven_pre}) and the failure regimes of Section~\ref{sec:failures}: a net throughput gain over static batching requires either zero-copy C++/CUDA paged-attention slot pointer tables, or a stronger early-exit skew with $K_{\max}/\mathbb{E}[k]$ well above $1.17\times$, or both.
+\paragraph{Finding 2: the single-GPU T4 result is consistent with the break-even condition.} Because $\mathbb{E}[k]=3.41$ of 4 leaves only $1.17\times$ headroom, and because this prototype moves KV-cache rows with eager PyTorch \texttt{index\_copy\_} routing across all 48 layers at every step, the per-step copy overhead consumes that headroom. FS-CPQ trailed Static $K_{\max}{=}4$ at every batch size: $0.86\times$ at $B{=}16$, $0.94\times$ at $B{=}32$, and $0.97\times$ at $B{=}64$. At $B{=}64$, FS-CPQ beat Naive Barrier by $1.08\times$ ($182.6$ vs.\ $169.7$ tok/s) and had the lowest mean latency ($786.1$\,ms vs.\ $848.8$\,ms for Static and $932.4$\,ms for Naive Barrier). This matches the break-even inequalities of Section~\ref{sec:cost} (Eqs.~\eqref{eq:breakeven_post} and~\eqref{eq:breakeven_pre}) and the failure regimes of Section~\ref{sec:failures}: a net throughput gain over static batching requires either zero-copy C++/CUDA paged-attention slot pointer tables, or a stronger early-exit skew with $K_{\max}/\mathbb{E}[k]$ well above $1.17\times$, or both.
 
 \paragraph{Reproducible artifacts.} Four companion files are supplied as supplementary material:
 \begin{itemize}
@@ -649,7 +649,7 @@ The author declares no competing financial or non-financial interests.
 This work received no external funding.
 
 \paragraph{Prior Publication \& Licensing.}
-This is an original, unpublished manuscript with no prior publication, preprint, or conflicting licensing commitments. All cited materials are public primary sources, and the manuscript contains no confidential or unauthorized third-party information. Prepared for open-access publication under CC~BY~4.0.
+This manuscript has not been published in a journal or conference. The current PDF, LaTeX source, and companion artifacts are publicly available at \url{https://github.com/Sab4551/dynamic-looping-moe}. The author has no conflicting licensing commitments. All cited materials are public primary sources, and the manuscript contains no confidential or unauthorized third-party information. Prepared for open-access publication under CC~BY~4.0.
 
 \begin{thebibliography}{99}
 \setlength{\itemsep}{0.45pt}

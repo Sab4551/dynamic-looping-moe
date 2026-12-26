@@ -17,6 +17,7 @@ Usage:
 """
 
 import json
+import os
 import math
 from collections import deque
 from dataclasses import dataclass
@@ -466,8 +467,9 @@ def main():
 
     fig.suptitle("Pre-Gate Discrete-Event Queue Simulation of FS-CPQ (Abstract Pipeline Ticks; No Physical GPU Benchmarks)", fontsize=8.4, style="italic", y=0.99, color="#333333")
     plt.tight_layout(rect=[0, 0, 1, 0.94])
-    plt.savefig("/workspace/dynamic-looping-paper/fig4_gate0_sim.pdf", format="pdf", bbox_inches="tight")
-    print("Saved /workspace/dynamic-looping-paper/fig4_gate0_sim.pdf")
+    out_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fig4_gate0_sim.pdf")
+    plt.savefig(out_path, format="pdf", bbox_inches="tight")
+    print("Saved", out_path)
 
 
 if __name__ == "__main__":
