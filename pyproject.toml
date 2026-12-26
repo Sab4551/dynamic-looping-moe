@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61", "packaging>=24.2"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vllm-fscpq"
+version = "0.1.0"
+description = "Installable FS-CPQ scheduler plugin for dynamic-looping models"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+authors = [{ name = "Sabrina Hennessy-Utsch", email = "sabrann735@gmail.com" }]
+dependencies = ["numpy"]
+
+[project.optional-dependencies]
+vllm = ["vllm"]
+dev = ["pytest", "torch"]
+
+[project.entry-points."vllm.general_plugins"]
+fscpq = "vllm_fscpq.plugin:register"
+
+[project.scripts]
+vllm-fscpq-bench = "vllm_fscpq.bench:main"
+
+[tool.setuptools.packages.find]
+include = ["vllm_fscpq*"]
+
+[tool.pytest.ini_options]
+testpaths = ["shared_kv_looping", "vllm_fscpq"]

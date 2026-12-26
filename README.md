@@ -30,6 +30,9 @@ The paper is a systems design and validation architecture. It reports a seeded P
 | [`colab_power_cell_v2.py`](colab_power_cell_v2.py) | Live Tesla T4 power-sampling cell for the Gate 2B check (Section 7.4) |
 | [`gate2_power_results.json`](gate2_power_results.json) | Raw JSON measurements from the Gate 2B live power run |
 | [`gate2_power_chart_clean.png`](gate2_power_chart_clean.png) | Clean summary chart of the Gate 2B live power run (Figure 7) |
+| [`shared_kv_looping/`](shared_kv_looping/) | Loop-Shared KV proof-of-concept: design note, CPU/CUDA demo, and pytest suite |
+| [`vllm_fscpq/`](vllm_fscpq/) | Installable FS-CPQ scheduler plugin, CLI benchmark, and pytest suite |
+| [`pyproject.toml`](pyproject.toml) | PEP 621 package metadata for `vllm-fscpq` 0.1.0 |
 | [`README.md`](README.md) | This file |
 | [`.gitignore`](.gitignore) | Ignore rules for Python caches, macOS metadata, and LaTeX build artifacts |
 
@@ -80,7 +83,42 @@ Board power was sampled live with `nvidia-smi` every 0.05 s (20 Hz) during the s
 
 ![Gate 2B live Tesla T4 power and energy summary](gate2_power_chart_clean.png)
 
+## Shared KV-cache across loops
+
+[`shared_kv_looping/`](shared_kv_looping/) is a zero-download PyTorch proof-of-concept for the Ouro-2.6B KV bottleneck documented in [`shared_kv_looping/DESIGN_SHARED_KV.md`](shared_kv_looping/DESIGN_SHARED_KV.md). Ouro stores a separate KV slot per loop step (`current_ut * 48 + layer_idx`, 192 slots). Loop-Shared KV keeps one canonical slot per layer, written at the token exit step, so unused loops can be skipped exactly.
+
+```bash
+pip install torch
+python3 shared_kv_looping/shared_kv_demo.py
+pytest -v shared_kv_looping/
+```
+
+The demo compares Ouro-style `PerLoopKVLoopedTransformer` against `SharedKVLoopedTransformer` and reports slot mismatch, copy drift, shared-KV skip drift, 4.0× KV-cache reduction, FLOP/step reduction, and wall-clock decode speedup.
+
+## Installable FS-CPQ scheduler plugin
+
+[`vllm_fscpq/`](vllm_fscpq/) is the `vllm-fscpq` package (`version 0.1.0`). It implements static, naive barrier, FS-CPQ, and FS-CPQ with a reservation floor. The vLLM general-plugin entry point is `fscpq = vllm_fscpq.plugin:register`. If vLLM is installed, inject the adapter with `--scheduler-cls vllm_fscpq.plugin:VLLMFSCPQSchedulerAdapter`.
+
+```bash
+pip install -e .
+python -m vllm_fscpq.bench --batch-size 64 --jobs 256 --trials 3
+```
+
+The benchmark auto-detects the GPU name, TDP, and live `nvidia-smi` power at 20 Hz when CUDA is available, and falls back to CPU otherwise. It reports tok/s, step P99 ms, token P99 ms, starvation steps, mean W, % TDP, J/tok, and inference MFU %, then writes a JSON report. Use `--quick` for a short smoke run:
+
+```bash
+python -m vllm_fscpq.bench --quick
+pytest -v vllm_fscpq/
+```
+
+On an H100 or other GPU, the same one-command benchmark is:
+
+```bash
+pip install -e .
+python -m vllm_fscpq.bench --batch-size 64 --jobs 256 --trials 3
+```
+
 ## License
 
 - Paper and figures (`trillion-scale-dynamic-looping-moe.pdf`, `trillion-scale-dynamic-looping-moe.tex`, `fig3_breakeven.pdf`, `fig4_gate0_sim.pdf`, `fig5_t4_ouro.pdf`, `gate1_t4_chart.png`, `gate2_gsm8k_chart.png`, `gate2_gsm8k_chart_clean.png`, `gate2_power_chart_clean.png`): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
-- Code scripts and notebook (`verify_equations.py`, `sim_fscpq_gate0.py`, `colab_fscpq_ouro26b_gate1.ipynb`, `colab_ouro26b_gsm8k_eval.ipynb`, `colab_power_cell_v2.py`): [MIT](https://opensource.org/licenses/MIT)
+- Code scripts, notebooks, and packages (`verify_equations.py`, `sim_fscpq_gate0.py`, `colab_fscpq_ouro26b_gate1.ipynb`, `colab_ouro26b_gsm8k_eval.ipynb`, `colab_power_cell_v2.py`, `shared_kv_looping/`, `vllm_fscpq/`, `pyproject.toml`): [MIT](https://opensource.org/licenses/MIT)

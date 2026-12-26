@@ -4,3 +4,9 @@ __pycache__/
 *.aux
 *.log
 *.out
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+vllm_fscpq_bench_report.json
+vllm_fscpq_bench_quick.json
