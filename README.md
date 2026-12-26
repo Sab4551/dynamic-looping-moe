@@ -5,9 +5,9 @@
 **Email:** [sabrann735@gmail.com](mailto:sabrann735@gmail.com)  
 **Date:** December 26, 2026
 
-This repository holds the paper, LaTeX source, figures, verification scripts, Pre-Gate queue simulator, and the single-GPU measurements for the manuscript above: the Gate 1 decode slot-refill check, the Gate 2 GSM8K accuracy and serving check, the Gate 2B live Tesla T4 power and energy check, and the live Modal H100 and B200 hardware validation.
+This repository holds the paper, LaTeX source, figures, verification scripts, Pre-Gate queue simulator, and the hardware measurements for the manuscript above: the Gate 1 decode slot-refill check, the Gate 2 GSM8K accuracy and serving check, the Gate 2B live Tesla T4 power and energy check, the live Modal H100 and B200 hardware validation, and the 4× NVIDIA H200 multi-GPU rack-power stability check.
 
-The paper is a systems design and validation architecture. It reports a seeded Pre-Gate discrete-event queue simulation of Fixed-Slot Cyclic Pipeline Queue (FS-CPQ) in abstract pipeline ticks, plus real single-GPU, decode-only measurements on `ByteDance/Ouro-2.6B`: the Gate 1 FS-CPQ slot-refill check, the Gate 2 check on 50 real GSM8K questions, the Gate 2B live GPU power and energy check, and the live H100/B200 validation. No multi-node cluster measurement is claimed.
+The paper is a systems design and validation architecture. It reports a seeded Pre-Gate discrete-event queue simulation of Fixed-Slot Cyclic Pipeline Queue (FS-CPQ) in abstract pipeline ticks, plus real decode-only measurements on `ByteDance/Ouro-2.6B`: the Gate 1 FS-CPQ slot-refill check, the Gate 2 check on 50 real GSM8K questions, the Gate 2B live GPU power and energy check, the live H100/B200 validation, and the 4× H200 multi-GPU power-stability check. No multi-node cluster measurement is claimed.
 
 ## Repository contents
 
@@ -35,6 +35,9 @@ The paper is a systems design and validation architecture. It reports a seeded P
 | [`benchmarks/modal_h100_b200/b200_results.json`](benchmarks/modal_h100_b200/b200_results.json) | Raw JSON measurements from the NVIDIA B200 run |
 | [`benchmarks/modal_h100_b200/h100_b200_combined_results.json`](benchmarks/modal_h100_b200/h100_b200_combined_results.json) | Combined T4 / H100 / B200 JSON used for the cross-GPU comparison |
 | [`figures/h100_b200_power_mfu_chart.png`](figures/h100_b200_power_mfu_chart.png) | Verified 3-panel chart comparing T4, H100, and B200 power, energy, and MFU |
+| [`benchmarks/modal_p1_h200/modal_p1_multi_h100.py`](benchmarks/modal_p1_h200/modal_p1_multi_h100.py) | Modal script for the 4× H200 multi-GPU power-stability benchmark |
+| [`benchmarks/modal_p1_h200/multi_h100_power_stability.json`](benchmarks/modal_p1_h200/multi_h100_power_stability.json) | Raw JSON and 20 Hz power series from the 4× H200 run |
+| [`figures/multi_h100_power_fluctuation_chart.png`](figures/multi_h100_power_fluctuation_chart.png) | Verified 3-panel chart of 4× H200 rack power, slew rate, and energy |
 | [`shared_kv_looping/`](shared_kv_looping/) | Loop-Shared KV proof-of-concept: design note, CPU/CUDA demo, and pytest suite |
 | [`vllm_fscpq/`](vllm_fscpq/) | Installable FS-CPQ scheduler plugin, CLI benchmark, and pytest suite |
 | [`pyproject.toml`](pyproject.toml) | PEP 621 package metadata for `vllm-fscpq` 0.1.0 |
@@ -100,6 +103,16 @@ The Modal runs on 26 December 2026 used `ByteDance/Ouro-2.6B`, BF16, one NVIDIA 
 
 ![H100 and B200 power, energy, and MFU comparison](figures/h100_b200_power_mfu_chart.png)
 
+## 4× NVIDIA H200 multi-GPU rack power stability
+
+The Modal Priority 1 run on 26 December 2026 requested 4× H100 and was placed on 4× NVIDIA H200 (`2,800 W` combined MaxP, `700 W` per GPU). It decoded `ByteDance/Ouro-2.6B` in BF16 with `K_max=4` and sampled all four GPUs at 20 Hz. Raw measurements are in [`benchmarks/modal_p1_h200/multi_h100_power_stability.json`](benchmarks/modal_p1_h200/multi_h100_power_stability.json). Full-window figures use samples with `t >= 0.4 s`. Steady-state swing and standard deviation are recomputed from the saved series on `t = 1.5–8.8 s`.
+
+- At `B_total=2048` (512/GPU), FS-CPQ reached `15666.28 tok/s` (`1.488x` / `+48.76%` versus Static `10531.22`; `1.295x` / `+29.54%` versus Naive Barrier `12094.06`) and used `0.11496 J/tok` (`28.05%` less than Static, `7.32%` less than Barrier).
+- In steady state at `B_total=2048`, Naive Barrier swung `204.97 W` peak-to-trough (std `46.00 W`, CV `2.93%`), while FS-CPQ held at `67.53%` of `2,800 W` MaxP with a `38.64 W` swing (std `8.71 W`, CV `0.46%`). That is an `81.15%` swing reduction and an `81.05%` standard-deviation reduction. Full-window mean `|dP/dt|` was `191.1 W/s` for FS-CPQ versus `319.2 W/s` for Barrier (`40.13%` lower).
+- At `B_total=1024` (256/GPU), FS-CPQ reached `9098.89 tok/s` (`1.584x` versus Static, `1.323x` versus Barrier) and used `0.13913 J/tok` (`30.67%` less than Static, `10.72%` less than Barrier). Steady-state power swing fell `60.13%` (`49.96 W` versus `125.31 W`), and full-window slew rate fell `23.06%`.
+
+![4x H200 rack power fluctuation and straggler stability](figures/multi_h100_power_fluctuation_chart.png)
+
 ## Shared KV-cache across loops
 
 [`shared_kv_looping/`](shared_kv_looping/) is a zero-download PyTorch proof-of-concept for the Ouro-2.6B KV bottleneck documented in [`shared_kv_looping/DESIGN_SHARED_KV.md`](shared_kv_looping/DESIGN_SHARED_KV.md). Ouro stores a separate KV slot per loop step (`current_ut * 48 + layer_idx`, 192 slots). Loop-Shared KV keeps one canonical slot per layer, written at the token exit step, so unused loops can be skipped exactly.
@@ -137,5 +150,5 @@ python -m vllm_fscpq.bench --batch-size 64 --jobs 256 --trials 3
 
 ## License
 
-- Paper and figures (`trillion-scale-dynamic-looping-moe.pdf`, `trillion-scale-dynamic-looping-moe.tex`, `fig3_breakeven.pdf`, `fig4_gate0_sim.pdf`, `fig5_t4_ouro.pdf`, `gate1_t4_chart.png`, `gate2_gsm8k_chart.png`, `gate2_gsm8k_chart_clean.png`, `gate2_power_chart_clean.png`, `figures/h100_b200_power_mfu_chart.png`): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
-- Code scripts, notebooks, and packages (`verify_equations.py`, `sim_fscpq_gate0.py`, `colab_fscpq_ouro26b_gate1.ipynb`, `colab_ouro26b_gsm8k_eval.ipynb`, `colab_power_cell_v2.py`, `shared_kv_looping/`, `vllm_fscpq/`, `pyproject.toml`, `benchmarks/modal_h100_b200/modal_fscpq_bench.py`): [MIT](https://opensource.org/licenses/MIT)
+- Paper and figures (`trillion-scale-dynamic-looping-moe.pdf`, `trillion-scale-dynamic-looping-moe.tex`, `fig3_breakeven.pdf`, `fig4_gate0_sim.pdf`, `fig5_t4_ouro.pdf`, `gate1_t4_chart.png`, `gate2_gsm8k_chart.png`, `gate2_gsm8k_chart_clean.png`, `gate2_power_chart_clean.png`, `figures/h100_b200_power_mfu_chart.png`, `figures/multi_h100_power_fluctuation_chart.png`): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- Code scripts, notebooks, and packages (`verify_equations.py`, `sim_fscpq_gate0.py`, `colab_fscpq_ouro26b_gate1.ipynb`, `colab_ouro26b_gsm8k_eval.ipynb`, `colab_power_cell_v2.py`, `shared_kv_looping/`, `vllm_fscpq/`, `pyproject.toml`, `benchmarks/modal_h100_b200/modal_fscpq_bench.py`, `benchmarks/modal_p1_h200/modal_p1_multi_h100.py`): [MIT](https://opensource.org/licenses/MIT)
