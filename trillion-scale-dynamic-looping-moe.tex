@@ -52,6 +52,7 @@
 
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 
 \begin{document}
 
@@ -73,7 +74,7 @@ A Systems Architecture and Validation Plan\par}
 \begin{abstract}
 \noindent Fixed-depth looped Mixture-of-Experts (MoE) models now operate in the 700B--3.6T parameter regime, yet per-token dynamic looping has only been demonstrated on 118M--8B dense models and one 26.4B MoE whose per-token early exit regressed to $0.84\times$ wall-clock throughput on ShareGPT. Moving from fixed-depth to per-token dynamic looping on a 220,000-GPU pipeline-parallel (PP) cluster running BF16/NVFP4 mixed precision breaks five hardware invariants simultaneously: static PP microbatch timing, MoE expert-parallel (EP) all-to-all token batch thresholds, KV-cache writer-depth consistency, multi-loop FP4 activation scale bounds, and bitwise trainer--rollout parity in reinforcement learning (RL).
 
-This paper is a \emph{systems design and validation architecture}, not an empirical cluster report. We separate verified published results (2024--December 2026) from untested engineering proposals. First, we derive a symbolic analytical cost model establishing the exact break-even conditions under which per-token early exit beats or loses to fixed-depth execution as a function of mean depth $\bar{k}/K_{\max}$, MoE coda check cost, shrinking-batch EP latency, and pipeline bubble fraction $\beta$. Second, we catalog the concrete failure regimes where fixed-depth or per-request looping remains superior. Third, we specify a two-phase deployment architecture: \textbf{Phase 1} combines verified production components (per-request loop dial, prefill/decode decoupling, cyclic/ping-pong PP, NVFP4 boundary guards, bitwise-identical RL execution, and balanced async-RL node ratios); \textbf{Phase 2} introduces two explicitly \emph{untested} engineering proposals for the two remaining unsolved global gaps---a \textbf{Fixed-Slot Cyclic Pipeline Queue (FS-CPQ)} and \textbf{Two-Stage Frozen-Backbone Exit-Switch RL (TS-FB-ESRL)}. We conclude with a five-gate falsifiable validation ladder and quantitative kill criteria required before committing a frontier-scale run, supported by a seeded Pre-Gate discrete-event queue simulation of FS-CPQ, a single-GPU decode-only microbenchmark of the FS-CPQ slot-refill mechanism on \texttt{ByteDance/Ouro-2.6B} (Tesla T4, FP16), a real-question GSM8K check, and live Tesla T4 power and energy measurements. On this small dense model the learned exit gate exits late ($\mathbb{E}[k]=3.41$ of 4 loops), and eager PyTorch KV-row copies make FS-CPQ slightly slower than static $K_{\max}{=}4$ execution ($0.86$--$0.97\times$), while the $10\%$ new-token reservation floor removes admission-starvation steps ($3/29$ to $0/29$). On 50 real GSM8K test questions, adaptive exit at $\tau{=}0.7$ matches Fixed 4-loop accuracy ($40/50 = 80.0\%$) at a mean chosen depth of $3.50$ ($12.5\%$ fewer chosen loops), although Ouro's default code still computes all 4 loops. In decode-only serving on real GSM8K prefixes at $B{=}64$, FS-CPQ gives $+7.2\%$ throughput and $20.8\%$ lower step P99 latency than Static $K_{\max}{=}4$, but every served token ran to depth 4. Live power sampling shows the T4 drawing $61.30$--$63.41$\,W ($87.6$--$90.6\%$ of its $70.0$\,W limit) even one question at a time; at $B{=}64$ FS-CPQ uses $0.4112$\,J per token, $11.4\%$ less than Static ($0.4641$\,J), at similar mean power. The $10\%$ reservation removes starvation but costs throughput and energy. A small, randomly initialized Loop-Shared KV proof-of-concept, separate from the Ouro checkpoint, shows why naive early-exit skipping breaks Ouro's per-loop KV layout and makes true skipping exact with one shared KV slot per layer: $0.0000$ maximum logit drift, exact token match, and $4.0\times$ less KV-cache memory. An installable vLLM FS-CPQ scheduler plugin is included; its CPU quick check is a scheduler-side count in abstract $1$\,ms steps, not a GPU benchmark. Live Modal measurements on one NVIDIA H100 80GB HBM3 and one NVIDIA B200 with \texttt{ByteDance/Ouro-2.6B} in BF16 show FS-CPQ at $B{=}512$ reaching $2842.42$\,tok/s ($+6.1\%$ versus Static) and $0.14099$\,J/tok ($-13.22\%$) on the H100, and $4217.46$\,tok/s ($+10.18\%$) and $0.14155$\,J/tok ($-15.72\%$) on the B200. On the plotted FS-CPQ points across T4, H100, and B200, live power is $25.6\%$--$94.1\%$ of rated TDP while $K{=}4$-equivalent inference MFU is only $0.874\%$--$6.131\%$. The same H100 and B200 jobs re-verify Loop-Shared KV on CUDA: $4.0\times$ less KV memory, $1.600\times$ fewer loop steps, $0.000000$ max logit drift, and an exact greedy token match. A 4$\times$ NVIDIA H200 single-node run at $B_{\text{total}}{=}2{,}048$ shows FS-CPQ at $15666.28$\,tok/s ($1.488\times$ Static, $1.295\times$ Naive Barrier) and $0.11496$\,J/tok, with steady-state rack-power swing $38.64$\,W versus $204.97$\,W for Naive Barrier. On one B200, live adaptive exit on 100 real GSM8K problems raises accuracy from $58/100$ at Static $K{=}4$ to $69/100$ at $\tau{=}0.7$, and FS-CPQ at $\tau{=}0.5$ reaches $308.11$\,tok/s and $1.79722$\,J/tok. A B200 Shared-KV stress test reaches $13993$\,tok/s at $B{=}1024$, ctx $256$, and shared KV passes $(B{=}512, \text{ctx}{=}768)$ at $159.95$\,GB while per-loop KV OOMs from a $206.2$\,GB theoretical footprint. These measurements cover Tesla T4, H100, 4$\times$ H200, and B200. No multi-node cluster measurement is claimed.
+This paper is a \emph{systems design and validation architecture}, not an empirical cluster report. We separate verified published results (2024--December 2026) from untested engineering proposals. First, we derive a symbolic analytical cost model establishing the exact break-even conditions under which per-token early exit beats or loses to fixed-depth execution as a function of mean depth $\bar{k}/K_{\max}$, MoE coda check cost, shrinking-batch EP latency, and pipeline bubble fraction $\beta$. Second, we catalog the concrete failure regimes where fixed-depth or per-request looping remains superior. Third, we specify a two-phase deployment architecture: \textbf{Phase 1} combines verified production components (per-request loop dial, prefill/decode decoupling, cyclic/ping-pong PP, NVFP4 boundary guards, bitwise-identical RL execution, and balanced async-RL node ratios); \textbf{Phase 2} introduces two explicitly \emph{untested} engineering proposals for the two remaining unsolved global gaps---a \textbf{Fixed-Slot Cyclic Pipeline Queue (FS-CPQ)} and \textbf{Two-Stage Frozen-Backbone Exit-Switch RL (TS-FB-ESRL)}. We conclude with a five-gate falsifiable validation ladder and quantitative kill criteria required before committing a frontier-scale run, supported by a seeded Pre-Gate discrete-event queue simulation of FS-CPQ, a single-GPU decode-only microbenchmark of the FS-CPQ slot-refill mechanism on \texttt{ByteDance/Ouro-2.6B} (Tesla T4, FP16), a real-question GSM8K check, and live Tesla T4 power and energy measurements. On this small dense model the learned exit gate exits late ($\mathbb{E}[k]=3.41$ of 4 loops), and eager PyTorch KV-row copies make FS-CPQ slightly slower than static $K_{\max}{=}4$ execution ($0.86$--$0.97\times$), while the $10\%$ new-token reservation floor removes admission-starvation steps ($3/29$ to $0/29$). On 50 real GSM8K test questions, adaptive exit at $\tau{=}0.7$ matches Fixed 4-loop accuracy ($40/50 = 80.0\%$) at a mean chosen depth of $3.50$ ($12.5\%$ fewer chosen loops), although Ouro's default code still computes all 4 loops. In decode-only serving on real GSM8K prefixes at $B{=}64$, FS-CPQ gives $+7.2\%$ throughput and $20.8\%$ lower step P99 latency than Static $K_{\max}{=}4$, but every served token ran to depth 4. Live power sampling shows the T4 drawing $61.30$--$63.41$\,W ($87.6$--$90.6\%$ of its $70.0$\,W limit) even one question at a time; at $B{=}64$ FS-CPQ uses $0.4112$\,J per token, $11.4\%$ less than Static ($0.4641$\,J), at similar mean power. The $10\%$ reservation removes starvation but costs throughput and energy. A small, randomly initialized Loop-Shared KV proof-of-concept, separate from the Ouro checkpoint, shows why naive early-exit skipping breaks Ouro's per-loop KV layout and makes true skipping exact with one shared KV slot per layer: $0.0000$ maximum logit drift, exact token match, and $4.0\times$ less KV-cache memory. An installable vLLM FS-CPQ scheduler plugin is included; its CPU quick check is a scheduler-side count in abstract $1$\,ms steps, not a GPU benchmark. Live Modal measurements on one NVIDIA H100 80GB HBM3 and one NVIDIA B200 with \texttt{ByteDance/Ouro-2.6B} in BF16 show FS-CPQ at $B{=}512$ reaching $2842.42$\,tok/s ($+6.1\%$ versus Static) and $0.14099$\,J/tok ($-13.22\%$) on the H100, and $4217.46$\,tok/s ($+10.18\%$) and $0.14155$\,J/tok ($-15.72\%$) on the B200. On the plotted FS-CPQ points across T4, H100, and B200, live power is $25.6\%$--$94.1\%$ of rated TDP while $K{=}4$-equivalent inference MFU is only $0.874\%$--$6.131\%$. The same H100 and B200 jobs re-verify Loop-Shared KV on CUDA: $4.0\times$ less KV memory, $1.600\times$ fewer loop steps, $0.000000$ max logit drift, and an exact greedy token match. A 4$\times$ NVIDIA H200 single-node run at $B_{\text{total}}{=}2{,}048$ shows FS-CPQ at $15666.28$\,tok/s ($1.488\times$ Static, $1.295\times$ Naive Barrier) and $0.11496$\,J/tok, with steady-state rack-power swing $38.64$\,W versus $204.97$\,W for Naive Barrier. On one B200, live adaptive exit on 100 real GSM8K problems raises accuracy from $58/100$ at Static $K{=}4$ to $69/100$ at $\tau{=}0.7$, and FS-CPQ at $\tau{=}0.5$ reaches $308.11$\,tok/s and $1.79722$\,J/tok. A B200 Shared-KV stress test reaches $13993$\,tok/s at $B{=}1024$, ctx $256$, and shared KV passes $(B{=}512, \text{ctx}{=}768)$ at $159.95$\,GB (vs.\ $618.5$\,GB theoretical per-loop KV), while per-loop KV first OOMs at $(B{=}256, \text{ctx}{=}512)$ with a $206.2$\,GB theoretical footprint. These measurements cover Tesla T4, H100, 4$\times$ H200, and B200. No multi-node cluster measurement is claimed.
 \end{abstract}
 \noindent\rule{\textwidth}{0.6pt}
 \vspace{4pt}
@@ -117,7 +118,7 @@ Table~\ref{tab:evidence} consolidates the verified empirical literature across l
 \renewcommand{\arraystretch}{1.01}
 \caption{Verified empirical results relevant to trillion-scale looped MoEs (2024--December 2026). All numbers are taken directly from primary sources; dense vs.\ MoE architecture and wall-clock vs.\ FLOP metrics are distinguished explicitly.}
 \label{tab:evidence}
-\begin{tabularx}{\textwidth}{@{}L{2.8cm} L{2.1cm} L{3.3cm} X@{}}
+\begin{tabularx}{\textwidth}{@{}L{2.8cm} L{2.1cm} L{3.3cm} Y@{}}
 \toprule
 \textbf{Work / ID} & \textbf{Scale \& Type} & \textbf{Core Mechanism} & \textbf{Verified Empirical Outcome} \\
 \midrule
@@ -254,7 +255,7 @@ Per-token dynamic looping is not universally superior to fixed-depth or per-requ
 \renewcommand{\arraystretch}{1.12}
 \caption{Verified failure modes where per-token dynamic looping loses to fixed-depth or per-request looping (``When This Fails'').}
 \label{tab:failures}
-\begin{tabularx}{\textwidth}{@{}L{2.7cm} L{3.6cm} L{3.9cm} X@{}}
+\begin{tabularx}{\textwidth}{@{}L{2.7cm} L{3.6cm} L{3.9cm} Y@{}}
 \toprule
 \textbf{Failure Regime} & \textbf{Verified Primary Evidence} & \textbf{Root Mechanical Cause} & \textbf{When Fixed-Depth / Per-Request Wins} \\
 \midrule
@@ -633,7 +634,7 @@ The companion files are supplied as supplementary material:
   \item \path{benchmarks/modal_p1_h200/}: the Modal 4$\times$ H200 power-stability script and raw JSON, plus Figure~\ref{fig:h200_multi} (Section~\ref{sec:h200_multi}).
 \end{itemize}
 
-All Gate~1, Gate~2 GSM8K, Gate~2B power, H100/B200, 4$\times$ H200, and B200 Priority~2/3 Modal artifacts, the \path{shared_kv_looping/} and \path{vllm_fscpq/} packages, together with the paper PDF and its LaTeX source, are published in the public GitHub repository:\\ \url{https://github.com/Sab4551/dynamic-looping-moe}.
+All Gate~1, Gate~2 GSM8K, Gate~2B power, H100/B200, 4$\times$ H200, and B200 GSM8K and scale-stress Modal artifacts, the \path{shared_kv_looping/} and \path{vllm_fscpq/} packages, together with the paper PDF and its LaTeX source, are published in the public GitHub repository:\\ \url{https://github.com/Sab4551/dynamic-looping-moe}.
 
 \subsection{Gate 2: Real GSM8K Questions---Accuracy versus Loop Depth and Batched Serving}
 \label{sec:gate2_gsm8k}
@@ -705,7 +706,7 @@ The $10\%$ new-token reservation removed starvation completely: $0$ starvation s
 \begin{figure}[H]
   \centering
   \includegraphics[width=\linewidth]{gate2_gsm8k_chart_clean.png}
-  \caption{Gate 2 real-question check on GSM8K (\texttt{ByteDance/Ouro-2.6B}, FP16, Tesla T4; data from \texttt{gate2\_gsm8k\_results.json}). \textbf{(a)} Exact-match accuracy on 50 GSM8K test questions: $16/50$ ($32.0\%$), $33/50$ ($66.0\%$), $40/50$ ($80.0\%$) and $40/50$ ($80.0\%$) for Fixed 1, Fixed 2, Fixed 4 and Adaptive exit ($\tau{=}0.7$); the adaptive gate chose a mean depth of $3.50$ of 4 loops. \textbf{(b)} Single-request generation speed and P99 per-question latency. Because Ouro's default code computes all 4 loops and only selects the exit-step hidden state, Adaptive exit ($3.90$ tok/s) is no faster than Fixed 4 ($3.89$ tok/s). \textbf{(c)} Decode-only batched serving on real GSM8K prompt prefixes at $B{=}64$: FS-CPQ gives $+7.2\%$ throughput and $-20.8\%$ step P99 versus Static $K_{\max}{=}4$, while the $10\%$ reservation trades throughput for $0$ starvation steps. All serving jobs ran to depth 4.}
+  \caption{Gate 2 real-question check on GSM8K (\texttt{ByteDance/Ouro-2.6B}, FP16, Tesla T4; data from \protect\path{gate2_gsm8k_results.json}). \textbf{(a)} Exact-match accuracy on 50 GSM8K test questions: $16/50$ ($32.0\%$), $33/50$ ($66.0\%$), $40/50$ ($80.0\%$) and $40/50$ ($80.0\%$) for Fixed 1, Fixed 2, Fixed 4 and Adaptive exit ($\tau{=}0.7$); the adaptive gate chose a mean depth of $3.50$ of 4 loops. \textbf{(b)} Single-request generation speed and P99 per-question latency. Because Ouro's default code computes all 4 loops and only selects the exit-step hidden state, Adaptive exit ($3.90$ tok/s) is no faster than Fixed 4 ($3.89$ tok/s). \textbf{(c)} Decode-only batched serving on real GSM8K prompt prefixes at $B{=}64$: FS-CPQ gives $+7.2\%$ throughput and $-20.8\%$ step P99 versus Static $K_{\max}{=}4$, while the $10\%$ reservation trades throughput for $0$ starvation steps. All serving jobs ran to depth 4.}
   \label{fig:gsm8k}
 \end{figure}
 
@@ -829,20 +830,20 @@ $B$ & \textbf{Scheduler} & \textbf{tok/s} & \textbf{vs Static} & \textbf{Mean W}
  & & & & & & \textbf{mean/peak} & & \textbf{exec / $K{=}4$} \\
 \midrule
 64 & Static $K{=}4$ & 446.61 & $1.00\times$ & 188.46 & 198.05 & 26.9\% / 28.3\% & 0.42198 & 0.963 / 0.963 \\
- & Naive Barrier & 433.55 & --- & 187.2 & 195.58 & 26.7\% / 27.9\% & 0.43177 & 0.935 / 0.935 \\
- & FS-CPQ & 461.45 & $+3.32\%$ & 179.19 & 184.13 & 25.6\% / 26.3\% & 0.38832 & 0.59 / 0.995 \\
+ & Naive Barrier & 433.55 & --- & 187.20 & 195.58 & 26.7\% / 27.9\% & 0.43177 & 0.935 / 0.935 \\
+ & FS-CPQ & 461.45 & $+3.32\%$ & 179.19 & 184.13 & 25.6\% / 26.3\% & 0.38832 & 0.590 / 0.995 \\
 \addlinespace[1.5pt]
-128 & Static $K{=}4$ & 818.21 & $1.00\times$ & 230.79 & 244.81 & 33\% / 35\% & 0.28207 & 1.765 / 1.765 \\
+128 & Static $K{=}4$ & 818.21 & $1.00\times$ & 230.79 & 244.81 & 33.0\% / 35.0\% & 0.28207 & 1.765 / 1.765 \\
  & Naive Barrier & 887.73 & --- & 239.77 & 254.66 & 34.3\% / 36.4\% & 0.27009 & 1.915 / 1.915 \\
- & FS-CPQ & 873.75 & $+6.79\%$ & 217.07 & 228.43 & 31\% / 32.6\% & 0.24844 & 1.127 / 1.885 \\
+ & FS-CPQ & 873.75 & $+6.79\%$ & 217.07 & 228.43 & 31.0\% / 32.6\% & 0.24844 & 1.127 / 1.885 \\
 \addlinespace[1.5pt]
 256 & Static $K{=}4$ & 1615.71 & $1.00\times$ & 312.58 & 337.39 & 44.7\% / 48.2\% & 0.19346 & 3.485 / 3.485 \\
- & Naive Barrier & 1652.38 & --- & 318.86 & 343 & 45.6\% / 49\% & 0.19297 & 3.564 / 3.564 \\
+ & Naive Barrier & 1652.38 & --- & 318.86 & 343.00 & 45.6\% / 49.0\% & 0.19297 & 3.564 / 3.564 \\
  & FS-CPQ & 1697.53 & $+5.06\%$ & 293.14 & 318.01 & 41.9\% / 45.4\% & 0.17269 & 2.185 / 3.662 \\
 \addlinespace[1.5pt]
 512 & Static $K{=}4$ & 2679.09 & $1.00\times$ & 435.26 & 463.99 & 62.2\% / 66.3\% & 0.16246 & 5.779 / 5.779 \\
  & Naive Barrier & 2656.85 & --- & 437.75 & 466.38 & 62.5\% / 66.6\% & 0.16476 & 5.731 / 5.731 \\
- & FS-CPQ & 2842.42 & $+6.1\%$ & 400.76 & 430.74 & 57.3\% / 61.5\% & 0.14099 & 3.607 / 6.131 \\
+ & FS-CPQ & 2842.42 & $+6.10\%$ & 400.76 & 430.74 & 57.3\% / 61.5\% & 0.14099 & 3.607 / 6.131 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -859,21 +860,21 @@ $B$ & \textbf{Scheduler} & \textbf{tok/s} & \textbf{vs Static} & \textbf{Mean W}
 $B$ & \textbf{Scheduler} & \textbf{tok/s} & \textbf{vs Static} & \textbf{Mean W} & \textbf{Peak W} & \textbf{\% MaxP} & \textbf{J/tok} & \textbf{MFU \%} \\
  & & & & & & \textbf{mean/peak} & & \textbf{exec / $K{=}4$} \\
 \midrule
-64 & Static $K{=}4$ & 855.41 & $1.00\times$ & 362.56 & 376.6 & 36.3\% / 37.7\% & 0.42384 & 0.811 / 0.811 \\
- & Naive Barrier & 845.36 & --- & 363.35 & 373.7 & 36.3\% / 37.4\% & 0.42982 & 0.802 / 0.802 \\
+64 & Static $K{=}4$ & 855.41 & $1.00\times$ & 362.56 & 376.60 & 36.3\% / 37.7\% & 0.42384 & 0.811 / 0.811 \\
+ & Naive Barrier & 845.36 & --- & 363.35 & 373.70 & 36.3\% / 37.4\% & 0.42982 & 0.802 / 0.802 \\
  & FS-CPQ & 921.21 & $+7.69\%$ & 347.49 & 358.23 & 34.7\% / 35.8\% & 0.37721 & 0.518 / 0.874 \\
 \addlinespace[1.5pt]
 128 & Static $K{=}4$ & 1610.15 & $1.00\times$ & 426.47 & 446.77 & 42.6\% / 44.7\% & 0.26487 & 1.527 / 1.527 \\
- & Naive Barrier & 1585.55 & --- & 425.08 & 446.93 & 42.5\% / 44.7\% & 0.2681 & 1.504 / 1.504 \\
- & FS-CPQ & 1628.38 & $+1.13\%$ & 400.54 & 419.66 & 40.1\% / 42\% & 0.24597 & 0.924 / 1.545 \\
+ & Naive Barrier & 1585.55 & --- & 425.08 & 446.93 & 42.5\% / 44.7\% & 0.26810 & 1.504 / 1.504 \\
+ & FS-CPQ & 1628.38 & $+1.13\%$ & 400.54 & 419.66 & 40.1\% / 42.0\% & 0.24597 & 0.924 / 1.545 \\
 \addlinespace[1.5pt]
 256 & Static $K{=}4$ & 2871.01 & $1.00\times$ & 536.17 & 572.59 & 53.6\% / 57.3\% & 0.18675 & 2.723 / 2.723 \\
  & Naive Barrier & 2897.67 & --- & 541.03 & 574.95 & 54.1\% / 57.5\% & 0.18671 & 2.749 / 2.749 \\
- & FS-CPQ & 2905.48 & $+1.2\%$ & 496.79 & 520.04 & 49.7\% / 52\% & 0.17098 & 1.645 / 2.756 \\
+ & FS-CPQ & 2905.48 & $+1.20\%$ & 496.79 & 520.04 & 49.7\% / 52.0\% & 0.17098 & 1.645 / 2.756 \\
 \addlinespace[1.5pt]
 512 & Static $K{=}4$ & 3827.71 & $1.00\times$ & 642.89 & 681.96 & 64.3\% / 68.2\% & 0.16796 & 3.631 / 3.631 \\
  & Naive Barrier & 3822.39 & --- & 646.15 & 681.29 & 64.6\% / 68.1\% & 0.16904 & 3.626 / 3.626 \\
- & FS-CPQ & 4217.46 & $+10.18\%$ & 596.98 & 630.37 & 59.7\% / 63\% & 0.14155 & 2.354 / 4.001 \\
+ & FS-CPQ & 4217.46 & $+10.18\%$ & 596.98 & 630.37 & 59.7\% / 63.0\% & 0.14155 & 2.354 / 4.001 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -897,7 +898,7 @@ $B$ & \textbf{Scheduler} & \textbf{tok/s} & \textbf{vs Static} & \textbf{Mean W}
 \subsection{\texorpdfstring{Live Adaptive Exit Gate Validation on 100 Real GSM8K Math Problems (NVIDIA B200 192\,GB, BF16, 20\,Hz NVML)}{Live Adaptive Exit Gate Validation on 100 Real GSM8K Math Problems}}
 \label{sec:p2_gsm8k}
 
-Priority~2 ran \texttt{ByteDance/Ouro-2.6B} in BF16 on one NVIDIA B200 (\texttt{sm\_100}, measured VRAM $191.51$\,GB, $1000$\,W MaxP) on the first 100 questions of the \texttt{openai/gsm8k} test split, with a 2-shot chain-of-thought prompt, greedy decoding, and \texttt{max\_new\_tokens}${=}256$. Board power was sampled at 20\,Hz with NVML. The raw file is \path{benchmarks/modal_p2_b200_gsm8k/b200_live_gsm8k_adaptive.json}. This is a single-GPU check, not a multi-node Gate~1 result. Unlike the earlier T4 GSM8K serving run, this B200 run uses the model's live exit gate and, for FS-CPQ, actually skips unused loop steps.
+This run used \texttt{ByteDance/Ouro-2.6B} in BF16 on one NVIDIA B200 (\texttt{sm\_100}, measured VRAM $191.51$\,GB, $1000$\,W MaxP) on the first 100 questions of the \texttt{openai/gsm8k} test split, with a 2-shot chain-of-thought prompt, greedy decoding, and \texttt{max\_new\_tokens}${=}256$. Board power was sampled at 20\,Hz with NVML. The raw file is \path{benchmarks/modal_p2_b200_gsm8k/b200_live_gsm8k_adaptive.json}. This is a single-GPU check, not a multi-node Gate~1 result. Unlike the earlier T4 GSM8K serving run, this B200 run uses the model's live exit gate and, for FS-CPQ, actually skips unused loop steps.
 
 \begin{table}[H]
 \centering
@@ -924,14 +925,14 @@ Adaptive exit raises accuracy by $11.0$ points at $\tau{=}0.7$ and by $5.0$ poin
 \begin{figure}[H]
   \centering
   \includegraphics[width=\linewidth]{figures/b200_live_gsm8k_adaptive_chart.png}
-  \caption{Priority~2 live adaptive exit on 100 real GSM8K problems (NVIDIA B200, \texttt{ByteDance/Ouro-2.6B}, BF16, 20\,Hz NVML; data from \texttt{b200\_live\_gsm8k\_adaptive.json}). \textbf{(A)} Exact-match accuracy versus mean exit depth. \textbf{(B)} Sustained decode throughput and energy per token over $25{,}600$ generated tokens per run.}
+  \caption{Live adaptive exit on 100 real GSM8K problems (NVIDIA B200, \texttt{ByteDance/Ouro-2.6B}, BF16, 20\,Hz NVML; data from \texttt{b200\_live\_gsm8k\_adaptive.json}). \textbf{(A)} Exact-match accuracy versus mean exit depth. \textbf{(B)} Sustained decode throughput and energy per token over $25{,}600$ generated tokens per run.}
   \label{fig:p2_gsm8k}
 \end{figure}
 
 \subsection{\texorpdfstring{Heavy NVIDIA B200 Scale Stress Test and Real-CUDA 192\,GB HBM3e Memory-Wall Crossover}{Heavy NVIDIA B200 Scale Stress Test and Real-CUDA Memory-Wall Crossover}}
 \label{sec:p3_stress}
 
-Priority~3 stress-tests the same B200 (\texttt{sm\_100}, $191.51$\,GB measured VRAM, $1000$\,W MaxP, dense BF16 peak $2250$\,TFLOP/s) with \texttt{ByteDance/Ouro-2.6B} in BF16. The raw file is \path{benchmarks/modal_p3_b200_stress/b200_scale_stress.json}. Part~A measures Shared-KV ($1\times$) decode under 20\,Hz NVML. Part~B measures the real-CUDA memory wall of per-loop KV versus shared KV.
+This stress test uses the same B200 (\texttt{sm\_100}, $191.51$\,GB measured VRAM, $1000$\,W MaxP, dense BF16 peak $2250$\,TFLOP/s) with \texttt{ByteDance/Ouro-2.6B} in BF16. The raw file is \path{benchmarks/modal_p3_b200_stress/b200_scale_stress.json}. Part~A measures Shared-KV ($1\times$) decode under 20\,Hz NVML. Part~B measures the real-CUDA memory wall of per-loop KV versus shared KV.
 
 \begin{table}[H]
 \centering
@@ -944,15 +945,15 @@ Priority~3 stress-tests the same B200 (\texttt{sm\_100}, $191.51$\,GB measured V
 \toprule
 \textbf{Config} & \textbf{Scheduler} & \textbf{tok/s} & \textbf{vs Static} & \textbf{Mean W} & \textbf{\% MaxP} & \textbf{J/tok} & \textbf{MFU \%} \\
 \midrule
-$B{=}256$, ctx $512$ & Static & 3699.7 & $1.00\times$ & 710.3 & 71 & 0.192 & 3.51 \\
+$B{=}256$, ctx $512$ & Static & 3699.7 & $1.00\times$ & 710.3 & 71.0 & 0.1920 & 3.51 \\
  & FS-CPQ & 6153.4 & $1.663\times$ & 741.7 & 74.2 & 0.1205 & 5.84 \\
-$B{=}512$, ctx $512$ & Static & 4862.4 & $1.00\times$ & 849 & 84.9 & 0.1746 & 4.61 \\
+$B{=}512$, ctx $512$ & Static & 4862.4 & $1.00\times$ & 849.0 & 84.9 & 0.1746 & 4.61 \\
  & FS-CPQ & 8136.4 & $1.673\times$ & 865.8 & 86.6 & 0.1064 & 7.72 \\
-$B{=}256$, ctx $1024$ & Static & 2637.4 & $1.00\times$ & 828 & 82.8 & 0.314 & 2.5 \\
+$B{=}256$, ctx $1024$ & Static & 2637.4 & $1.00\times$ & 828.0 & 82.8 & 0.3140 & 2.50 \\
  & FS-CPQ & 4472.9 & $1.696\times$ & 843.3 & 84.3 & 0.1885 & 4.24 \\
 $B{=}1024$, ctx $256$ & Static & 8448.8 & $1.00\times$ & 884.4 & 88.4 & 0.1047 & 8.01 \\
- & FS-CPQ & 13993 & $1.656\times$ & 908.1 & 90.8 & 0.0649 & 13.27 \\
-$B{=}512$, ctx $768$ & Static & 3840.8 & $1.00\times$ & 902.6 & 90.3 & 0.235 & 3.64 \\
+ & FS-CPQ & 13993.0 & $1.656\times$ & 908.1 & 90.8 & 0.0649 & 13.27 \\
+$B{=}512$, ctx $768$ & Static & 3840.8 & $1.00\times$ & 902.6 & 90.3 & 0.2350 & 3.64 \\
  & FS-CPQ & 6406.2 & $1.668\times$ & 923.6 & 92.4 & 0.1442 & 6.08 \\
 \bottomrule
 \end{tabular}
@@ -967,7 +968,7 @@ Across these five configs, FS-CPQ is $1.656\times$--$1.696\times$ Static through
 \renewcommand{\arraystretch}{1.05}
 \caption{Part B: real-CUDA B200 memory wall (data from \texttt{b200\_scale\_stress.json}). Per-loop KV uses $K{=}4$ and 192 slots. Shared KV uses one slot per layer, 48 slots. Theoretical KV sizes and measured totals are the JSON fields. The device reports $191.51$\,GB.}
 \label{tab:p3_memory}
-\begin{tabular}{@{}rrrrllrr@{}}
+\begin{tabular}{@{}rrrcrcr@{}}
 \toprule
 $B$ & ctx & \textbf{Per-loop theo.\ GB} & \textbf{Per-loop} & \textbf{Shared theo.\ GB} & \textbf{Shared} & \textbf{Shared total GB} \\
 \midrule
@@ -991,14 +992,14 @@ The crossover is the first row where per-loop KV OOMs and shared KV still passes
 \begin{figure}[H]
   \centering
   \includegraphics[width=\linewidth]{figures/b200_scale_stress_chart.png}
-  \caption{Priority~3 NVIDIA B200 heavy scale and memory-wall stress test (\texttt{ByteDance/Ouro-2.6B}, BF16; data from \texttt{b200\_scale\_stress.json}). \textbf{(A)} Shared-KV decode throughput for Static $K{=}4$ and FS-CPQ. \textbf{(B)} Real-CUDA memory wall: per-loop KV OOMs above the $191.51$\,GB ceiling, while shared KV continues to $(B{=}512, \text{ctx}{=}768)$.}
+  \caption{NVIDIA B200 heavy scale and memory-wall stress test (\texttt{ByteDance/Ouro-2.6B}, BF16; data from \texttt{b200\_scale\_stress.json}). \textbf{(A)} Shared-KV decode throughput for Static $K{=}4$ and FS-CPQ. \textbf{(B)} Real-CUDA memory wall (including 5.34\,GB model weights): per-loop KV OOMs above the $191.51$\,GB ceiling, while shared KV continues to $(B{=}512, \text{ctx}{=}768)$.}
   \label{fig:p3_stress}
 \end{figure}
 
 \subsection{\texorpdfstring{4$\times$ NVIDIA H200 Multi-GPU Rack Power Fluctuation and Straggler Stability}{4x NVIDIA H200 Multi-GPU Rack Power Fluctuation and Straggler Stability}}
 \label{sec:h200_multi}
 
-On 26~December~2026 we ran Priority~1 on Modal: a simultaneous 4-GPU decode of \texttt{ByteDance/Ouro-2.6B} in BF16 with $K_{\max}{=}4$. The job requested 4$\times$ NVIDIA H100 and Modal placed it on 4$\times$ NVIDIA H200 at H100 pricing. The measured hardware is 4$\times$ \texttt{NVIDIA H200}, $700$\,W per GPU, $2{,}800$\,W combined MaxP, idle total $313.59$\,W. Power was sampled at 20\,Hz with NVML on all four GPUs at once. The raw file is \path{benchmarks/modal_p1_h200/multi_h100_power_stability.json}; the script is \path{benchmarks/modal_p1_h200/modal_p1_multi_h100.py}. This is a single-node 4-GPU measurement. It is not a multi-node Gate~1 cluster result.
+On 26~December~2026 we ran a simultaneous 4-GPU decode on Modal of \texttt{ByteDance/Ouro-2.6B} in BF16 with $K_{\max}{=}4$. The job requested 4$\times$ NVIDIA H100 and Modal placed it on 4$\times$ NVIDIA H200 at H100 pricing. The measured hardware is 4$\times$ \texttt{NVIDIA H200}, $700$\,W per GPU, $2{,}800$\,W combined MaxP, idle total $313.59$\,W. Power was sampled at 20\,Hz with NVML on all four GPUs at once. The raw file is \path{benchmarks/modal_p1_h200/multi_h100_power_stability.json}; the script is \path{benchmarks/modal_p1_h200/modal_p1_multi_h100.py}. This is a single-node 4-GPU measurement. It is not a multi-node Gate~1 cluster result.
 
 Two windows are reported separately. The full measured window keeps samples with $t \ge 0.4$\,s and is the source of the JSON throughput, energy, mean power, and mean $|dP/dt|$ fields. The steady-state window $t = 1.5$--$8.8$\,s is recomputed here from the saved 20\,Hz \texttt{total\_w} series: peak-to-trough swing is $\max-\min$, and the standard deviation is the population standard deviation of those samples.
 
@@ -1032,21 +1033,21 @@ The full-window peak-to-trough swing includes the startup ramp, so it is not the
 \begin{figure}[H]
   \centering
   \includegraphics[width=\linewidth]{figures/multi_h100_power_fluctuation_chart.png}
-  \caption{Priority~1 live 4-GPU benchmark on NVIDIA H200 ($2{,}800$\,W MaxP), \texttt{ByteDance/Ouro-2.6B}, BF16, $K_{\max}{=}4$ (data from \texttt{multi\_h100\_power\_stability.json}). \textbf{(A)} Combined rack power trace at $B_{\text{total}}{=}2{,}048$. \textbf{(B)} Mean power slew rate $|dP/dt|$ at both batch sizes. \textbf{(C)} Node energy per token and FS-CPQ speedup versus Static and Naive Barrier.}
+  \caption{Live 4-GPU benchmark on NVIDIA H200 ($2{,}800$\,W MaxP), \texttt{ByteDance/Ouro-2.6B}, BF16, $K_{\max}{=}4$ (data from \texttt{multi\_h100\_power\_stability.json}). \textbf{(A)} Combined rack power trace at $B_{\text{total}}{=}2{,}048$. \textbf{(B)} Mean power slew rate $|dP/dt|$ at both batch sizes. \textbf{(C)} Node energy per token and FS-CPQ speedup versus Static and Naive Barrier.}
   \label{fig:h200_multi}
 \end{figure}
 
 \subsection{Power-Envelope, Hardware Reliability, and Orthogonal Speculation Notes}
 Three operational constraints at 220,000-GPU scale merit explicit instrumentation during Gates~1--3:
 \begin{itemize}
-  \item \textbf{Rack power headroom (124\,kW / 136\,kW MaxP).} Operating at 91\% of rack power ceiling leaves only 12\,kW of headroom per rack across $\sim 3{,}056$ NVL72 racks ($\sim 379$\,MW total). Naive variable-depth batching induces synchronized compute/idle swings across PP stages that create $di/dt$ power oscillations. FS-CPQ's constant $[B_{\text{slot}}, d]$ tensor contract is hypothesized to act as a power-smoothing invariant; verify directly via rack PDU telemetry in Gate~1. The single-GPU readings in Section~\ref{sec:gate2b_power} show a high decode power floor on one T4, but they do not measure rack-level swings.
+  \item \textbf{Rack power headroom (124\,kW / 136\,kW MaxP).} Operating at 91\% of rack power ceiling leaves only 12\,kW of headroom per rack across $\sim 3{,}056$ NVL72 racks ($\sim 379$\,MW total). Naive variable-depth batching induces synchronized compute/idle swings across PP stages that create $di/dt$ power oscillations. FS-CPQ's constant $[B_{\text{slot}}, d]$ tensor contract is hypothesized to act as a power-smoothing invariant; verify directly via rack PDU telemetry in Gate~1. Section~\ref{sec:h200_multi} measures a 4$\times$ H200 single-node steady-state power swing of $38.64$\,W for FS-CPQ versus $204.97$\,W for Naive Barrier; full 72-GPU rack PDU telemetry remains for Gate~1.
   \item \textbf{Silent Data Corruption (SDC) at 220k GPUs.} In a 35M GPU-hour production deployment, AEGIS~\cite{aegis2026} (OSDI '26) detected 18 real SDC incidents and 13 faulty GPUs at 0.86\% overhead. A 20-day, 220,000-GPU run accumulates $\sim 105.6\text{M}$ GPU-hours ($\sim 3\times$ AEGIS's observation window). Under looped execution, a single silent bit-flip inside a shared-weight block compounds across all $K_{\max}$ passes; online cSensor--cVerifier SDC checking~\cite{aegis2026} should be treated as mandatory cluster hygiene for both Phase~1 and Phase~2.
   \item \textbf{Orthogonal speculative loop decoding.} PackLoop (row-packed self-speculative decoding across concurrency 1--192, median $1.25\times$, up to $1.76\times$, exact outputs)~\cite{packloop2026}, LoopMax ($10.1\text{--}14.3\times$ on H200 at concurrency 1--16)~\cite{loopmax2026}, LoopFill ($5.13\text{--}5.85\times$)~\cite{loopfill2026}, and Floodgates ($7.5\times$ at $B{=}1$, $1.9\times$ at max batch)~\cite{floodgates2026} accelerate decode orthogonally to dynamic depth, though all published results remain on 1.4B--3.5B dense models and require separate MoE verification.
 \end{itemize}
 
 
 \paragraph{Limitations.}
-No multi-node FS-CPQ or TS-FB-ESRL cluster measurement has been run yet, so every multi-node gate in Table~\ref{tab:gates} remains a prospective engineering test. The Pre-Gate discrete-event simulator measures abstract pipeline ticks and assumes a saturated new-token arrival queue. The single-GPU T4 checks (Sections~\ref{sec:t4_check}, \ref{sec:gate2_gsm8k} and~\ref{sec:gate2b_power}) are decode-only ($P_{\text{loop}}{=}1$), run in eager PyTorch, and use a 2.67B dense looped model rather than a trillion-parameter MoE with C++/CUDA paged-attention kernels. The GSM8K accuracy check uses 50 questions, so each question is 2 accuracy points. In the GSM8K-prefix serving run every decode job ran to depth 4, so its FS-CPQ throughput gain does not demonstrate savings from early exit. Answering one question at a time, adaptive exit saved only about $1.3\%$ energy per question, because the GPU power floor stays high and Ouro's default code computes all 4 loops. The $10\%$ reservation removes starvation but lowers throughput and raises energy per token ($0.6612$ vs.\ $0.4641$\,J at $B{=}64$). Power was sampled on one T4 with \texttt{nvidia-smi} at 20\,Hz, not with rack telemetry. The $>3\times$ trainer-memory reduction estimated for TS-FB-ESRL is an analytical bound, not a measured training run. The Loop-Shared KV result (Section~\ref{sec:shared_kv}) comes from a small randomly initialized looped transformer, not a retrained \texttt{ByteDance/Ouro-2.6B} checkpoint, and its CPU wall-clock timing varies between runs, so no shared-KV wall-clock speedup is claimed. The vLLM FS-CPQ plugin has not been run inside vLLM; its CPU quick-check tok/s is a scheduler-side count with a fixed $1.0$\,ms step, and power and MFU are \texttt{n/a} without CUDA. The H100 and B200 results in Section~\ref{sec:h100_b200} are single-GPU BF16 measurements of \texttt{ByteDance/Ouro-2.6B} on Modal, not a multi-node cluster run and not a vLLM deployment. Python \texttt{SlotCache.update} scatter/gather adds about $5$--$10$\,ms per step to mixed-depth FS-CPQ, so the reported H100/B200 speedups and energy savings are conservative lower bounds. The 4$\times$ H200 result in Section~\ref{sec:h200_multi} is a single-node 4-GPU measurement on hardware Modal substituted for a 4$\times$ H100 request; it is not a multi-node cluster run. Full-window peak-to-trough swing includes the startup ramp, so the rack-power stability comparison uses the steady-state window $t = 1.5$--$8.8$\,s recomputed from the saved 20\,Hz series. The B200 Priority~2 and Priority~3 runs (Sections~\ref{sec:p2_gsm8k} and~\ref{sec:p3_stress}) are single-GPU BF16 measurements.
+No multi-node FS-CPQ or TS-FB-ESRL cluster measurement has been run yet, so every multi-node gate in Table~\ref{tab:gates} remains a prospective engineering test. The Pre-Gate discrete-event simulator measures abstract pipeline ticks and assumes a saturated new-token arrival queue. The single-GPU T4 checks (Sections~\ref{sec:t4_check}, \ref{sec:gate2_gsm8k} and~\ref{sec:gate2b_power}) are decode-only ($P_{\text{loop}}{=}1$), run in eager PyTorch, and use a 2.67B dense looped model rather than a trillion-parameter MoE with C++/CUDA paged-attention kernels. The GSM8K accuracy check uses 50 questions, so each question is 2 accuracy points. In the GSM8K-prefix serving run every decode job ran to depth 4, so its FS-CPQ throughput gain does not demonstrate savings from early exit. Answering one question at a time, adaptive exit saved only about $1.3\%$ energy per question, because the GPU power floor stays high and Ouro's default code computes all 4 loops. The $10\%$ reservation removes starvation but lowers throughput and raises energy per token ($0.6612$ vs.\ $0.4641$\,J at $B{=}64$). Power was sampled on one T4 with \texttt{nvidia-smi} at 20\,Hz, not with rack telemetry. The $>3\times$ trainer-memory reduction estimated for TS-FB-ESRL is an analytical bound, not a measured training run. The Loop-Shared KV result (Section~\ref{sec:shared_kv}) comes from a small randomly initialized looped transformer, not a retrained \texttt{ByteDance/Ouro-2.6B} checkpoint, and its CPU wall-clock timing varies between runs, so no shared-KV wall-clock speedup is claimed. The vLLM FS-CPQ plugin has not been run inside vLLM; its CPU quick-check tok/s is a scheduler-side count with a fixed $1.0$\,ms step, and power and MFU are \texttt{n/a} without CUDA. The H100 and B200 results in Section~\ref{sec:h100_b200} are single-GPU BF16 measurements of \texttt{ByteDance/Ouro-2.6B} on Modal, not a multi-node cluster run and not a vLLM deployment. Python \texttt{SlotCache.update} scatter/gather adds about $5$--$10$\,ms per step to mixed-depth FS-CPQ, so the reported H100/B200 speedups and energy savings are conservative lower bounds. The 4$\times$ H200 result in Section~\ref{sec:h200_multi} is a single-node 4-GPU measurement on hardware Modal substituted for a 4$\times$ H100 request; it is not a multi-node cluster run. Full-window peak-to-trough swing includes the startup ramp, so the rack-power stability comparison uses the steady-state window $t = 1.5$--$8.8$\,s recomputed from the saved 20\,Hz series. The B200 live GSM8K and scale-stress runs (Sections~\ref{sec:p2_gsm8k} and~\ref{sec:p3_stress}) are single-GPU BF16 measurements.
 
 \paragraph{Conclusion.}
 The measured decode results on Tesla T4, H100, B200, and 4$\times$ H200 remain single-GPU or single-node. Sections~\ref{sec:t4_check}--\ref{sec:h200_multi} give the per-device numbers. The multi-node Gate~1--5 cluster tests remain prospective.
@@ -1055,7 +1056,7 @@ The measured decode results on Tesla T4, H100, B200, and 4$\times$ H200 remain s
 \label{sec:disclosures}
 
 \paragraph{AI Assistance \& Verification Disclosure.}
-\textbf{Yes.} An AI system (Grok Bot) was used to assist with the worldwide literature sweep (arXiv, X, GitHub, and technical blogs through December~26, 2026), technical synthesis, symbolic equation checking, adversarial peer-review auditing, and manuscript preparation. Potential failure modes and limitations of AI-assisted synthesis include incomplete coverage of unpublished proprietary lab stacks, reliance on small-to-medium-scale empirical proxies where trillion-scale measurements do not exist publicly, and the risk of misattributing architectural claims. To mitigate these risks, every cited arXiv/venue identifier, author list, verbatim title, model scale, empirical metric, and algebraic derivation in this manuscript was independently verified against primary public sources (and numerically checked via Python scripts), and all untested systems proposals (FS-CPQ and TS-FB-ESRL) are explicitly labeled as engineering hypotheses paired with a reproducible Pre-Gate discrete-event queue simulation (\texttt{sim\_fscpq\_gate0.py}, abstract ticks only), single-GPU Tesla T4 measurements on \texttt{ByteDance/Ouro-2.6B} (Section~\ref{sec:t4_check}, reported with its negative throughput result; the GSM8K check in Section~\ref{sec:gate2_gsm8k}; and the live power and energy readings in Section~\ref{sec:gate2b_power}; the small-scale Loop-Shared KV proof-of-concept and the CPU-checked vLLM FS-CPQ scheduler plugin in Section~\ref{sec:shared_kv}; and the live H100 and B200 measurements in Section~\ref{sec:h100_b200}), and falsifiable hardware kill criteria rather than physical multi-node GPU cluster results.
+\textbf{Yes.} An AI system (Grok Bot) was used to assist with the worldwide literature sweep (arXiv, X, GitHub, and technical blogs through December~26, 2026), technical synthesis, symbolic equation checking, adversarial peer-review auditing, and manuscript preparation. Potential failure modes and limitations of AI-assisted synthesis include incomplete coverage of unpublished proprietary lab stacks, reliance on small-to-medium-scale empirical proxies where trillion-scale measurements do not exist publicly, and the risk of misattributing architectural claims. To mitigate these risks, every cited arXiv/venue identifier, author list, verbatim title, model scale, empirical metric, and algebraic derivation in this manuscript was independently verified against primary public sources (and numerically checked via Python scripts), and all untested systems proposals (FS-CPQ and TS-FB-ESRL) are explicitly labeled as engineering hypotheses paired with a reproducible Pre-Gate discrete-event queue simulation (\texttt{sim\_fscpq\_gate0.py}, abstract ticks only), single-GPU Tesla T4 measurements on \texttt{ByteDance/Ouro-2.6B} (Section~\ref{sec:t4_check}, reported with its negative throughput result; the GSM8K check in Section~\ref{sec:gate2_gsm8k}; and the live power and energy readings in Section~\ref{sec:gate2b_power}; the small-scale Loop-Shared KV proof-of-concept and the CPU-checked vLLM FS-CPQ scheduler plugin in Section~\ref{sec:shared_kv}; and the live hardware measurements in Sections~\ref{sec:h100_b200}--\ref{sec:h200_multi}: single-GPU H100/B200, live B200 100-problem GSM8K, heavy B200 scale and memory wall, and 4$\times$ H200 single-node measurements), and falsifiable hardware kill criteria rather than physical multi-node GPU cluster results.
 
 \paragraph{Conflicts of Interest.}
 The author declares no competing financial or non-financial interests.
@@ -1064,7 +1065,7 @@ The author declares no competing financial or non-financial interests.
 This work received no external funding.
 
 \paragraph{Prior Publication \& Licensing.}
-This manuscript has not been published in a journal or conference. The current PDF, LaTeX source, and companion artifacts are publicly available at \url{https://github.com/Sab4551/dynamic-looping-moe}. The author has no conflicting licensing commitments. All cited materials are public primary sources, and the manuscript contains no confidential or unauthorized third-party information. Prepared for open-access publication under CC~BY~4.0.
+This manuscript has not been published in a journal or conference. The current PDF, LaTeX source, and companion artifacts are publicly available at \url{https://github.com/Sab4551/dynamic-looping-moe}. The author has no conflicting licensing commitments. All cited materials are public primary sources, and the manuscript contains no confidential or unauthorized third-party information. Third-party public assets evaluated in this work (\texttt{ByteDance/Ouro-2.6B} and GSM8K) remain under their respective original open licenses. Prepared for open-access publication under CC~BY~4.0.
 
 \begin{thebibliography}{99}
 \setlength{\itemsep}{0.45pt}
@@ -1188,7 +1189,7 @@ B. Zeng, J. Wei, B. Yang, Z. Li, S. Cao, Z. Lin, and F. Luo. \emph{Scaling Loope
 K. Lei, L. Zheng, X. Li, H. Chen, Y. Zhang, G. Liu, Z. Song, Z. Ma, Z. Xue, M. Yu, S. Wang, W. Xiao, H. Lin, Y. Jin, J. Zhai, B. Liu, and X. Liu. \emph{Safeguarding LLM Training at Scale: Online SDC Detection and Insights from 35 Million GPU Hours}. Proc.\ 20th USENIX OSDI, Jul 2026.
 
 \bibitem{tmld242026}
-Thinking Machines Lab. \emph{TML-d24-varloop-research Model Card}. 2026. \url{https://thinkingmachines.ai/model-card/tml-d24-varloop-research/}
+Thinking Machines Lab. \emph{TML-d24-varloop-research Model Card}. 2026. \url{https://thinkingmachines.ai/\allowbreak model-card/\allowbreak tml-d24-varloop-research/}
 
 \bibitem{dory2026}
 F. Ladhak, S. Acharya, A. Renduchintala, B. Chmiel, S. A. Serano, S. Sun, K. C. Puvvada, and B. Ginsburg (NVIDIA Nemotron). \emph{Dory2.0 4B: A Looped Language Model That Teaches Itself} (companion paper: \emph{One Model to Loop Them All: Elastic Latent Recurrence for Language Models}, arXiv:2610.12582). 2026. \url{https://research.nvidia.com/labs/nemotron/dory2.0/}

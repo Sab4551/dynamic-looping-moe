@@ -46,6 +46,7 @@ This repository holds the paper, source, figures, simulators, and hardware measu
 | [`figures/multi_h100_power_fluctuation_chart.png`](figures/multi_h100_power_fluctuation_chart.png) | Verified 3-panel chart of 4× H200 rack power, slew rate, and energy |
 | [`pyproject.toml`](pyproject.toml) | PEP 621 package metadata for `vllm-fscpq` 0.1.0 |
 | [`README.md`](README.md) | This file |
+| [`LICENSE`](LICENSE) | Dual license: CC BY 4.0 for the paper, documentation, and figures; MIT for code |
 | [`.gitignore`](.gitignore) | Ignore rules for Python caches, macOS metadata, and LaTeX build artifacts |
 
 ## Reproducibility
@@ -137,7 +138,7 @@ The Modal runs on 26 December 2026 used `ByteDance/Ouro-2.6B`, BF16, one NVIDIA 
 
 ## B200 live adaptive exit on 100 real GSM8K problems
 
-The Priority 2 run used `ByteDance/Ouro-2.6B`, BF16, one NVIDIA B200 (`191.51 GB` measured VRAM, `1000 W` MaxP), the first 100 GSM8K test questions, and 20 Hz NVML sampling. Raw measurements are in [`benchmarks/modal_p2_b200_gsm8k/b200_live_gsm8k_adaptive.json`](benchmarks/modal_p2_b200_gsm8k/b200_live_gsm8k_adaptive.json).
+The live adaptive-exit run used `ByteDance/Ouro-2.6B`, BF16, one NVIDIA B200 (`191.51 GB` measured VRAM, `1000 W` MaxP), the first 100 GSM8K test questions, and 20 Hz NVML sampling. Raw measurements are in [`benchmarks/modal_p2_b200_gsm8k/b200_live_gsm8k_adaptive.json`](benchmarks/modal_p2_b200_gsm8k/b200_live_gsm8k_adaptive.json).
 
 - Static `K=4`: `58/100` (`58.0%`), depth `4.0`, `246.59 tok/s`, `2.2042 J/tok`, `54.35%` of MaxP.
 - Live adaptive `tau=0.7`, mean depth `3.484`: `69/100` (`69.0%`, `+11.0` points versus Static), identical between Barrier and FS-CPQ. FS-CPQ reached `269.83 tok/s` (`+9.42%` versus Static) and `2.06278 J/tok` (`6.42%` less than Static, `4.25%` less than Barrier).
@@ -148,7 +149,7 @@ The Priority 2 run used `ByteDance/Ouro-2.6B`, BF16, one NVIDIA B200 (`191.51 GB
 
 ## B200 scale stress test and 192 GB memory wall
 
-The Priority 3 run used the same B200 and `ByteDance/Ouro-2.6B` BF16. Raw measurements are in [`benchmarks/modal_p3_b200_stress/b200_scale_stress.json`](benchmarks/modal_p3_b200_stress/b200_scale_stress.json).
+The scale and memory-wall stress test used the same B200 and `ByteDance/Ouro-2.6B` BF16. Raw measurements are in [`benchmarks/modal_p3_b200_stress/b200_scale_stress.json`](benchmarks/modal_p3_b200_stress/b200_scale_stress.json).
 
 - Across the five heavy Shared-KV configs, FS-CPQ throughput is `1.656x–1.696x` versus Static and `1.655x–1.697x` versus Naive Barrier. Energy per token falls `37.22%–39.95%` versus Static and `39.29%–41.3%` versus Barrier.
 - At `B=1024`, `ctx=256`, FS-CPQ reached `13993 tok/s` and `0.0649 J/tok`.
@@ -159,7 +160,7 @@ The Priority 3 run used the same B200 and `ByteDance/Ouro-2.6B` BF16. Raw measur
 
 ## 4× NVIDIA H200 multi-GPU rack power stability
 
-The Modal Priority 1 run on 26 December 2026 requested 4× H100 and was placed on 4× NVIDIA H200 (`2,800 W` combined MaxP, `700 W` per GPU). It decoded `ByteDance/Ouro-2.6B` in BF16 with `K_max=4` and sampled all four GPUs at 20 Hz. Raw measurements are in [`benchmarks/modal_p1_h200/multi_h100_power_stability.json`](benchmarks/modal_p1_h200/multi_h100_power_stability.json). Full-window figures use samples with `t >= 0.4 s`. Steady-state swing and standard deviation are recomputed from the saved series on `t = 1.5–8.8 s`.
+The Modal 4-GPU run on 26 December 2026 requested 4× H100 and was placed on 4× NVIDIA H200 (`2,800 W` combined MaxP, `700 W` per GPU). It decoded `ByteDance/Ouro-2.6B` in BF16 with `K_max=4` and sampled all four GPUs at 20 Hz. Raw measurements are in [`benchmarks/modal_p1_h200/multi_h100_power_stability.json`](benchmarks/modal_p1_h200/multi_h100_power_stability.json). Full-window figures use samples with `t >= 0.4 s`. Steady-state swing and standard deviation are recomputed from the saved series on `t = 1.5–8.8 s`.
 
 - At `B_total=2048` (512/GPU), FS-CPQ reached `15666.28 tok/s` (`1.488x` / `+48.76%` versus Static `10531.22`; `1.295x` / `+29.54%` versus Naive Barrier `12094.06`) and used `0.11496 J/tok` (`28.05%` less than Static, `7.32%` less than Barrier).
 - In steady state at `B_total=2048`, Naive Barrier swung `204.97 W` peak-to-trough (std `46.00 W`, CV `2.93%`), while FS-CPQ held at `67.53%` of `2,800 W` MaxP with a `38.64 W` swing (std `8.71 W`, CV `0.46%`). That is an `81.15%` swing reduction and an `81.05%` standard-deviation reduction. Full-window mean `|dP/dt|` was `191.1 W/s` for FS-CPQ versus `319.2 W/s` for Barrier (`40.13%` lower).
@@ -169,5 +170,7 @@ The Modal Priority 1 run on 26 December 2026 requested 4× H100 and was placed o
 
 ## License
 
-- Paper and figures (`trillion-scale-dynamic-looping-moe.pdf`, `trillion-scale-dynamic-looping-moe.tex`, `fig3_breakeven.pdf`, `fig4_gate0_sim.pdf`, `fig5_t4_ouro.pdf`, `gate1_t4_chart.png`, `gate2_gsm8k_chart.png`, `gate2_gsm8k_chart_clean.png`, `gate2_power_chart_clean.png`, `figures/h100_b200_power_mfu_chart.png`, `figures/multi_h100_power_fluctuation_chart.png`, `figures/b200_live_gsm8k_adaptive_chart.png`, `figures/b200_scale_stress_chart.png`): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+The repository [`LICENSE`](LICENSE) file is the controlling statement.
+
+- Paper, documentation, and figures (`trillion-scale-dynamic-looping-moe.pdf`, `trillion-scale-dynamic-looping-moe.tex`, `fig3_breakeven.pdf`, `fig4_gate0_sim.pdf`, `fig5_t4_ouro.pdf`, `gate1_t4_chart.png`, `gate2_gsm8k_chart.png`, `gate2_gsm8k_chart_clean.png`, `gate2_power_chart_clean.png`, `figures/h100_b200_power_mfu_chart.png`, `figures/multi_h100_power_fluctuation_chart.png`, `figures/b200_live_gsm8k_adaptive_chart.png`, `figures/b200_scale_stress_chart.png`): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - Code scripts, notebooks, and packages (`verify_equations.py`, `sim_fscpq_gate0.py`, `colab_fscpq_ouro26b_gate1.ipynb`, `colab_ouro26b_gsm8k_eval.ipynb`, `colab_power_cell_v2.py`, `shared_kv_looping/`, `vllm_fscpq/`, `pyproject.toml`, `benchmarks/modal_h100_b200/modal_fscpq_bench.py`, `benchmarks/modal_p1_h200/modal_p1_multi_h100.py`, `benchmarks/modal_p2_b200_gsm8k/modal_p2_b200_gsm8k.py`, `benchmarks/modal_p3_b200_stress/modal_p3_b200_stress.py`): [MIT](https://opensource.org/licenses/MIT)
