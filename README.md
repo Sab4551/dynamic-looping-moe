@@ -11,7 +11,7 @@ This repository holds the paper, source, figures, simulators, and hardware measu
 
 | File | Role |
 | --- | --- |
-| [`trillion-scale-dynamic-looping-moe.pdf`](trillion-scale-dynamic-looping-moe.pdf) | Final paper PDF (29 pages) |
+| [`trillion-scale-dynamic-looping-moe.pdf`](trillion-scale-dynamic-looping-moe.pdf) | Final paper PDF (30 pages) |
 | [`trillion-scale-dynamic-looping-moe.tex`](trillion-scale-dynamic-looping-moe.tex) | LaTeX source of the paper |
 | [`fig3_breakeven.pdf`](fig3_breakeven.pdf) | Vector Figure 1: analytical break-even analysis |
 | [`fig4_gate0_sim.pdf`](fig4_gate0_sim.pdf) | Vector Figure 4: Pre-Gate discrete-event queue simulation |
