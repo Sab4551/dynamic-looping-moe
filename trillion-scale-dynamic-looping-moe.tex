@@ -535,7 +535,7 @@ Committing 220,000 GB300 GPUs ($\sim 3{,}056$ NVL72 racks $\times 124$\,kW/rack 
 \toprule
 \textbf{Gate} & \textbf{Hardware \& Scale} & \textbf{Target Hypothesis} & \textbf{Pass Threshold} & \textbf{Kill Criterion \& Mandatory Fallback} \\
 \midrule
-\textbf{Gate 0} & 1$\times$ NVL72 (8--72 GB300), 1B--30B looped MoE & NVFP4 stability across $K_{\max}{=}4$ loops (LoopQ + BF16 adapters + DeltaLoop) & $\le 1.5$ pt drop on GSM8K/MMLU-Pro vs.\ BF16; zero channel-dominance scale overflow over 10K seqs. & \textbf{Kill NVFP4 on looped core} if drop $>1.5$ pts or outlier drift exceeds FP4 dynamic range; fall back to MXFP8 core (GLM-5.4 baseline) + BF16 boundaries. \\
+\textbf{Gate 0} & 1$\times$ NVL72 (8--72 GB300), 1B--30B looped MoE & NVFP4 stability across $K_{\max}{=}4$ loops (LoopQ + BF16 adapters + DeltaLoop) & $\le 1.5$ pt drop on GSM8K/MMLU-Pro vs.\ BF16; zero channel-dominance scale overflow over 10K seqs. & \textbf{Kill NVFP4 on looped core} if drop $>1.5$ pts or outlier drift exceeds FP4 dynamic range; fall back to MXFP8 core + BF16 boundaries. \\
 \addlinespace[3pt]
 \textbf{Gate 1} & 64--256 GB300s (multi-node PP+EP), 30B--100B MoE & \textbf{Proposal A (FS-CPQ)} slot saturation vs.\ Loop-PP fixed-depth baseline & $\beta_{\text{dyn}} - \beta_{\text{fix}} \le 0.08$; active $B_{\text{slot}} \ge 3{,}000$ maintained $>95\%$ of ticks; step-time inflation $\le 10\%$. & \textbf{Kill FS-CPQ} if bubble delta $>8\%$ or host/device slot-packing overhead pushes $\rho_{\text{comm}} > 1.15$; stay on Phase~1 per-request dial + ping-pong PP. \\
 \addlinespace[3pt]

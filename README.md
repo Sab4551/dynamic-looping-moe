@@ -3,7 +3,7 @@
 **Author:** Sabrina Hennessy-Utsch  
 **Affiliation:** Independent Author  
 **Email:** [sabrann735@gmail.com](mailto:sabrann735@gmail.com)  
-**Date:** December 26, 2026
+**Date:** December 27, 2026
 
 This repository holds the paper, source, figures, simulators, and hardware measurements for `ByteDance/Ouro-2.6B` on Tesla T4, H100, 4× H200, and B200. No multi-node cluster measurement is claimed.
 
