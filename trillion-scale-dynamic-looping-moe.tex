@@ -56,22 +56,24 @@
 
 \begin{document}
 
+\vspace*{-14pt}
 \begin{center}
-{\LARGE\bfseries From Fixed-Depth to Dynamic Looping at Trillion-Parameter MoE Scale:\\[3pt]
+{\LARGE\bfseries From Fixed-Depth to Dynamic Looping at Trillion-Parameter MoE Scale:\\[2pt]
 A Systems Architecture and Validation Plan\par}
-\vspace{8pt}
+\vspace{5pt}
 {\large Sabrina Hennessy-Utsch\par}
-\vspace{2pt}
+\vspace{1pt}
 {\small Independent Author \quad$\cdot$\quad \href{mailto:sabrann735@gmail.com}{\texttt{sabrann735@gmail.com}} \quad$\cdot$\quad December 26, 2026\par}
-\vspace{2pt}
+\vspace{1pt}
 {\small Code \& Artifacts: \url{https://github.com/Sab4551/dynamic-looping-moe}\par}
-\vspace{3pt}
+\vspace{2pt}
 {\footnotesize\textit{Technical Design \& Systems Architecture Paper \quad|\quad Prepared for the Journal of Machine Led Discovery (\href{https://jmld.ai}{jmld.ai})}\par}
 \end{center}
 
-\vspace{4pt}
+\vspace{-2pt}
 \noindent\rule{\textwidth}{0.6pt}
-\begin{abstract}
+\vspace{-8pt}
+\begin{abstract}\footnotesize\setlength{\parskip}{2.5pt}
 \noindent Fixed-depth looped Mixture-of-Experts (MoE) models now operate in the 700B--3.6T parameter regime, yet per-token dynamic looping has only been demonstrated on 118M--8B dense models and one 26.4B MoE whose per-token early exit regressed to $0.84\times$ wall-clock throughput on ShareGPT. Moving from fixed-depth to per-token dynamic looping on a 220,000-GPU pipeline-parallel (PP) cluster running BF16/NVFP4 mixed precision breaks five hardware invariants simultaneously: static PP microbatch timing, MoE expert-parallel (EP) all-to-all token batch thresholds, KV-cache writer-depth consistency, multi-loop FP4 activation scale bounds, and bitwise trainer--rollout parity in reinforcement learning (RL).
 
 This paper is a \emph{systems design and validation architecture}, not an empirical cluster report. We separate verified published results (2024--December 2026) from untested engineering proposals. First, we derive a symbolic analytical cost model establishing the exact break-even conditions under which per-token early exit beats or loses to fixed-depth execution as a function of mean depth $\bar{k}/K_{\max}$, MoE coda check cost, shrinking-batch EP latency, and pipeline bubble fraction $\beta$. Second, we catalog the concrete failure regimes where fixed-depth or per-request looping remains superior. Third, we specify a two-phase deployment architecture: \textbf{Phase 1} combines verified production components (per-request loop dial, prefill/decode decoupling, cyclic/ping-pong PP, NVFP4 boundary guards, bitwise-identical RL execution, and balanced async-RL node ratios); \textbf{Phase 2} introduces two explicitly \emph{untested} engineering proposals for the two remaining unsolved global gaps---a \textbf{Fixed-Slot Cyclic Pipeline Queue (FS-CPQ)} and \textbf{Two-Stage Frozen-Backbone Exit-Switch RL (TS-FB-ESRL)}. We conclude with a five-gate falsifiable validation ladder and quantitative kill criteria required before committing a frontier-scale run, supported by a seeded Pre-Gate discrete-event queue simulation of FS-CPQ, a single-GPU decode-only microbenchmark of the FS-CPQ slot-refill mechanism on \texttt{ByteDance/Ouro-2.6B} (Tesla T4, FP16), a real-question GSM8K check, and live Tesla T4 power and energy measurements. On this small dense model the learned exit gate exits late ($\mathbb{E}[k]=3.41$ of 4 loops), and eager PyTorch KV-row copies make FS-CPQ slightly slower than static $K_{\max}{=}4$ execution ($0.86$--$0.97\times$), while the $10\%$ new-token reservation floor removes admission-starvation steps ($3/29$ to $0/29$). On 50 real GSM8K test questions, adaptive exit at $\tau{=}0.7$ matches Fixed 4-loop accuracy ($40/50 = 80.0\%$) at a mean chosen depth of $3.50$ ($12.5\%$ fewer chosen loops), although Ouro's default code still computes all 4 loops. In decode-only serving on real GSM8K prefixes at $B{=}64$, FS-CPQ gives $+7.2\%$ throughput and $20.8\%$ lower step P99 latency than Static $K_{\max}{=}4$, but every served token ran to depth 4. Live power sampling shows the T4 drawing $61.30$--$63.41$\,W ($87.6$--$90.6\%$ of its $70.0$\,W limit) even one question at a time; at $B{=}64$ FS-CPQ uses $0.4112$\,J per token, $11.4\%$ less than Static ($0.4641$\,J), at similar mean power. The $10\%$ reservation removes starvation but costs throughput and energy. A small, randomly initialized Loop-Shared KV proof-of-concept, separate from the Ouro checkpoint, shows why naive early-exit skipping breaks Ouro's per-loop KV layout and makes true skipping exact with one shared KV slot per layer: $0.0000$ maximum logit drift, exact token match, and $4.0\times$ less KV-cache memory. An installable vLLM FS-CPQ scheduler plugin is included; its CPU quick check is a scheduler-side count in abstract $1$\,ms steps, not a GPU benchmark. Live Modal measurements on one NVIDIA H100 80GB HBM3 and one NVIDIA B200 with \texttt{ByteDance/Ouro-2.6B} in BF16 show FS-CPQ at $B{=}512$ reaching $2842.42$\,tok/s ($+6.1\%$ versus Static) and $0.14099$\,J/tok ($-13.22\%$) on the H100, and $4217.46$\,tok/s ($+10.18\%$) and $0.14155$\,J/tok ($-15.72\%$) on the B200. On the plotted FS-CPQ points across T4, H100, and B200, live power is $25.6\%$--$94.1\%$ of rated TDP while $K{=}4$-equivalent inference MFU is only $0.874\%$--$6.131\%$. The same H100 and B200 jobs re-verify Loop-Shared KV on CUDA: $4.0\times$ less KV memory, $1.600\times$ fewer loop steps, $0.000000$ max logit drift, and an exact greedy token match. A 4$\times$ NVIDIA H200 single-node run at $B_{\text{total}}{=}2{,}048$ shows FS-CPQ at $15666.28$\,tok/s ($1.488\times$ Static, $1.295\times$ Naive Barrier) and $0.11496$\,J/tok, with steady-state rack-power swing $38.64$\,W versus $204.97$\,W for Naive Barrier. On one B200, live adaptive exit on 100 real GSM8K problems raises accuracy from $58/100$ at Static $K{=}4$ to $69/100$ at $\tau{=}0.7$, and FS-CPQ at $\tau{=}0.5$ reaches $308.11$\,tok/s and $1.79722$\,J/tok. A B200 Shared-KV stress test reaches $13993$\,tok/s at $B{=}1024$, ctx $256$, and shared KV passes $(B{=}512, \text{ctx}{=}768)$ at $159.95$\,GB (vs.\ $618.5$\,GB theoretical per-loop KV), while per-loop KV first OOMs at $(B{=}256, \text{ctx}{=}512)$ with a $206.2$\,GB theoretical footprint. These measurements cover Tesla T4, H100, 4$\times$ H200, and B200. No multi-node cluster measurement is claimed.
