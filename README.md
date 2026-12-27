@@ -11,7 +11,7 @@ This repository holds the paper, source, figures, simulators, and hardware measu
 
 | File | Role |
 | --- | --- |
-| [`trillion-scale-dynamic-looping-moe.pdf`](trillion-scale-dynamic-looping-moe.pdf) | Final paper PDF |
+| [`trillion-scale-dynamic-looping-moe.pdf`](trillion-scale-dynamic-looping-moe.pdf) | Final paper PDF (29 pages) |
 | [`trillion-scale-dynamic-looping-moe.tex`](trillion-scale-dynamic-looping-moe.tex) | LaTeX source of the paper |
 | [`fig3_breakeven.pdf`](fig3_breakeven.pdf) | Vector Figure 1: analytical break-even analysis |
 | [`fig4_gate0_sim.pdf`](fig4_gate0_sim.pdf) | Vector Figure 4: Pre-Gate discrete-event queue simulation |
@@ -48,6 +48,9 @@ This repository holds the paper, source, figures, simulators, and hardware measu
 | [`ts_fb_esrl_results.json`](ts_fb_esrl_results.json) | Raw JSON from the Test 1 TS-FB-ESRL run on 100 GSM8K problems |
 | [`ts_fb_esrl_chart.png`](ts_fb_esrl_chart.png) | Summary chart of the Test 1 TS-FB-ESRL proof-of-concept |
 | [`figures/ts_fb_esrl_chart.png`](figures/ts_fb_esrl_chart.png) | Same Test 1 chart, as included by the paper source |
+| [`arc_adaptive_exit_benchmark.py`](arc_adaptive_exit_benchmark.py) | Kaggle T4 script for the Test 2 ARC-Challenge non-math adaptive-exit benchmark |
+| [`arc_adaptive_exit_results.json`](arc_adaptive_exit_results.json) | Raw JSON from the Test 2 ARC-Challenge run on 100 questions |
+| [`figures/arc_adaptive_exit_summary.png`](figures/arc_adaptive_exit_summary.png) | Summary chart of the Test 2 ARC-Challenge adaptive-exit benchmark |
 | [`pyproject.toml`](pyproject.toml) | PEP 621 package metadata for `vllm-fscpq` 0.1.0 |
 | [`README.md`](README.md) | This file |
 | [`LICENSE`](LICENSE) | Dual license: CC BY 4.0 for the paper, documentation, and figures; MIT for code |
@@ -186,9 +189,20 @@ The Tesla T4 FP16 proof-of-concept used frozen `ByteDance/Ouro-2.6B` on the firs
 
 ![TS-FB-ESRL Test 1 proof-of-concept](figures/ts_fb_esrl_chart.png)
 
+## Test 2: ARC-Challenge non-math adaptive exit on 100 questions
+
+The Kaggle Tesla T4 FP16 run used frozen `ByteDance/Ouro-2.6B` on the first 100 `allenai/ai2_arc` ARC-Challenge test questions. Raw measurements are in [`arc_adaptive_exit_results.json`](arc_adaptive_exit_results.json), the script is [`arc_adaptive_exit_benchmark.py`](arc_adaptive_exit_benchmark.py), and the chart is [`figures/arc_adaptive_exit_summary.png`](figures/arc_adaptive_exit_summary.png).
+
+- Static 4-loop: `88/100`, `5.62 tok/s`, `11.43 J/tok`.
+- Adaptive `tau=0.7`: `88/100`, mean depth `3.7419`, `5.79 tok/s`, `11.16 J/tok`.
+- Adaptive `tau=0.5`: `89/100`, mean depth `3.2279`, `6.56 tok/s`, `9.84 J/tok`, `-19.3%` loops, `+16.73%` tok/s, `-13.95%` J/tok, and `98/100` letter agreement with Static.
+- All 12 correctness checks passed.
+
+![ARC-Challenge Test 2 adaptive-exit summary](figures/arc_adaptive_exit_summary.png)
+
 ## License
 
 The repository [`LICENSE`](LICENSE) file is the controlling statement.
 
-- Paper, documentation, and figures (`trillion-scale-dynamic-looping-moe.pdf`, `trillion-scale-dynamic-looping-moe.tex`, `fig3_breakeven.pdf`, `fig4_gate0_sim.pdf`, `fig5_t4_ouro.pdf`, `gate1_t4_chart.png`, `gate2_gsm8k_chart.png`, `gate2_gsm8k_chart_clean.png`, `gate2_power_chart_clean.png`, `figures/h100_b200_power_mfu_chart.png`, `figures/multi_h100_power_fluctuation_chart.png`, `figures/b200_live_gsm8k_adaptive_chart.png`, `figures/b200_scale_stress_chart.png`, `ts_fb_esrl_chart.png`, `figures/ts_fb_esrl_chart.png`): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
-- Code scripts, notebooks, and packages (`verify_equations.py`, `sim_fscpq_gate0.py`, `colab_fscpq_ouro26b_gate1.ipynb`, `colab_ouro26b_gsm8k_eval.ipynb`, `colab_power_cell_v2.py`, `ts_fb_esrl_prototype.py`, `shared_kv_looping/`, `vllm_fscpq/`, `pyproject.toml`, `benchmarks/modal_h100_b200/modal_fscpq_bench.py`, `benchmarks/modal_p1_h200/modal_p1_multi_h100.py`, `benchmarks/modal_p2_b200_gsm8k/modal_p2_b200_gsm8k.py`, `benchmarks/modal_p3_b200_stress/modal_p3_b200_stress.py`): [MIT](https://opensource.org/licenses/MIT)
+- Paper, documentation, and figures (`trillion-scale-dynamic-looping-moe.pdf`, `trillion-scale-dynamic-looping-moe.tex`, `fig3_breakeven.pdf`, `fig4_gate0_sim.pdf`, `fig5_t4_ouro.pdf`, `gate1_t4_chart.png`, `gate2_gsm8k_chart.png`, `gate2_gsm8k_chart_clean.png`, `gate2_power_chart_clean.png`, `figures/h100_b200_power_mfu_chart.png`, `figures/multi_h100_power_fluctuation_chart.png`, `figures/b200_live_gsm8k_adaptive_chart.png`, `figures/b200_scale_stress_chart.png`, `ts_fb_esrl_chart.png`, `figures/ts_fb_esrl_chart.png`, `figures/arc_adaptive_exit_summary.png`, `arc_adaptive_exit_results.json`): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- Code scripts, notebooks, and packages (`verify_equations.py`, `sim_fscpq_gate0.py`, `colab_fscpq_ouro26b_gate1.ipynb`, `colab_ouro26b_gsm8k_eval.ipynb`, `colab_power_cell_v2.py`, `ts_fb_esrl_prototype.py`, `arc_adaptive_exit_benchmark.py`, `shared_kv_looping/`, `vllm_fscpq/`, `pyproject.toml`, `benchmarks/modal_h100_b200/modal_fscpq_bench.py`, `benchmarks/modal_p1_h200/modal_p1_multi_h100.py`, `benchmarks/modal_p2_b200_gsm8k/modal_p2_b200_gsm8k.py`, `benchmarks/modal_p3_b200_stress/modal_p3_b200_stress.py`): [MIT](https://opensource.org/licenses/MIT)

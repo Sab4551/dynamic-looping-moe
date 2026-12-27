@@ -1,0 +1,112 @@
+{
+  "benchmark": "Non-math live adaptive exit check: AI2 ARC-Challenge, first 100 test questions",
+  "gpu": "Tesla T4",
+  "runtime_s": 1289.3,
+  "peak_vram_gb": 7.44,
+  "correctness_checks": {
+    "q0_static_matches_ouro_forward": true,
+    "q0_static_depth_all_4": true,
+    "q0_tau_above_1_matches_static": true,
+    "q0_tau_above_1_depth_all_4": true,
+    "q0_tau05_computed_equals_exit_on_decode": true,
+    "q0_tau05_decode_loops_not_above_4": true,
+    "q44_static_matches_ouro_forward": true,
+    "q44_static_depth_all_4": true,
+    "q44_tau_above_1_matches_static": true,
+    "q44_tau_above_1_depth_all_4": true,
+    "q44_tau05_computed_equals_exit_on_decode": true,
+    "q44_tau05_decode_loops_not_above_4": true
+  },
+  "runs": {
+    "static_k4": {
+      "mode": "Static 4-Loop",
+      "threshold": null,
+      "correct": 88,
+      "n_questions": 100,
+      "accuracy_pct": 88.0,
+      "mean_exit_depth": 4.0,
+      "mean_computed_loops_per_token": 4.0,
+      "exit_depth_histogram": {
+        "L1": 0,
+        "L2": 0,
+        "L3": 0,
+        "L4": 2350
+      },
+      "tokens_per_s": 5.62,
+      "mean_power_w": 64.28,
+      "energy_joules": 26867.4,
+      "joules_per_token": 11.43294,
+      "wall_clock_s": 417.974,
+      "generated_tokens": 2350,
+      "no_answer_extracted": 0
+    },
+    "adaptive_tau07": {
+      "mode": "Live Adaptive Exit (tau=0.7)",
+      "threshold": 0.7,
+      "correct": 88,
+      "n_questions": 100,
+      "accuracy_pct": 88.0,
+      "mean_exit_depth": 3.7419,
+      "mean_computed_loops_per_token": 3.7419,
+      "exit_depth_histogram": {
+        "L1": 0,
+        "L2": 0,
+        "L3": 604,
+        "L4": 1736
+      },
+      "tokens_per_s": 5.79,
+      "mean_power_w": 64.65,
+      "energy_joules": 26119.56,
+      "joules_per_token": 11.16221,
+      "wall_clock_s": 404.042,
+      "generated_tokens": 2340,
+      "no_answer_extracted": 0
+    },
+    "adaptive_tau05": {
+      "mode": "Live Adaptive Exit (tau=0.5)",
+      "threshold": 0.5,
+      "correct": 89,
+      "n_questions": 100,
+      "accuracy_pct": 89.0,
+      "mean_exit_depth": 3.2279,
+      "mean_computed_loops_per_token": 3.2279,
+      "exit_depth_histogram": {
+        "L1": 0,
+        "L2": 78,
+        "L3": 1714,
+        "L4": 630
+      },
+      "tokens_per_s": 6.56,
+      "mean_power_w": 64.53,
+      "energy_joules": 23828.12,
+      "joules_per_token": 9.8382,
+      "wall_clock_s": 369.273,
+      "generated_tokens": 2422,
+      "no_answer_extracted": 0
+    }
+  },
+  "comparisons": {
+    "adaptive_tau07": {
+      "accuracy_change_points_vs_static": 0.0,
+      "computed_loops_change_pct_vs_static": -6.45,
+      "throughput_change_pct_vs_static": 3.02,
+      "energy_per_token_change_pct_vs_static": -2.37,
+      "same_predicted_letter_as_static": 100
+    },
+    "adaptive_tau05": {
+      "accuracy_change_points_vs_static": 1.0,
+      "computed_loops_change_pct_vs_static": -19.3,
+      "throughput_change_pct_vs_static": 16.73,
+      "energy_per_token_change_pct_vs_static": -13.95,
+      "same_predicted_letter_as_static": 98
+    }
+  },
+  "question_ids_first_last": [
+    "Mercury_7175875",
+    "Mercury_SC_417677"
+  ],
+  "files": [
+    "/content/arc_adaptive_exit_results.json",
+    "/content/arc_adaptive_exit_summary.png"
+  ]
+}
