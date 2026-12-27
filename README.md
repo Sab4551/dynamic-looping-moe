@@ -44,6 +44,10 @@ This repository holds the paper, source, figures, simulators, and hardware measu
 | [`benchmarks/modal_p1_h200/modal_p1_multi_h100.py`](benchmarks/modal_p1_h200/modal_p1_multi_h100.py) | Modal script for the 4× H200 multi-GPU power-stability benchmark |
 | [`benchmarks/modal_p1_h200/multi_h100_power_stability.json`](benchmarks/modal_p1_h200/multi_h100_power_stability.json) | Raw JSON and 20 Hz power series from the 4× H200 run |
 | [`figures/multi_h100_power_fluctuation_chart.png`](figures/multi_h100_power_fluctuation_chart.png) | Verified 3-panel chart of 4× H200 rack power, slew rate, and energy |
+| [`ts_fb_esrl_prototype.py`](ts_fb_esrl_prototype.py) | Tesla T4 script for the frozen-backbone TS-FB-ESRL proof-of-concept |
+| [`ts_fb_esrl_results.json`](ts_fb_esrl_results.json) | Raw JSON from the Test 1 TS-FB-ESRL run on 100 GSM8K problems |
+| [`ts_fb_esrl_chart.png`](ts_fb_esrl_chart.png) | Summary chart of the Test 1 TS-FB-ESRL proof-of-concept |
+| [`figures/ts_fb_esrl_chart.png`](figures/ts_fb_esrl_chart.png) | Same Test 1 chart, as included by the paper source |
 | [`pyproject.toml`](pyproject.toml) | PEP 621 package metadata for `vllm-fscpq` 0.1.0 |
 | [`README.md`](README.md) | This file |
 | [`LICENSE`](LICENSE) | Dual license: CC BY 4.0 for the paper, documentation, and figures; MIT for code |
@@ -168,9 +172,23 @@ The Modal 4-GPU run on 26 December 2026 requested 4× H100 and was placed on 4×
 
 ![4x H200 rack power fluctuation and straggler stability](figures/multi_h100_power_fluctuation_chart.png)
 
+## Test 1: frozen-backbone TS-FB-ESRL on 100 GSM8K problems
+
+The Tesla T4 FP16 proof-of-concept used frozen `ByteDance/Ouro-2.6B` on the first 100 `openai/gsm8k` test questions. Raw measurements are in [`ts_fb_esrl_results.json`](ts_fb_esrl_results.json), the script is [`ts_fb_esrl_prototype.py`](ts_fb_esrl_prototype.py), and the chart is [`figures/ts_fb_esrl_chart.png`](figures/ts_fb_esrl_chart.png).
+
+- `static_k4`: `82/100` (`82.0%`).
+- `ouro_gate_tau0.5`: `86/100` (`86.0%`) with `23.0%` loop reduction versus `static_k4`.
+- `ouro_gate_tau0.7`: `82/100` (`82.0%`).
+- `stage1_exit_head`: `50/100` (`50.0%`).
+- `stage2_exit_rl_lambda0.1`: `49/100` (`49.0%`).
+- `stage2_exit_rl_lambda0.25`: `47/100` (`47.0%`).
+- Gate 4 did not pass. The frozen backbone SHA-256 was unchanged before and after training (`4132253670445d77fdeb5fa4e401d95fab0052d8c29b2a61be3a37263f31b73f`).
+
+![TS-FB-ESRL Test 1 proof-of-concept](figures/ts_fb_esrl_chart.png)
+
 ## License
 
 The repository [`LICENSE`](LICENSE) file is the controlling statement.
 
-- Paper, documentation, and figures (`trillion-scale-dynamic-looping-moe.pdf`, `trillion-scale-dynamic-looping-moe.tex`, `fig3_breakeven.pdf`, `fig4_gate0_sim.pdf`, `fig5_t4_ouro.pdf`, `gate1_t4_chart.png`, `gate2_gsm8k_chart.png`, `gate2_gsm8k_chart_clean.png`, `gate2_power_chart_clean.png`, `figures/h100_b200_power_mfu_chart.png`, `figures/multi_h100_power_fluctuation_chart.png`, `figures/b200_live_gsm8k_adaptive_chart.png`, `figures/b200_scale_stress_chart.png`): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
-- Code scripts, notebooks, and packages (`verify_equations.py`, `sim_fscpq_gate0.py`, `colab_fscpq_ouro26b_gate1.ipynb`, `colab_ouro26b_gsm8k_eval.ipynb`, `colab_power_cell_v2.py`, `shared_kv_looping/`, `vllm_fscpq/`, `pyproject.toml`, `benchmarks/modal_h100_b200/modal_fscpq_bench.py`, `benchmarks/modal_p1_h200/modal_p1_multi_h100.py`, `benchmarks/modal_p2_b200_gsm8k/modal_p2_b200_gsm8k.py`, `benchmarks/modal_p3_b200_stress/modal_p3_b200_stress.py`): [MIT](https://opensource.org/licenses/MIT)
+- Paper, documentation, and figures (`trillion-scale-dynamic-looping-moe.pdf`, `trillion-scale-dynamic-looping-moe.tex`, `fig3_breakeven.pdf`, `fig4_gate0_sim.pdf`, `fig5_t4_ouro.pdf`, `gate1_t4_chart.png`, `gate2_gsm8k_chart.png`, `gate2_gsm8k_chart_clean.png`, `gate2_power_chart_clean.png`, `figures/h100_b200_power_mfu_chart.png`, `figures/multi_h100_power_fluctuation_chart.png`, `figures/b200_live_gsm8k_adaptive_chart.png`, `figures/b200_scale_stress_chart.png`, `ts_fb_esrl_chart.png`, `figures/ts_fb_esrl_chart.png`): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- Code scripts, notebooks, and packages (`verify_equations.py`, `sim_fscpq_gate0.py`, `colab_fscpq_ouro26b_gate1.ipynb`, `colab_ouro26b_gsm8k_eval.ipynb`, `colab_power_cell_v2.py`, `ts_fb_esrl_prototype.py`, `shared_kv_looping/`, `vllm_fscpq/`, `pyproject.toml`, `benchmarks/modal_h100_b200/modal_fscpq_bench.py`, `benchmarks/modal_p1_h200/modal_p1_multi_h100.py`, `benchmarks/modal_p2_b200_gsm8k/modal_p2_b200_gsm8k.py`, `benchmarks/modal_p3_b200_stress/modal_p3_b200_stress.py`): [MIT](https://opensource.org/licenses/MIT)
