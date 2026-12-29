@@ -46,7 +46,7 @@ This repository holds the paper, source, figures, simulators, and hardware measu
 | [`benchmarks/modal_p2_b200_gsm8k/b200_live_gsm8k_adaptive.json`](benchmarks/modal_p2_b200_gsm8k/b200_live_gsm8k_adaptive.json) | Raw JSON from the B200 live adaptive GSM8K check |
 | [`figures/b200_live_gsm8k_adaptive_chart.png`](figures/b200_live_gsm8k_adaptive_chart.png) | Chart of original B200 GSM8K raw accuracy (unreliable, no stop string), throughput, and energy |
 | [`benchmarks/modal_p3_b200_stress/modal_p3_b200_stress.py`](benchmarks/modal_p3_b200_stress/modal_p3_b200_stress.py) | Modal script for the B200 scale and memory-wall stress test |
-| [`benchmarks/modal_p3_b200_stress/b200_scale_stress.json`](benchmarks/modal_p3_b200_stress/b200_scale_stress.json) | Raw JSON from the B200 scale and memory-wall stress test |
+| [`benchmarks/modal_p3_b200_stress/b200_scale_stress.json`](benchmarks/modal_p3_b200_stress/b200_scale_stress.json) | Results JSON from the B200 scale and memory-wall stress test, assembled by hand from the run logs (see note below) |
 | [`figures/b200_scale_stress_chart.png`](figures/b200_scale_stress_chart.png) | Verified chart of B200 scale throughput and the 192 GB memory wall |
 | [`benchmarks/modal_p1_h200/modal_p1_multi_h100.py`](benchmarks/modal_p1_h200/modal_p1_multi_h100.py) | Modal script for the 4× H200 multi-GPU power-stability benchmark |
 | [`benchmarks/modal_p1_h200/multi_h100_power_stability.json`](benchmarks/modal_p1_h200/multi_h100_power_stability.json) | Raw JSON and 20 Hz power series from the 4× H200 run |
@@ -172,9 +172,9 @@ The live adaptive-exit run used `ByteDance/Ouro-2.6B`, BF16, one NVIDIA B200 (`1
 
 ## B200 scale stress test and 192 GB memory wall
 
-The scale and memory-wall stress test used the same B200 and `ByteDance/Ouro-2.6B` BF16. Raw measurements are in [`benchmarks/modal_p3_b200_stress/b200_scale_stress.json`](benchmarks/modal_p3_b200_stress/b200_scale_stress.json).
+The scale and memory-wall stress test used the same B200 and `ByteDance/Ouro-2.6B` BF16. Measurements (assembled from the run logs, see below) are in [`benchmarks/modal_p3_b200_stress/b200_scale_stress.json`](benchmarks/modal_p3_b200_stress/b200_scale_stress.json).
 
-**Incomplete script:** [`benchmarks/modal_p3_b200_stress/modal_p3_b200_stress.py`](benchmarks/modal_p3_b200_stress/modal_p3_b200_stress.py) was truncated when saved on 26 December 2026, so it cannot be run; its original full file could not be recovered. The results in `b200_scale_stress.json` came from the full original run.
+**Incomplete script:** [`benchmarks/modal_p3_b200_stress/modal_p3_b200_stress.py`](benchmarks/modal_p3_b200_stress/modal_p3_b200_stress.py) was truncated on 26 December 2026 by a partial read-and-rewrite edit, so it cannot be run. The first B200 run used the full script; the second run (Modal app `ap-PJdHDJHVBTLbhh6YWlhqCV`) used the already-truncated script, which printed Parts A and B but did not run the Part C drift check or save a JSON. `b200_scale_stress.json` was therefore assembled by hand from the run logs: Parts A and B from the second run, and the drift check from the first run (`ap-gEmNrpPGshJYgZ4wRKDWTm`). The printed values match the logs. A few fields (`modal_app_ids`, `runtime_s_approx`, the KV byte counts in the drift section, and the software-version fields) were added by hand and were not produced by the script.
 
 **Synthetic workload:** This stress test used random Gaussian noise KV caches (`torch.randn * 0.02`) and synthetic seeded random exit depths `[0.20, 0.35, 0.30, 0.15]` (`E[k]=2.40`), not Ouro's learned gate (real Gate 2 GSM8K mean depth `3.498`). All performance and energy differences below apply to this synthetic workload.
 

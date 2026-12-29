@@ -3,7 +3,7 @@
 This document records all corrections, disclosures, and benchmark-code fixes applied on **29 December 2026** following an independent post-submission code and manuscript audit of the submitted 30-page JMLD PDF.
 
 - **Submitted version preserved at:** Git tag `v1-submitted-jmld-2026-12-27` and branch `submitted-version` (commit `19dd8b8fee8a6da691f1481bd9dd0d3f3814bde5`, PDF SHA-256 `98f9f3b8076888110a1626a8cff322201a7fdb244ea91e65d2de219b829771f4`).
-- **Audit-revised manuscript:** 32 pages, PDF SHA-256 `a82c182e286f5e13f9e83048716a108ed92f35f4083989a83aae58f1a635eea0` (updated after the Figure 5 layout fix; previous audit-revised PDF SHA-256 `e9d1357c138654e5a05b18f95d872859a270c0d039f6d10ad3626ed39ea434d9`).
+- **Audit-revised manuscript:** 32 pages, PDF SHA-256 `9a8a6dae79e5ad8a15a1a7757aea4878c5c1fe54c1654bfbecd0f9c9faf4bcfc` (updated after correcting the B200 stress-test results-file wording; previous audit-revised PDF SHA-256 `a82c182e286f5e13f9e83048716a108ed92f35f4083989a83aae58f1a635eea0`).
 - **No numbers were invented or replaced:** All existing raw JSON files remain untouched; every paper revision reflects only existing raw JSON data and explicit disclosures, pending fresh reruns.
 
 ---
@@ -59,6 +59,6 @@ This document records all corrections, disclosures, and benchmark-code fixes app
 ## 5. Final Check Fixes (29 December 2026)
 
 - Restored the end of `benchmarks/modal_h100_b200/modal_fscpq_bench.py`, which commit `a8ba28e` accidentally removed, from `v1-submitted-jmld-2026-12-27`, keeping the audit disclosure comments.
-- **Incomplete script:** `benchmarks/modal_p3_b200_stress/modal_p3_b200_stress.py` was truncated when saved on 26 December 2026 and cannot be run; the original full file could not be recovered. The results in `b200_scale_stress.json` came from the full original run and are unchanged.
+- **Incomplete script:** `benchmarks/modal_p3_b200_stress/modal_p3_b200_stress.py` was truncated on 26 December 2026 by a partial read-and-rewrite edit and cannot be run. The second B200 run used the truncated script, so `b200_scale_stress.json` was assembled by hand from the run logs (Parts A and B from the second run, the drift check from the first run); the printed values match the logs and no numbers were changed. Earlier wording calling it raw output of the full run was wrong.
 - Adjusted only the layout of Figure 5 to separate overlapping labels and added its plotting script, `make_fig5_t4_ouro.py`. No plotted data changed.
 - Added `ts_fb_esrl_prototype.py`, `arc_adaptive_exit_benchmark.py`, the two Kaggle T4 rerun notebooks, and `make_fig5_t4_ouro.py` to the MIT examples in `LICENSE`.
