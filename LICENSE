@@ -14,6 +14,7 @@ The following materials are licensed under the Creative Commons Attribution
   `trillion-scale-dynamic-looping-moe.pdf`
 - documentation, including `README.md` and design notes
 - figures, including PDF figures and PNG charts
+- all raw JSON measurement files
 
 You may share and adapt these materials for any purpose, including
 commercially, provided that you give appropriate credit, link to the
@@ -31,7 +32,8 @@ All benchmark scripts, simulation code, notebooks, package metadata, and
 vLLM plugin code in this repository are licensed under the MIT License,
 including:
 
-- `verify_equations.py`, `sim_fscpq_gate0.py`, and `colab_power_cell_v2.py`
+- `verify_equations.py`, `sim_fscpq_gate0.py`, `colab_power_cell_v2.py`, and
+  `plot_audit_figures.py`
 - `colab_fscpq_ouro26b_gate1.ipynb` and `colab_ouro26b_gsm8k_eval.ipynb`
 - `shared_kv_looping/` and `vllm_fscpq/`
 - `pyproject.toml`
@@ -63,5 +65,5 @@ Third-party assets
 ------------------
 
 Third-party public assets evaluated in this work, including
-`ByteDance/Ouro-2.6B` and GSM8K, remain under their respective original open
+`ByteDance/Ouro-2.6B`, GSM8K, and AI2 ARC-Challenge, remain under their respective original open
 licenses. This repository's licenses do not relicense those assets.

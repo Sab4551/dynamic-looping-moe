@@ -24,13 +24,13 @@ This repository holds the paper, source, figures, simulators, and hardware measu
 | [`fig5_t4_ouro.pdf`](fig5_t4_ouro.pdf) | Vector Figure 5: Tesla T4 GPU reality check on `ByteDance/Ouro-2.6B` |
 | [`sim_fscpq_gate0.py`](sim_fscpq_gate0.py) | Pre-Gate discrete-event queue simulator (`seed=42`) |
 | [`verify_equations.py`](verify_equations.py) | Analytical equation verifier for the paper's equations |
+| [`plot_audit_figures.py`](plot_audit_figures.py) | CPU-only script that regenerates Figures 6, 7, 8, 9, and 11 from the raw JSON measurements |
 | [`colab_fscpq_ouro26b_gate1.ipynb`](colab_fscpq_ouro26b_gate1.ipynb) | Self-contained Google Colab T4 GPU benchmark notebook for `ByteDance/Ouro-2.6B` |
 | [`gate1_t4_results.json`](gate1_t4_results.json) | Raw JSON measurements from the Tesla T4 GPU run on `ByteDance/Ouro-2.6B` |
 | [`gate1_t4_chart.png`](gate1_t4_chart.png) | Summary PNG chart from the Tesla T4 GPU run |
 | [`colab_ouro26b_gsm8k_eval.ipynb`](colab_ouro26b_gsm8k_eval.ipynb) | Google Colab T4 notebook for the Gate 2 GSM8K accuracy and batched-serving check (Section 7.3) |
 | [`gate2_gsm8k_results.json`](gate2_gsm8k_results.json) | Raw JSON measurements from the Gate 2 GSM8K run |
 | [`gate2_gsm8k_chart_clean.png`](gate2_gsm8k_chart_clean.png) | Clean summary chart of the Gate 2 GSM8K run (Figure 6; B=64 serving comparison superseded due to the SlotCache bug) |
-| [`gate2_gsm8k_chart.png`](gate2_gsm8k_chart.png) | Earlier version of the Gate 2 GSM8K chart |
 | [`colab_power_cell_v2.py`](colab_power_cell_v2.py) | Live Tesla T4 power-sampling cell for the Gate 2B check (Section 7.4) |
 | [`gate2_power_results.json`](gate2_power_results.json) | Raw JSON measurements from the Gate 2B live power run |
 | [`gate2_power_chart_clean.png`](gate2_power_chart_clean.png) | Clean summary chart of the Gate 2B live power run (Figure 7; B=64 serving comparison superseded due to the SlotCache bug) |
@@ -69,7 +69,10 @@ From the repository root:
 ```bash
 python3 verify_equations.py
 python3 sim_fscpq_gate0.py
+python3 plot_audit_figures.py
 ```
+
+`plot_audit_figures.py` requires NumPy and Matplotlib; use `--output-dir` to write the images elsewhere.
 
 `verify_equations.py` uses the Python standard library. `sim_fscpq_gate0.py` requires NumPy and Matplotlib; it is a deterministic discrete-event queue simulation in abstract pipeline ticks (`seed=42`), and it writes Figure 4 to `fig4_gate0_sim.pdf` in the same folder as the script.
 
@@ -219,5 +222,5 @@ The Kaggle Tesla T4 FP16 run used frozen `ByteDance/Ouro-2.6B` on the first 100 
 
 The repository [`LICENSE`](LICENSE) file is the controlling statement.
 
-- Paper, documentation, and figures (`trillion-scale-dynamic-looping-moe.pdf`, `trillion-scale-dynamic-looping-moe.tex`, `ERRATA.md`, `fig3_breakeven.pdf`, `fig4_gate0_sim.pdf`, `fig5_t4_ouro.pdf`, `gate1_t4_chart.png`, `gate2_gsm8k_chart.png`, `gate2_gsm8k_chart_clean.png`, `gate2_power_chart_clean.png`, `figures/h100_b200_power_mfu_chart.png`, `figures/multi_h100_power_fluctuation_chart.png`, `figures/b200_live_gsm8k_adaptive_chart.png`, `figures/b200_scale_stress_chart.png`, `ts_fb_esrl_chart.png`, `figures/ts_fb_esrl_chart.png`, `figures/arc_adaptive_exit_summary.png`, `arc_adaptive_exit_results.json`): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
-- Code scripts, notebooks, and packages (`verify_equations.py`, `sim_fscpq_gate0.py`, `colab_fscpq_ouro26b_gate1.ipynb`, `colab_ouro26b_gsm8k_eval.ipynb`, `kaggle_t4_rerun_gsm8k_100q.ipynb`, `kaggle_t4_rerun_gate2_serving_power.ipynb`, `colab_power_cell_v2.py`, `ts_fb_esrl_prototype.py`, `arc_adaptive_exit_benchmark.py`, `shared_kv_looping/`, `vllm_fscpq/`, `pyproject.toml`, `benchmarks/modal_h100_b200/modal_fscpq_bench.py`, `benchmarks/modal_p1_h200/modal_p1_multi_h100.py`, `benchmarks/modal_p2_b200_gsm8k/modal_p2_b200_gsm8k.py`, `benchmarks/modal_p3_b200_stress/modal_p3_b200_stress.py`): [MIT](https://opensource.org/licenses/MIT)
+- Paper, documentation, figures, and raw measurement data (`trillion-scale-dynamic-looping-moe.pdf`, `trillion-scale-dynamic-looping-moe.tex`, `ERRATA.md`, `fig3_breakeven.pdf`, `fig4_gate0_sim.pdf`, `fig5_t4_ouro.pdf`, `gate1_t4_chart.png`, `gate2_gsm8k_chart_clean.png`, `gate2_power_chart_clean.png`, `figures/h100_b200_power_mfu_chart.png`, `figures/multi_h100_power_fluctuation_chart.png`, `figures/b200_live_gsm8k_adaptive_chart.png`, `figures/b200_scale_stress_chart.png`, `ts_fb_esrl_chart.png`, `figures/ts_fb_esrl_chart.png`, `figures/arc_adaptive_exit_summary.png`, `arc_adaptive_exit_results.json`, and all other raw JSON measurement files in the repository root and under `benchmarks/`): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- Code scripts, notebooks, and packages (`verify_equations.py`, `sim_fscpq_gate0.py`, `plot_audit_figures.py`, `colab_fscpq_ouro26b_gate1.ipynb`, `colab_ouro26b_gsm8k_eval.ipynb`, `kaggle_t4_rerun_gsm8k_100q.ipynb`, `kaggle_t4_rerun_gate2_serving_power.ipynb`, `colab_power_cell_v2.py`, `ts_fb_esrl_prototype.py`, `arc_adaptive_exit_benchmark.py`, `shared_kv_looping/`, `vllm_fscpq/`, `pyproject.toml`, `benchmarks/modal_h100_b200/modal_fscpq_bench.py`, `benchmarks/modal_p1_h200/modal_p1_multi_h100.py`, `benchmarks/modal_p2_b200_gsm8k/modal_p2_b200_gsm8k.py`, `benchmarks/modal_p3_b200_stress/modal_p3_b200_stress.py`): [MIT](https://opensource.org/licenses/MIT)

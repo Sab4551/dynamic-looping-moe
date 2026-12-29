@@ -1,6 +1,6 @@
 """
 Priority 1: 4x NVIDIA H100 Multi-GPU Power Fluctuation & Straggler Stability Benchmark
-Tests ByteDance/Ouro-2.6B (BF16, K_max=4) across 4x H100 80GB SXM5 (2,800 W combined MaxP).
+Tests ByteDance/Ouro-2.6B (BF16, K_max=4) across 4x H100 80GB SXM5 (2,800 W combined MaxP). Note: requested 4x H100; Modal placed on 4x H200.
 Samples all 4 GPUs simultaneously via NVML at 20 Hz.
 
 STRICT COST & SAFETY GUARANTEES:
@@ -286,7 +286,7 @@ def _worker_fn(rank: int, world_size: int, batch_sizes: list, min_window_s: floa
                     barrier.wait()
             elif mode == "barrier":
                 # Cross-GPU Sync Barrier: each GPU runs its micro-batch's heterogeneous depth k_rank in {1,2,3,4}
-                # then waits at the cross-GPU sync barrier for the slowest straggler GPU (real rack power swings!)
+                # then waits at the cross-GPU sync barrier for the slowest straggler GPU (4-GPU node power swings)
                 while not stop_evt.is_set():
                     src = mb_srcs[mb_idx % len(mb_srcs)]
                     k_run = mb_depths[mb_idx % len(mb_depths)]
