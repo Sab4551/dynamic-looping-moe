@@ -29,11 +29,11 @@ This repository holds the paper, source, figures, simulators, and hardware measu
 | [`gate1_t4_chart.png`](gate1_t4_chart.png) | Summary PNG chart from the Tesla T4 GPU run |
 | [`colab_ouro26b_gsm8k_eval.ipynb`](colab_ouro26b_gsm8k_eval.ipynb) | Google Colab T4 notebook for the Gate 2 GSM8K accuracy and batched-serving check (Section 7.3) |
 | [`gate2_gsm8k_results.json`](gate2_gsm8k_results.json) | Raw JSON measurements from the Gate 2 GSM8K run |
-| [`gate2_gsm8k_chart_clean.png`](gate2_gsm8k_chart_clean.png) | Clean summary chart of the Gate 2 GSM8K run (Figure 6) |
+| [`gate2_gsm8k_chart_clean.png`](gate2_gsm8k_chart_clean.png) | Clean summary chart of the Gate 2 GSM8K run (Figure 6; B=64 serving comparison superseded due to the SlotCache bug) |
 | [`gate2_gsm8k_chart.png`](gate2_gsm8k_chart.png) | Earlier version of the Gate 2 GSM8K chart |
 | [`colab_power_cell_v2.py`](colab_power_cell_v2.py) | Live Tesla T4 power-sampling cell for the Gate 2B check (Section 7.4) |
 | [`gate2_power_results.json`](gate2_power_results.json) | Raw JSON measurements from the Gate 2B live power run |
-| [`gate2_power_chart_clean.png`](gate2_power_chart_clean.png) | Clean summary chart of the Gate 2B live power run (Figure 7) |
+| [`gate2_power_chart_clean.png`](gate2_power_chart_clean.png) | Clean summary chart of the Gate 2B live power run (Figure 7; B=64 serving comparison superseded due to the SlotCache bug) |
 | [`shared_kv_looping/`](shared_kv_looping/) | Loop-Shared KV proof-of-concept: design note, CPU/CUDA demo, and pytest suite |
 | [`vllm_fscpq/`](vllm_fscpq/) | Installable FS-CPQ scheduler plugin, CLI benchmark, and pytest suite |
 | [`benchmarks/modal_h100_b200/modal_fscpq_bench.py`](benchmarks/modal_h100_b200/modal_fscpq_bench.py) | Modal script for the live H100 and B200 `ByteDance/Ouro-2.6B` benchmark |
@@ -43,13 +43,13 @@ This repository holds the paper, source, figures, simulators, and hardware measu
 | [`figures/h100_b200_power_mfu_chart.png`](figures/h100_b200_power_mfu_chart.png) | Verified 3-panel chart comparing T4, H100, and B200 power, energy, and MFU |
 | [`benchmarks/modal_p2_b200_gsm8k/modal_p2_b200_gsm8k.py`](benchmarks/modal_p2_b200_gsm8k/modal_p2_b200_gsm8k.py) | Modal script for the B200 live adaptive GSM8K check |
 | [`benchmarks/modal_p2_b200_gsm8k/b200_live_gsm8k_adaptive.json`](benchmarks/modal_p2_b200_gsm8k/b200_live_gsm8k_adaptive.json) | Raw JSON from the B200 live adaptive GSM8K check |
-| [`figures/b200_live_gsm8k_adaptive_chart.png`](figures/b200_live_gsm8k_adaptive_chart.png) | Verified chart of B200 GSM8K accuracy, throughput, and energy |
+| [`figures/b200_live_gsm8k_adaptive_chart.png`](figures/b200_live_gsm8k_adaptive_chart.png) | Chart of original B200 GSM8K raw accuracy (unreliable, no stop string), throughput, and energy |
 | [`benchmarks/modal_p3_b200_stress/modal_p3_b200_stress.py`](benchmarks/modal_p3_b200_stress/modal_p3_b200_stress.py) | Modal script for the B200 scale and memory-wall stress test |
 | [`benchmarks/modal_p3_b200_stress/b200_scale_stress.json`](benchmarks/modal_p3_b200_stress/b200_scale_stress.json) | Raw JSON from the B200 scale and memory-wall stress test |
 | [`figures/b200_scale_stress_chart.png`](figures/b200_scale_stress_chart.png) | Verified chart of B200 scale throughput and the 192 GB memory wall |
 | [`benchmarks/modal_p1_h200/modal_p1_multi_h100.py`](benchmarks/modal_p1_h200/modal_p1_multi_h100.py) | Modal script for the 4× H200 multi-GPU power-stability benchmark |
 | [`benchmarks/modal_p1_h200/multi_h100_power_stability.json`](benchmarks/modal_p1_h200/multi_h100_power_stability.json) | Raw JSON and 20 Hz power series from the 4× H200 run |
-| [`figures/multi_h100_power_fluctuation_chart.png`](figures/multi_h100_power_fluctuation_chart.png) | Verified 3-panel chart of 4× H200 rack power, slew rate, and energy |
+| [`figures/multi_h100_power_fluctuation_chart.png`](figures/multi_h100_power_fluctuation_chart.png) | Verified 3-panel chart of 4× H200 4-GPU node power, slew rate, and energy |
 | [`ts_fb_esrl_prototype.py`](ts_fb_esrl_prototype.py) | Tesla T4 script for the frozen-backbone TS-FB-ESRL proof-of-concept |
 | [`ts_fb_esrl_results.json`](ts_fb_esrl_results.json) | Raw JSON from the Test 1 TS-FB-ESRL run on 100 GSM8K problems |
 | [`ts_fb_esrl_chart.png`](ts_fb_esrl_chart.png) | Summary chart of the Test 1 TS-FB-ESRL proof-of-concept |
@@ -92,7 +92,7 @@ The recorded run used `ByteDance/Ouro-2.6B`, FP16, a single Tesla T4 GPU, greedy
 
 - Exact-match accuracy: `16/50` (32.0%) at Fixed 1 loop, `33/50` (66.0%) at Fixed 2 loops, `40/50` (80.0%) at Fixed 4 loops, and `40/50` (80.0%) with Adaptive exit (`tau=0.7`), which chose a mean depth of 3.50 of 4 loops.
 - Adaptive exit holds the Fixed 4 accuracy with 12.5% fewer chosen loops, but Ouro's default code still computes all 4 loops and only selects the exit-step hidden state, so Adaptive exit (3.90 tok/s) is no faster than Fixed 4 (3.89 tok/s) for one question at a time.
-- Decode-only batched serving on real GSM8K prompt prefixes at `B=64`: FS-CPQ reached `173.9 ± 1.2 tok/s` versus `162.2 ± 7.6 tok/s` for Static `K_max=4` (+7.2%), with step P99 20.8% lower and token P99 11.4% lower. Every job ran to depth 4, so this gain is a measured scheduling difference, not freed slots from early-exiting tokens. FS-CPQ with the 10% reservation had 0 starvation steps but lower throughput.
+- **Superseded pending rerun (SlotCache bug; paper Table 6 and Figure 6c).** Decode-only batched serving on real GSM8K prompt prefixes at `B=64`: the original run recorded FS-CPQ at `173.9 ± 1.2 tok/s` versus `162.2 ± 7.6 tok/s` for Static `K_max=4` (+7.2%), with step P99 20.8% lower and token P99 11.4% lower. Every job ran to depth 4. In the original notebook, `run_batched` (Static and Naive Barrier) reallocated the 192-tensor KV `SlotCache` inside every batch loop, while `run_fscpq` allocated it once outside the loop. These differences are allocation artifacts; we withdraw their attribution to FS-CPQ. The original run also recorded 0 starvation steps but lower throughput for FS-CPQ with the 10% reservation. The cache bug is fixed in `colab_ouro26b_gsm8k_eval.ipynb` and in `kaggle_t4_rerun_gate2_serving_power.ipynb`; no rerun results are reported here. See [`ERRATA.md`](ERRATA.md).
 
 ![Gate 2 GSM8K accuracy and serving summary](gate2_gsm8k_chart_clean.png)
 
@@ -101,10 +101,10 @@ The recorded run used `ByteDance/Ouro-2.6B`, FP16, a single Tesla T4 GPU, greedy
 Board power was sampled live with `nvidia-smi` every 0.05 s (20 Hz) during the same `ByteDance/Ouro-2.6B` FP16 workloads. The sustained power limit was 70.0 W and the idle baseline was 30.38 W. Raw measurements are in [`gate2_power_results.json`](gate2_power_results.json), and the sampling cell is [`colab_power_cell_v2.py`](colab_power_cell_v2.py).
 
 - One question at a time: mean power was 61.30–63.41 W (87.6–90.6% of the 70.0 W limit) while `nvidia-smi` reported mean GPU utilization of only 38.2–39.0%.
-- Batched serving at `B=64`: FS-CPQ reached 160.16 tok/s versus 144.24 tok/s for Static (+11.0%) and used 0.4112 J/token versus 0.4641 J/token for Static (-11.4%) and 0.4692 J/token for Naive Barrier (-12.4%). FS-CPQ with the 10% reservation used 0.6612 J/token (+42.5%).
+- **Superseded pending rerun (SlotCache bug; paper Table 8 and Figure 7).** Batched serving at `B=64`: the original run recorded FS-CPQ at 160.16 tok/s versus 144.24 tok/s for Static (+11.0%), and 0.4112 J/token versus 0.4641 J/token for Static (-11.4%) and 0.4692 J/token for Naive Barrier (-12.4%). FS-CPQ with the 10% reservation used 0.6612 J/token (+42.5%). Static and Naive Barrier reallocated the 192-tensor KV `SlotCache` on every batch, while FS-CPQ allocated it once, and every token ran to depth 4. We withdraw attribution of these throughput and energy differences to FS-CPQ. See [`ERRATA.md`](ERRATA.md).
 - Inference MFU versus live power, using `2 × N_params × loops × tok/s` with `N_params = 2,667,974,657` and the T4 FP16 Tensor Core peak of 65 TFLOPS:
   - One question at a time (`B=1`): 0.10% MFU in all four modes (12.61, 6.31, 3.14 and 3.20 tok/s at 1, 2, 4 and 4 executed loops), while live power drew 87.6–90.6% of the 70.0 W limit.
-  - `B=64`, 4 loops: Static 4.74% MFU (144.24 tok/s) at 95.6% of the limit (66.94 W); Naive Barrier 4.58% MFU (139.56 tok/s) at 93.5% (65.48 W); FS-CPQ 5.26% MFU (160.16 tok/s) at 94.1% (65.85 W); FS-CPQ + 10% reservation 3.02% MFU (91.89 tok/s) at 86.8% (60.76 W).
+  - `B=64`, 4 loops: Static 4.74% MFU (144.24 tok/s) at 95.6% of the limit (66.94 W); Naive Barrier 4.58% MFU (139.56 tok/s) at 93.5% (65.48 W); FS-CPQ 5.26% MFU (160.16 tok/s) at 94.1% (65.85 W); FS-CPQ + 10% reservation 3.02% MFU (91.89 tok/s) at 86.8% (60.76 W). **Superseded pending rerun (SlotCache bug), as described above.**
   - A naive FLOPs or MFU reading therefore vastly understates real power utilization in memory-bandwidth-bound inference.
 
 ![Gate 2B live Tesla T4 power and energy summary](gate2_power_chart_clean.png)
@@ -141,11 +141,13 @@ pytest -v vllm_fscpq/
 
 The Modal runs on 26 December 2026 used `ByteDance/Ouro-2.6B`, BF16, one NVIDIA H100 80GB HBM3 (`sm_90`, 700 W TDP) and one NVIDIA B200 (`sm_100`, 1000 W TDP, 191.51 GB measured VRAM). Raw measurements are in [`benchmarks/modal_h100_b200/`](benchmarks/modal_h100_b200/).
 
+**Exit depths:** These H100 and B200 runs used synthetic seeded random exit depths with probabilities `[0.20, 0.35, 0.30, 0.15]` for depths 1–4 (`E[k]=2.40`), not Ouro's learned exit gate. Ouro's real Gate 2 GSM8K mean depth is `3.498`. See [`ERRATA.md`](ERRATA.md) and Section 8 of the paper.
+
 - At `B=512`, H100 FS-CPQ reached `2842.42 tok/s` (`+6.1%` versus Static `2679.09 tok/s`) and used `0.14099 J/tok` (`13.22%` less than Static `0.16246 J/tok`, `14.43%` less than Naive Barrier `0.16476 J/tok`). Mean/peak power was `400.76 W` / `430.74 W` (`57.3%` / `61.5%` of the 700 W limit).
 - At `B=512`, B200 FS-CPQ reached `4217.46 tok/s` (`+10.18%` versus Static `3827.71 tok/s`) and used `0.14155 J/tok` (`15.72%` less than Static `0.16796 J/tok`, `16.26%` less than Naive Barrier `0.16904 J/tok`). Mean/peak power was `596.98 W` / `630.37 W` (`59.7%` / `63.0%` of the 1000 W limit).
-- Across the plotted FS-CPQ points on T4, H100, and B200, live power is `25.6%–94.1%` of rated TDP, while `K=4`-equivalent inference MFU is only `0.874%–6.131%`.
+- Across the plotted FS-CPQ points on T4, H100, and B200, live power is `25.6%–94.1%` of rated TDP, while `K=4`-equivalent inference MFU is only `0.874%–6.131%`. The T4 `B=64` comparison is superseded pending rerun because of the `SlotCache` reallocation bug above.
 - Real-CUDA `SharedKVLoopedTransformer` verification on both H100 and B200: `4.0x` KV-cache memory reduction, `1.600x` fewer loop steps, `0.000000` max abs logit drift, and an exact greedy token match.
-- Methodological caveat: Python `SlotCache.update` scatter/gather adds about `5–10 ms/step` of overhead to mixed-depth FS-CPQ, so the measured speedups and energy savings are conservative lower bounds.
+- Methodological caveat: Python `SlotCache.update` scatter/gather adds about `5–10 ms/step` of overhead to mixed-depth FS-CPQ. For this synthetic `E[k]=2.40` depth distribution, the Python scatter/gather overhead makes the `B=512` speedups in Tables 10 and 11 conservative relative to a fused CUDA implementation; however, real Ouro-2.6B GSM8K workloads exit later (mean depth 3.498) and therefore offer less theoretical speedup than `E[k]=2.40`.
 
 ![H100 and B200 power, energy, and MFU comparison](figures/h100_b200_power_mfu_chart.png)
 
@@ -153,10 +155,13 @@ The Modal runs on 26 December 2026 used `ByteDance/Ouro-2.6B`, BF16, one NVIDIA 
 
 The live adaptive-exit run used `ByteDance/Ouro-2.6B`, BF16, one NVIDIA B200 (`191.51 GB` measured VRAM, `1000 W` MaxP), the first 100 GSM8K test questions, and 20 Hz NVML sampling. Raw measurements are in [`benchmarks/modal_p2_b200_gsm8k/b200_live_gsm8k_adaptive.json`](benchmarks/modal_p2_b200_gsm8k/b200_live_gsm8k_adaptive.json).
 
-- Static `K=4`: `58/100` (`58.0%`), depth `4.0`, `246.59 tok/s`, `2.2042 J/tok`, `54.35%` of MaxP.
-- Live adaptive `tau=0.7`, mean depth `3.484`: `69/100` (`69.0%`, `+11.0` points versus Static), identical between Barrier and FS-CPQ. FS-CPQ reached `269.83 tok/s` (`+9.42%` versus Static) and `2.06278 J/tok` (`6.42%` less than Static, `4.25%` less than Barrier).
-- Live adaptive `tau=0.5`, mean depth `3.11`: `63/100` (`63.0%`, `+5.0` points versus Static), identical between Barrier and FS-CPQ. FS-CPQ reached `308.11 tok/s` (`+24.95%` versus Static, `+15.12%` versus Barrier) and `1.79722 J/tok` (`18.46%` less than Static, `16.67%` less than Barrier).
+**Unreliable accuracy; +11.0-point claim withdrawn.** The original run lacked the `"\nQuestion:"` stop string and pre-grading truncation. All 5 runs generated 256 tokens per question (25,600 total, zero EOS), and the last-`####` regex graded hallucinated follow-up questions, making both absolute and relative B200 accuracy unreliable. The headline GSM8K accuracy is the stop-string 100-question T4 evaluation in [`ts_fb_esrl_prototype.py`](ts_fb_esrl_prototype.py) (paper Table 16): Static `82/100`, `tau=0.7` `82/100`, and `tau=0.5` `86/100`. See [`ERRATA.md`](ERRATA.md).
+
+- Static `K=4` (raw, unreliable accuracy): `58/100` (`58.0%`), depth `4.0`, `246.59 tok/s`, `2.2042 J/tok`, `54.35%` of MaxP. Static `K=4` ran cold first with no decode warmup, which confounds speed and energy comparisons against Static.
+- Live adaptive `tau=0.7`, mean depth `3.484`: raw accuracy `69/100` (`69.0%`, unreliable; the claimed `+11.0` points versus Static is withdrawn), identical between Barrier and FS-CPQ. **Same-tau comparison:** FS-CPQ reached `269.83 tok/s` versus `268.41 tok/s` for Barrier (`+0.53%`) and used `2.06278 J/tok` versus `2.15438 J/tok` (`-4.25%`). The original versus-Static differences (`+9.42%` throughput, `6.42%` less energy) are confounded by the missing Static warmup.
+- Live adaptive `tau=0.5`, mean depth `3.11`: raw accuracy `63/100` (`63.0%`, unreliable; the apparent `+5.0` points versus Static is not a reliable accuracy result), identical between Barrier and FS-CPQ. **Same-tau comparison:** FS-CPQ reached `308.11 tok/s` versus `267.64 tok/s` for Barrier (`+15.12%`) and used `1.79722 J/tok` versus `2.15676 J/tok` (`-16.67%`). The original versus-Static differences (`+24.95%` throughput, `18.46%` less energy) are confounded by the missing Static warmup.
 - Barrier adaptive runs still record `1020` GPU loop steps, the same count as Static. FS-CPQ records `957` steps at `tau=0.7` and `834` at `tau=0.5`.
+- The adaptive runs carried the KV state forward from the exit depth (`copy_exit_kv_batch`); see Sections 7.7 and 7.11 and Limitations. The original throughput and energy counts included 100 untimed prefill tokens, a `+0.39%` tok/s bias across all 5 rows.
 
 ![B200 live adaptive GSM8K accuracy and serving](figures/b200_live_gsm8k_adaptive_chart.png)
 
@@ -164,22 +169,26 @@ The live adaptive-exit run used `ByteDance/Ouro-2.6B`, BF16, one NVIDIA B200 (`1
 
 The scale and memory-wall stress test used the same B200 and `ByteDance/Ouro-2.6B` BF16. Raw measurements are in [`benchmarks/modal_p3_b200_stress/b200_scale_stress.json`](benchmarks/modal_p3_b200_stress/b200_scale_stress.json).
 
+**Synthetic workload:** This stress test used random Gaussian noise KV caches (`torch.randn * 0.02`) and synthetic seeded random exit depths `[0.20, 0.35, 0.30, 0.15]` (`E[k]=2.40`), not Ouro's learned gate (real Gate 2 GSM8K mean depth `3.498`). All performance and energy differences below apply to this synthetic workload.
+
 - Across the five heavy Shared-KV configs, FS-CPQ throughput is `1.656x–1.696x` versus Static and `1.655x–1.697x` versus Naive Barrier. Energy per token falls `37.22%–39.95%` versus Static and `39.29%–41.3%` versus Barrier.
-- At `B=1024`, `ctx=256`, FS-CPQ reached `13993 tok/s` and `0.0649 J/tok`.
-- At `B=512`, `ctx=768`, FS-CPQ mean/peak power was `923.6 W` / `962.2 W` (`92.4%` mean of the `1000 W` MaxP) while `K=4`-equivalent MFU was `6.08%`. Peak VRAM was `160.2 GB`.
+- At `B=1024`, `ctx=256`, FS-CPQ reached `13993 tok/s` and `0.0649 J/tok`. MFU at this point was `7.96%` executed versus `13.27%` `K=4`-equivalent; executed MFU is comparable to Static's `8.01%` (paper Table 13, at nominal `E[k]=2.40`).
+- At `B=512`, `ctx=768`, FS-CPQ mean/peak power was `923.6 W` / `962.2 W` (`92.4%` mean of the `1000 W` MaxP) while executed MFU was `3.65%` and `K=4`-equivalent MFU was `6.08%`. Peak VRAM was `160.2 GB`.
 - Per-loop KV OOMs starting at `(B=256, ctx=512)`, theoretical footprint `206.2 GB` versus `191.51 GB` device memory. Shared KV passes through `(B=512, ctx=768)` at `159.95 GB` measured, while the matching per-loop theoretical footprint is `618.5 GB`. The drift check reports `0.000000` max abs logit drift and an exact greedy token match.
 
 ![B200 scale stress and memory-wall crossover](figures/b200_scale_stress_chart.png)
 
-## 4× NVIDIA H200 multi-GPU rack power stability
+## 4× NVIDIA H200: 4-GPU node power stability
 
 The Modal 4-GPU run on 26 December 2026 requested 4× H100 and was placed on 4× NVIDIA H200 (`2,800 W` combined MaxP, `700 W` per GPU). It decoded `ByteDance/Ouro-2.6B` in BF16 with `K_max=4` and sampled all four GPUs at 20 Hz. Raw measurements are in [`benchmarks/modal_p1_h200/multi_h100_power_stability.json`](benchmarks/modal_p1_h200/multi_h100_power_stability.json). Full-window figures use samples with `t >= 0.4 s`. Steady-state swing and standard deviation are recomputed from the saved series on `t = 1.5–8.8 s`.
+
+**What this benchmark measures:** Each microbatch uses one synthetic seeded random shared depth from `[0.20, 0.35, 0.30, 0.15]` (`E[k]=2.40`, versus the real Gate 2 GSM8K mean of `3.498`). The mode labeled FS-CPQ only removes `barrier.wait()`, with no per-token slot refill and no mixed-depth batches. It measures cross-GPU straggler-wait removal on a single 4-GPU node, not per-token FS-CPQ.
 
 - At `B_total=2048` (512/GPU), FS-CPQ reached `15666.28 tok/s` (`1.488x` / `+48.76%` versus Static `10531.22`; `1.295x` / `+29.54%` versus Naive Barrier `12094.06`) and used `0.11496 J/tok` (`28.05%` less than Static, `7.32%` less than Barrier).
 - In steady state at `B_total=2048`, Naive Barrier swung `204.97 W` peak-to-trough (std `46.00 W`, CV `2.93%`), while FS-CPQ held at `67.53%` of `2,800 W` MaxP with a `38.64 W` swing (std `8.71 W`, CV `0.46%`). That is an `81.15%` swing reduction and an `81.05%` standard-deviation reduction. Full-window mean `|dP/dt|` was `191.1 W/s` for FS-CPQ versus `319.2 W/s` for Barrier (`40.13%` lower).
 - At `B_total=1024` (256/GPU), FS-CPQ reached `9098.89 tok/s` (`1.584x` versus Static, `1.323x` versus Barrier) and used `0.13913 J/tok` (`30.67%` less than Static, `10.72%` less than Barrier). Steady-state power swing fell `60.13%` (`49.96 W` versus `125.31 W`), and full-window slew rate fell `23.06%`.
 
-![4x H200 rack power fluctuation and straggler stability](figures/multi_h100_power_fluctuation_chart.png)
+![4x H200 4-GPU node power fluctuation and straggler stability](figures/multi_h100_power_fluctuation_chart.png)
 
 ## Test 1: frozen-backbone TS-FB-ESRL on 100 GSM8K problems
 
@@ -210,5 +219,5 @@ The Kaggle Tesla T4 FP16 run used frozen `ByteDance/Ouro-2.6B` on the first 100 
 
 The repository [`LICENSE`](LICENSE) file is the controlling statement.
 
-- Paper, documentation, and figures (`trillion-scale-dynamic-looping-moe.pdf`, `trillion-scale-dynamic-looping-moe.tex`, `fig3_breakeven.pdf`, `fig4_gate0_sim.pdf`, `fig5_t4_ouro.pdf`, `gate1_t4_chart.png`, `gate2_gsm8k_chart.png`, `gate2_gsm8k_chart_clean.png`, `gate2_power_chart_clean.png`, `figures/h100_b200_power_mfu_chart.png`, `figures/multi_h100_power_fluctuation_chart.png`, `figures/b200_live_gsm8k_adaptive_chart.png`, `figures/b200_scale_stress_chart.png`, `ts_fb_esrl_chart.png`, `figures/ts_fb_esrl_chart.png`, `figures/arc_adaptive_exit_summary.png`, `arc_adaptive_exit_results.json`): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
-- Code scripts, notebooks, and packages (`verify_equations.py`, `sim_fscpq_gate0.py`, `colab_fscpq_ouro26b_gate1.ipynb`, `colab_ouro26b_gsm8k_eval.ipynb`, `colab_power_cell_v2.py`, `ts_fb_esrl_prototype.py`, `arc_adaptive_exit_benchmark.py`, `shared_kv_looping/`, `vllm_fscpq/`, `pyproject.toml`, `benchmarks/modal_h100_b200/modal_fscpq_bench.py`, `benchmarks/modal_p1_h200/modal_p1_multi_h100.py`, `benchmarks/modal_p2_b200_gsm8k/modal_p2_b200_gsm8k.py`, `benchmarks/modal_p3_b200_stress/modal_p3_b200_stress.py`): [MIT](https://opensource.org/licenses/MIT)
+- Paper, documentation, and figures (`trillion-scale-dynamic-looping-moe.pdf`, `trillion-scale-dynamic-looping-moe.tex`, `ERRATA.md`, `fig3_breakeven.pdf`, `fig4_gate0_sim.pdf`, `fig5_t4_ouro.pdf`, `gate1_t4_chart.png`, `gate2_gsm8k_chart.png`, `gate2_gsm8k_chart_clean.png`, `gate2_power_chart_clean.png`, `figures/h100_b200_power_mfu_chart.png`, `figures/multi_h100_power_fluctuation_chart.png`, `figures/b200_live_gsm8k_adaptive_chart.png`, `figures/b200_scale_stress_chart.png`, `ts_fb_esrl_chart.png`, `figures/ts_fb_esrl_chart.png`, `figures/arc_adaptive_exit_summary.png`, `arc_adaptive_exit_results.json`): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- Code scripts, notebooks, and packages (`verify_equations.py`, `sim_fscpq_gate0.py`, `colab_fscpq_ouro26b_gate1.ipynb`, `colab_ouro26b_gsm8k_eval.ipynb`, `kaggle_t4_rerun_gsm8k_100q.ipynb`, `kaggle_t4_rerun_gate2_serving_power.ipynb`, `colab_power_cell_v2.py`, `ts_fb_esrl_prototype.py`, `arc_adaptive_exit_benchmark.py`, `shared_kv_looping/`, `vllm_fscpq/`, `pyproject.toml`, `benchmarks/modal_h100_b200/modal_fscpq_bench.py`, `benchmarks/modal_p1_h200/modal_p1_multi_h100.py`, `benchmarks/modal_p2_b200_gsm8k/modal_p2_b200_gsm8k.py`, `benchmarks/modal_p3_b200_stress/modal_p3_b200_stress.py`): [MIT](https://opensource.org/licenses/MIT)

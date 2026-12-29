@@ -3,7 +3,7 @@
 This document records all corrections, disclosures, and benchmark-code fixes applied on **29 December 2026** following an independent post-submission code and manuscript audit of the submitted 30-page JMLD PDF.
 
 - **Submitted version preserved at:** Git tag `v1-submitted-jmld-2026-12-27` and branch `submitted-version` (commit `19dd8b8fee8a6da691f1481bd9dd0d3f3814bde5`, PDF SHA-256 `98f9f3b8076888110a1626a8cff322201a7fdb244ea91e65d2de219b829771f4`).
-- **Audit-revised manuscript:** 32 pages, PDF SHA-256 `adfd43c8f8d771ca46fa57ac3da148bff7751fc5bcada7d3170e5fe14e176bca`.
+- **Audit-revised manuscript:** 32 pages, PDF SHA-256 `61646bd93a8eeff2ed4592a81a2b352c1b17df47177e2e2b3106c07922824ade` (updated after the follow-up review; previous audit-revised PDF SHA-256 `adfd43c8f8d771ca46fa57ac3da148bff7751fc5bcada7d3170e5fe14e176bca`).
 - **No numbers were invented or replaced:** All existing raw JSON files remain untouched; every paper revision reflects only existing raw JSON data and explicit disclosures, pending fresh reruns.
 
 ---
@@ -44,3 +44,8 @@ This document records all corrections, disclosures, and benchmark-code fixes app
 - Added two self-contained, incremental-save Kaggle T4 rerun notebooks (CPU smoke-tested):
   - `kaggle_t4_rerun_gsm8k_100q.ipynb` (100 GSM8K questions 0–99, 2-shot greedy, `"\nQuestion:"` stop string, warmup, rotated mode order, 3 repeats, Static/Barrier/FS-CPQ at `tau=0.5, 0.7`).
   - `kaggle_t4_rerun_gate2_serving_power.ipynb` (Gate 2 & 2B speed, step/token P99 latency, and 20 Hz NVML power with identical `SlotCache` allocation, warmup, rotated mode order, and 3 repeats).
+
+## 3. Follow-up Review Fixes (29 December 2026)
+
+- Updated the README, Figures 6–11 (or their captions), Section 7.6, 4-GPU node power terminology, and Section 9 Disclosures to match the errata above. Regenerated Figures 6, 7, 8, 9, and 11 from the unchanged raw JSON data.
+- The longer captions moved Figure 10 from page 24 to page 25 and Figure 11 from page 25 to page 26. Some later content also shifted by one page; the page references in the original lists above refer to the previous audit-revised PDF.
