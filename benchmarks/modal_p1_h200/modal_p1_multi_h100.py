@@ -234,7 +234,8 @@ def _worker_fn(rank: int, world_size: int, batch_sizes: list, min_window_s: floa
             break
         B = cmd["B"]
         mode = cmd["mode"]
-        # Deterministic depth schedule per micro-batch (same across runs):
+        # SYNTHETIC seeded random depth schedule: ONE shared depth per micro-batch (not per-token,
+        # and not Ouro's learned gate whose real Gate 2 GSM8K mean is 3.498):
         # P(k=1..4) = [0.20, 0.35, 0.30, 0.15], E[k] = 2.40
         rng = np.random.default_rng(1000 + rank * 97 + B)
         DEPTH_PROBS = [0.20, 0.35, 0.30, 0.15]
@@ -303,8 +304,9 @@ def _worker_fn(rank: int, world_size: int, batch_sizes: list, min_window_s: floa
                     # Straggler sync barrier: early-finishing GPUs idle and drop power waiting for slowest GPU
                     barrier.wait()
             elif mode == "fscpq":
-                # FS-CPQ Continuous Refill: each GPU immediately refills exited slots with queued requests,
-                # zero cross-GPU barrier bubble -> all 4 GPUs stay continuously loaded!
+                # NOTE (Audit 29 Dec 2026): This mode removes barrier.wait() from 'barrier' mode using
+                # one shared synthetic depth per micro-batch; it measures cross-GPU straggler-wait removal,
+                # NOT per-token slot refill or mixed-depth batches.
                 while not stop_evt.is_set():
                     src = mb_srcs[mb_idx % len(mb_srcs)]
                     k_run = mb_depths[mb_idx % len(mb_depths)]

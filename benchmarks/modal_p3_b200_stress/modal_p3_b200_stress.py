@@ -249,6 +249,7 @@ def run_p3_b200_stress() -> str:
         def __init__(self, B, ctx_len):
             self.B = B
             self.L = ctx_len
+            # SYNTHETIC stress-test KV caches (random Gaussian noise, not real prefilled prompts)
             self.k = [torch.randn(B, n_kv, ctx_len + 1, hd, device=device, dtype=torch.bfloat16) * 0.02 for _ in range(n_layers)]
             self.v = [torch.randn(B, n_kv, ctx_len + 1, hd, device=device, dtype=torch.bfloat16) * 0.02 for _ in range(n_layers)]
 
@@ -286,6 +287,7 @@ def run_p3_b200_stress() -> str:
         (1024, 256),
         (512, 768),
     ]
+    # SYNTHETIC seeded random exit depths (not Ouro's learned gate; real Gate 2 GSM8K mean is 3.498)
     DEPTH_PROBS = [0.20, 0.35, 0.30, 0.15]  # E[k] = 2.40
     MIN_WINDOW_S = 6.0
     rng = np.random.default_rng(SEED)

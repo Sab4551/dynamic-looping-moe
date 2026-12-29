@@ -3,16 +3,22 @@
 **Author:** Sabrina Hennessy-Utsch  
 **Affiliation:** Independent Author  
 **Email:** [sabrann735@gmail.com](mailto:sabrann735@gmail.com)  
-**Date:** December 27, 2026
+**Date:** December 27, 2026 (Audit Revision: December 29, 2026)
 
 This repository holds the paper, source, figures, simulators, and hardware measurements for `ByteDance/Ouro-2.6B` on Tesla T4, H100, 4× H200, and B200. No multi-node cluster measurement is claimed.
+
+
+> **Audit Revision Notice (29 December 2026):** Following an independent post-submission code and manuscript audit, the submitted 30-page PDF (`98f9f3b8...`) is preserved untouched at tag `v1-submitted-jmld-2026-12-27` and branch `submitted-version`. This `main` branch contains the corrected 32-page PDF, explicit methodology disclosures, code bug fixes, and Kaggle T4 rerun notebooks. See [`ERRATA.md`](ERRATA.md) for the complete item-by-item log.
 
 ## Repository contents
 
 | File | Role |
 | --- | --- |
-| [`trillion-scale-dynamic-looping-moe.pdf`](trillion-scale-dynamic-looping-moe.pdf) | Final paper PDF (30 pages) |
+| [`trillion-scale-dynamic-looping-moe.pdf`](trillion-scale-dynamic-looping-moe.pdf) | Audit-revised paper PDF (32 pages; submitted 30-page PDF preserved at tag `v1-submitted-jmld-2026-12-27`) |
 | [`trillion-scale-dynamic-looping-moe.tex`](trillion-scale-dynamic-looping-moe.tex) | LaTeX source of the paper |
+| [`ERRATA.md`](ERRATA.md) | Item-by-item audit revision log (29 December 2026) |
+| [`kaggle_t4_rerun_gsm8k_100q.ipynb`](kaggle_t4_rerun_gsm8k_100q.ipynb) | Self-contained Kaggle T4 rerun notebook for 100-question GSM8K (stop-string, warmup, rotated order, 3 repeats, incremental JSON save) |
+| [`kaggle_t4_rerun_gate2_serving_power.ipynb`](kaggle_t4_rerun_gate2_serving_power.ipynb) | Self-contained Kaggle T4 rerun notebook for Gate 2 & 2B serving speed, latency, and NVML power (`SlotCache` parity, warmup, rotated order, 3 repeats) |
 | [`fig3_breakeven.pdf`](fig3_breakeven.pdf) | Vector Figure 1: analytical break-even analysis |
 | [`fig4_gate0_sim.pdf`](fig4_gate0_sim.pdf) | Vector Figure 4: Pre-Gate discrete-event queue simulation |
 | [`fig5_t4_ouro.pdf`](fig5_t4_ouro.pdf) | Vector Figure 5: Tesla T4 GPU reality check on `ByteDance/Ouro-2.6B` |

@@ -1,0 +1,46 @@
+# Errata and Audit Revision Notes (29 December 2026)
+
+This document records all corrections, disclosures, and benchmark-code fixes applied on **29 December 2026** following an independent post-submission code and manuscript audit of the submitted 30-page JMLD PDF.
+
+- **Submitted version preserved at:** Git tag `v1-submitted-jmld-2026-12-27` and branch `submitted-version` (commit `19dd8b8fee8a6da691f1481bd9dd0d3f3814bde5`, PDF SHA-256 `98f9f3b8076888110a1626a8cff322201a7fdb244ea91e65d2de219b829771f4`).
+- **Audit-revised manuscript:** 32 pages, PDF SHA-256 `adfd43c8f8d771ca46fa57ac3da148bff7751fc5bcada7d3170e5fe14e176bca`.
+- **No numbers were invented or replaced:** All existing raw JSON files remain untouched; every paper revision reflects only existing raw JSON data and explicit disclosures, pending fresh reruns.
+
+---
+
+## 1. Manuscript Corrections & Disclosures
+
+1. **B200 GSM8K accuracy & warmup (Abstract p. 1, Sec. 7.7 p. 22–23, Table 12, Fig. 9):**
+   - Disclosed that `benchmarks/modal_p2_b200_gsm8k/modal_p2_b200_gsm8k.py` lacked the `"\nQuestion:"` stop string and pre-grading truncation, causing all 5 runs to generate 256 tokens (25,600 total, zero EOS) and causing the last-`####` regex to grade hallucinated follow-up questions.
+   - Withdrew the `+11 pp` B200 accuracy claim (`58/100` vs `69/100`) as unreliable and designated the stop-string 100-question T4 evaluation in `ts_fb_esrl_prototype.py` (Table 16: Static `82/100`, `tau=0.7` `82/100`, `tau=0.5` `86/100`) as the headline GSM8K accuracy result.
+   - Disclosed that Static `K=4` ran first with no decode warmup (confounding vs.-Static speedup) and reported fair same-`tau` FS-CPQ vs. Naive Barrier comparisons: **`+0.53%`** at `tau=0.7` (`269.83` vs `268.41 tok/s`, `-4.25%` J/tok) and **`+15.12%`** at `tau=0.5` (`308.11` vs `267.64 tok/s`, `-16.67%` J/tok).
+   - Disclosed KV carry-forward (`copy_exit_kv_batch`) in Sec. 7.7 and noted the 100 untimed prefill tokens (`+0.39%` tok/s bias across all 5 rows).
+
+2. **T4 Gate 2 & Gate 2B `SlotCache` reallocation bug (Abstract p. 1, Secs. 7.3–7.4 p. 16 & 18, Tables 6 & 8, Figs. 6 & 7):**
+   - Disclosed that `run_batched` in `colab_ouro26b_gsm8k_eval.ipynb` (Cell 12) reallocated the 192-tensor KV `SlotCache` inside every batch loop while `run_fscpq` allocated it once outside the loop, with every token running to depth 4.
+   - Withdrew attribution of the `+7.2%` throughput, `-20.8%` step P99, and `-11.4%` J/tok differences to FS-CPQ and marked Tables 6 and 8 **superseded pending rerun**.
+
+3. **Synthetic exit depths, noise KV caches, and 4x H200 design (Abstract p. 1, Secs. 7.6, 7.8, 7.9, Tables 10, 11, 13, 15):**
+   - Disclosed synthetic seeded random exit depths `[0.20, 0.35, 0.30, 0.15]` (`E[k]=2.40`, not Ouro's learned gate whose real Gate 2 GSM8K mean is `3.498`) across Secs. 7.6, 7.8, and 7.9.
+   - Disclosed random Gaussian noise KV caches (`torch.randn * 0.02`) in Sec. 7.8 (B200 heavy stress test).
+   - Disclosed that Sec. 7.9 (4x H200) uses one synthetic shared depth per microbatch and that `"fscpq"` mode removes `barrier.wait()` without per-token slot refill (measuring cross-GPU straggler-wait removal, not per-token FS-CPQ).
+
+4. **Table 13 MFU column (Sec. 7.8, p. 24):**
+   - Relabeled the MFU column as `MFU % (exec / K=4)` and added executed-loop MFU computed from `b200_scale_stress.json` at nominal `E[k]=2.40` (e.g., `7.96%` executed vs `13.27%` `K=4`-equivalent at `B=1024, ctx 256`, matching Static's `8.01%`).
+
+5. **Cosmetic & formatting fixes:**
+   - Conclusion (p. 29): corrected `"Gate 1–5"` to `"Gates 1–4"` (noting Table 3 defines Gates 0–4).
+   - Sec. 7.6 heading (p. 20) and regenerated Figure 8 (p. 22): unified `"NVIDIA H100 80GB HBM3"` (keeping the SXM5 989.5 TFLOP/s MFU peak note) and fixed Panel C's `0.99%` rounding to `0.995%` to match Table 10.
+   - Reference [40] (p. 32): removed `\allowbreak` from inside `\url{...}` so the Thinking Machines URL renders cleanly.
+   - Added Section 8: *Errata and Revision Notes (29 December 2026)* (p. 29–30).
+
+---
+
+## 2. Code Fixes & Kaggle T4 Rerun Notebooks
+
+- `benchmarks/modal_p2_b200_gsm8k/modal_p2_b200_gsm8k.py`: added `"\nQuestion:"` / `"\n\nQuestion"` stop string and pre-grading truncation, added an untimed decode warmup pass, rotated mode order, and excluded the 100 untimed prefill tokens from decode `tok/s` and `J/tok`.
+- `colab_ouro26b_gsm8k_eval.ipynb`: fixed `run_batched` to allocate `SlotCache` once outside the batch loop identically to `run_fscpq`.
+- `benchmarks/modal_h100_b200/modal_fscpq_bench.py`, `benchmarks/modal_p3_b200_stress/modal_p3_b200_stress.py`, `benchmarks/modal_p1_h200/modal_p1_multi_h100.py`: removed the false `"matching Gate 2"` comment and added explicit comments documenting synthetic exit depths (`E[k]=2.40`), noise KV caches, and shared-depth microbatches.
+- Added two self-contained, incremental-save Kaggle T4 rerun notebooks (CPU smoke-tested):
+  - `kaggle_t4_rerun_gsm8k_100q.ipynb` (100 GSM8K questions 0–99, 2-shot greedy, `"\nQuestion:"` stop string, warmup, rotated mode order, 3 repeats, Static/Barrier/FS-CPQ at `tau=0.5, 0.7`).
+  - `kaggle_t4_rerun_gate2_serving_power.ipynb` (Gate 2 & 2B speed, step/token P99 latency, and 20 Hz NVML power with identical `SlotCache` allocation, warmup, rotated mode order, and 3 repeats).

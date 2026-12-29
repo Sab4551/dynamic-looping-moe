@@ -341,10 +341,22 @@ def run_p2_b200_gsm8k() -> str:
         new_rem = torch.where(last, remaining, new_rem)
         return ex, new_rem
 
+    STOP_STRINGS = ("\nQuestion:", "\n\nQuestion")
+
+    def has_stop_string(tok_ids):
+        txt = tokenizer.decode(tok_ids, skip_special_tokens=True)
+        return any(s in txt for s in STOP_STRINGS)
+
+    def truncate_at_stop(txt: str) -> str:
+        for s in STOP_STRINGS:
+            if s in txt:
+                txt = txt.split(s, 1)[0]
+        return txt
+
     def score_gsm8k(gen_tokens_per_q):
         correct = 0
         for i in range(N_QUESTIONS):
-            txt = tokenizer.decode(gen_tokens_per_q[i], skip_special_tokens=True)
+            txt = truncate_at_stop(tokenizer.decode(gen_tokens_per_q[i], skip_special_tokens=True))
             pred = extract_gsm8k_answer(txt, is_gold=False)
             if pred is not None and pred == GOLD[i]:
                 correct += 1
@@ -363,7 +375,8 @@ def run_p2_b200_gsm8k() -> str:
         gen_tokens = [[prefill_first_tok[i]] for i in range(B)]
         finished = [prefill_first_tok[i] == eos_id for i in range(B)]
         depth_hist = [0, 0, 0, 0]
-        total_gen_tokens = B
+        # Count ONLY timed decode tokens (excluding the B untimed prefill tokens)
+        total_decode_tokens = 0
         gpu_steps = 0
 
         with PowerSampler(0.05) as ps:
@@ -416,25 +429,26 @@ def run_p2_b200_gsm8k() -> str:
                     if not finished[i]:
                         tok = next_cpu[i]
                         gen_tokens[i].append(tok)
-                        total_gen_tokens += 1
+                        total_decode_tokens += 1
                         pos_rows[i] += 1
                         cur_toks[i] = tok
-                        if tok == eos_id:
+                        if tok == eos_id or has_stop_string(gen_tokens[i][-12:]):
                             finished[i] = True
 
         pstat = ps.summary()
         correct, acc_pct = score_gsm8k(gen_tokens)
         total_dec = sum(depth_hist)
         mean_depth = sum((k + 1) * c for k, c in enumerate(depth_hist)) / max(total_dec, 1)
-        tok_s = total_gen_tokens / pstat["duration_s"]
-        j_per_tok = pstat["energy_joules"] / max(total_gen_tokens, 1)
+        tok_s = total_decode_tokens / pstat["duration_s"]
+        j_per_tok = pstat["energy_joules"] / max(total_decode_tokens, 1)
         return {
             "mode": mode_name,
             "threshold": threshold,
             "n_questions": N_QUESTIONS,
             "correct": correct,
             "accuracy_pct": acc_pct,
-            "total_generated_tokens": total_gen_tokens,
+            "total_generated_tokens": total_decode_tokens + B,
+            "total_decode_tokens": total_decode_tokens,
             "gpu_loop_steps": gpu_steps,
             "depth_hist_k1_to_k4": depth_hist,
             "mean_exit_depth": round(mean_depth, 3),
@@ -457,7 +471,8 @@ def run_p2_b200_gsm8k() -> str:
         slot_hidden = model.model.embed_tokens(cur_toks[:, None])
         slot_rem = torch.ones(B, device=device, dtype=torch.float32)
         depth_hist = [0, 0, 0, 0]
-        total_gen_tokens = B
+        # Count ONLY timed decode tokens (excluding the B untimed prefill tokens)
+        total_decode_tokens = 0
         gpu_steps = 0
 
         with PowerSampler(0.05) as ps:
@@ -489,10 +504,10 @@ def run_p2_b200_gsm8k() -> str:
                         tok = next_ex[k_pos]
                         gen_tokens[i].append(tok)
                         gen_count[i] += 1
-                        total_gen_tokens += 1
+                        total_decode_tokens += 1
                         pos_rows[i] += 1
                         cur_toks[i] = tok
-                        if tok == eos_id or gen_count[i] >= MAX_NEW_TOKENS:
+                        if tok == eos_id or gen_count[i] >= MAX_NEW_TOKENS or has_stop_string(gen_tokens[i][-12:]):
                             finished[i] = True
                         slot_ut[i] = 0
                         slot_rem[i] = 1.0
@@ -509,15 +524,16 @@ def run_p2_b200_gsm8k() -> str:
         correct, acc_pct = score_gsm8k(gen_tokens)
         total_dec = sum(depth_hist)
         mean_depth = sum((k + 1) * c for k, c in enumerate(depth_hist)) / max(total_dec, 1)
-        tok_s = total_gen_tokens / pstat["duration_s"]
-        j_per_tok = pstat["energy_joules"] / max(total_gen_tokens, 1)
+        tok_s = total_decode_tokens / pstat["duration_s"]
+        j_per_tok = pstat["energy_joules"] / max(total_decode_tokens, 1)
         return {
             "mode": mode_name,
             "threshold": threshold,
             "n_questions": N_QUESTIONS,
             "correct": correct,
             "accuracy_pct": acc_pct,
-            "total_generated_tokens": total_gen_tokens,
+            "total_generated_tokens": total_decode_tokens + B,
+            "total_decode_tokens": total_decode_tokens,
             "gpu_loop_steps": gpu_steps,
             "depth_hist_k1_to_k4": depth_hist,
             "mean_exit_depth": round(mean_depth, 3),
@@ -526,15 +542,37 @@ def run_p2_b200_gsm8k() -> str:
             **pstat,
         }
 
+    # Untimed decode warmup pass (prevents cold-start bias on the first mode)
+    @torch.inference_mode()
+    def warmup_decode(n_steps: int = 4):
+        B = N_QUESTIONS
+        shared_cache.load_prompts(list(range(B)))
+        pos_w = torch.tensor([len(prompt_ids_list[i]) for i in range(B)], device=device, dtype=torch.long)
+        toks_w = torch.tensor(prefill_first_tok, device=device, dtype=torch.long)
+        for _ in range(n_steps):
+            M = int(pos_w.max().item()) + 1
+            am = build_attn_mask(pos_w, M)
+            h = model.model.embed_tokens(toks_w[:, None])
+            for ut in range(K_MAX):
+                shared_cache.set_step_state(torch.full((B,), ut, device=device, dtype=torch.long), pos_w)
+                h, _ = ouro_one_step(h, shared_cache, pos_w, am)
+            pos_w += 1
+        torch.cuda.synchronize()
+        print(f"[WARMUP] Completed {n_steps} untimed decode warmup steps ({n_steps * K_MAX} GPU loop steps).")
+
+    warmup_decode(4)
+
     print(f"\n[RUN] Live GSM8K adaptive exit gate benchmark on B200 ({N_QUESTIONS} real problems, max_new_tokens={MAX_NEW_TOKENS})...")
-    runs = {}
-    for key, fn in [
-        ("static_k4", lambda: run_gsm8k_batched("Static K=4", None)),
-        ("barrier_tau05", lambda: run_gsm8k_batched("Live Adaptive Barrier (tau=0.5)", 0.5)),
-        ("fscpq_tau05", lambda: run_gsm8k_fscpq("Live Adaptive FS-CPQ (tau=0.5)", 0.5)),
+    # Rotated mode order (not Static-first) to avoid any residual order bias
+    mode_schedule = [
         ("barrier_tau07", lambda: run_gsm8k_batched("Live Adaptive Barrier (tau=0.7)", 0.7)),
         ("fscpq_tau07", lambda: run_gsm8k_fscpq("Live Adaptive FS-CPQ (tau=0.7)", 0.7)),
-    ]:
+        ("static_k4", lambda: run_gsm8k_batched("Static K=4", None)),
+        ("fscpq_tau05", lambda: run_gsm8k_fscpq("Live Adaptive FS-CPQ (tau=0.5)", 0.5)),
+        ("barrier_tau05", lambda: run_gsm8k_batched("Live Adaptive Barrier (tau=0.5)", 0.5)),
+    ]
+    runs = {}
+    for key, fn in mode_schedule:
         r = fn()
         runs[key] = r
         print(
