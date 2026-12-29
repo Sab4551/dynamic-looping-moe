@@ -35,6 +35,10 @@ including:
 - `verify_equations.py`, `sim_fscpq_gate0.py`, `colab_power_cell_v2.py`, and
   `plot_audit_figures.py`
 - `colab_fscpq_ouro26b_gate1.ipynb` and `colab_ouro26b_gsm8k_eval.ipynb`
+- `ts_fb_esrl_prototype.py`, `arc_adaptive_exit_benchmark.py`, and
+  `make_fig5_t4_ouro.py`
+- `kaggle_t4_rerun_gsm8k_100q.ipynb` and
+  `kaggle_t4_rerun_gate2_serving_power.ipynb`
 - `shared_kv_looping/` and `vllm_fscpq/`
 - `pyproject.toml`
 - scripts under `benchmarks/`

@@ -1,3 +1,8 @@
+# WARNING: This file was truncated when it was saved on 26 December 2026 and cannot be run.
+# The remaining code after line 496 (originally line 491) is missing: the rest of Parts A/B,
+# the Part C drift check, the return statement of run_p3_b200_stress(), and main().
+# The results in b200_scale_stress.json came from the full original run.
+# The original full file could not be recovered; no missing code has been reconstructed.
 """
 Priority 3: Heavy B200 Scale & 192 GB HBM3e Memory-Wall Stress Test
 1. Heavy Scale Power & Throughput Stress Test on ByteDance/Ouro-2.6B (BF16, K_max=4) at B=512, 1024 and long context (ctx=512, 1024, 1536/2048) with 20 Hz NVML telemetry (1,000 W MaxP).

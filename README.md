@@ -25,6 +25,7 @@ This repository holds the paper, source, figures, simulators, and hardware measu
 | [`sim_fscpq_gate0.py`](sim_fscpq_gate0.py) | Pre-Gate discrete-event queue simulator (`seed=42`) |
 | [`verify_equations.py`](verify_equations.py) | Analytical equation verifier for the paper's equations |
 | [`plot_audit_figures.py`](plot_audit_figures.py) | CPU-only script that regenerates Figures 6, 7, 8, 9, and 11 from the raw JSON measurements |
+| [`make_fig5_t4_ouro.py`](make_fig5_t4_ouro.py) | CPU-only script that regenerates Figure 5 from the raw JSON measurements |
 | [`colab_fscpq_ouro26b_gate1.ipynb`](colab_fscpq_ouro26b_gate1.ipynb) | Self-contained Google Colab T4 GPU benchmark notebook for `ByteDance/Ouro-2.6B` |
 | [`gate1_t4_results.json`](gate1_t4_results.json) | Raw JSON measurements from the Tesla T4 GPU run on `ByteDance/Ouro-2.6B` |
 | [`gate1_t4_chart.png`](gate1_t4_chart.png) | Summary PNG chart from the Tesla T4 GPU run |
@@ -70,9 +71,10 @@ From the repository root:
 python3 verify_equations.py
 python3 sim_fscpq_gate0.py
 python3 plot_audit_figures.py
+python3 make_fig5_t4_ouro.py
 ```
 
-`plot_audit_figures.py` requires NumPy and Matplotlib; use `--output-dir` to write the images elsewhere.
+`plot_audit_figures.py` and `make_fig5_t4_ouro.py` require NumPy and Matplotlib; use `--output-dir` to write the images elsewhere.
 
 `verify_equations.py` uses the Python standard library. `sim_fscpq_gate0.py` requires NumPy and Matplotlib; it is a deterministic discrete-event queue simulation in abstract pipeline ticks (`seed=42`), and it writes Figure 4 to `fig4_gate0_sim.pdf` in the same folder as the script.
 
@@ -172,6 +174,8 @@ The live adaptive-exit run used `ByteDance/Ouro-2.6B`, BF16, one NVIDIA B200 (`1
 
 The scale and memory-wall stress test used the same B200 and `ByteDance/Ouro-2.6B` BF16. Raw measurements are in [`benchmarks/modal_p3_b200_stress/b200_scale_stress.json`](benchmarks/modal_p3_b200_stress/b200_scale_stress.json).
 
+**Incomplete script:** [`benchmarks/modal_p3_b200_stress/modal_p3_b200_stress.py`](benchmarks/modal_p3_b200_stress/modal_p3_b200_stress.py) was truncated when saved on 26 December 2026, so it cannot be run; its original full file could not be recovered. The results in `b200_scale_stress.json` came from the full original run.
+
 **Synthetic workload:** This stress test used random Gaussian noise KV caches (`torch.randn * 0.02`) and synthetic seeded random exit depths `[0.20, 0.35, 0.30, 0.15]` (`E[k]=2.40`), not Ouro's learned gate (real Gate 2 GSM8K mean depth `3.498`). All performance and energy differences below apply to this synthetic workload.
 
 - Across the five heavy Shared-KV configs, FS-CPQ throughput is `1.656x–1.696x` versus Static and `1.655x–1.697x` versus Naive Barrier. Energy per token falls `37.22%–39.95%` versus Static and `39.29%–41.3%` versus Barrier.
@@ -223,4 +227,4 @@ The Kaggle Tesla T4 FP16 run used frozen `ByteDance/Ouro-2.6B` on the first 100 
 The repository [`LICENSE`](LICENSE) file is the controlling statement.
 
 - Paper, documentation, figures, and raw measurement data (`trillion-scale-dynamic-looping-moe.pdf`, `trillion-scale-dynamic-looping-moe.tex`, `ERRATA.md`, `fig3_breakeven.pdf`, `fig4_gate0_sim.pdf`, `fig5_t4_ouro.pdf`, `gate1_t4_chart.png`, `gate2_gsm8k_chart_clean.png`, `gate2_power_chart_clean.png`, `figures/h100_b200_power_mfu_chart.png`, `figures/multi_h100_power_fluctuation_chart.png`, `figures/b200_live_gsm8k_adaptive_chart.png`, `figures/b200_scale_stress_chart.png`, `ts_fb_esrl_chart.png`, `figures/ts_fb_esrl_chart.png`, `figures/arc_adaptive_exit_summary.png`, `arc_adaptive_exit_results.json`, and all other raw JSON measurement files in the repository root and under `benchmarks/`): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
-- Code scripts, notebooks, and packages (`verify_equations.py`, `sim_fscpq_gate0.py`, `plot_audit_figures.py`, `colab_fscpq_ouro26b_gate1.ipynb`, `colab_ouro26b_gsm8k_eval.ipynb`, `kaggle_t4_rerun_gsm8k_100q.ipynb`, `kaggle_t4_rerun_gate2_serving_power.ipynb`, `colab_power_cell_v2.py`, `ts_fb_esrl_prototype.py`, `arc_adaptive_exit_benchmark.py`, `shared_kv_looping/`, `vllm_fscpq/`, `pyproject.toml`, `benchmarks/modal_h100_b200/modal_fscpq_bench.py`, `benchmarks/modal_p1_h200/modal_p1_multi_h100.py`, `benchmarks/modal_p2_b200_gsm8k/modal_p2_b200_gsm8k.py`, `benchmarks/modal_p3_b200_stress/modal_p3_b200_stress.py`): [MIT](https://opensource.org/licenses/MIT)
+- Code scripts, notebooks, and packages (`verify_equations.py`, `sim_fscpq_gate0.py`, `plot_audit_figures.py`, `make_fig5_t4_ouro.py`, `colab_fscpq_ouro26b_gate1.ipynb`, `colab_ouro26b_gsm8k_eval.ipynb`, `kaggle_t4_rerun_gsm8k_100q.ipynb`, `kaggle_t4_rerun_gate2_serving_power.ipynb`, `colab_power_cell_v2.py`, `ts_fb_esrl_prototype.py`, `arc_adaptive_exit_benchmark.py`, `shared_kv_looping/`, `vllm_fscpq/`, `pyproject.toml`, `benchmarks/modal_h100_b200/modal_fscpq_bench.py`, `benchmarks/modal_p1_h200/modal_p1_multi_h100.py`, `benchmarks/modal_p2_b200_gsm8k/modal_p2_b200_gsm8k.py`, `benchmarks/modal_p3_b200_stress/modal_p3_b200_stress.py`): [MIT](https://opensource.org/licenses/MIT)

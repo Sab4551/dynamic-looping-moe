@@ -699,3 +699,137 @@ def _run_gpu_benchmark(target_gpu_label: str) -> dict:
                         h, kt, vt = blk.forward_step(h, k_canon[li], v_canon[li])
                         if loop_idx + 1 == ex_k:
                             k_at_exit[li] = kt
+                            v_at_exit[li] = vt
+                    if loop_idx + 1 == ex_k:
+                        h_exit = h
+                for li in range(self.n_layers):
+                    k_canon[li] = k_at_exit[li] if k_canon[li] is None else torch.cat([k_canon[li], k_at_exit[li]], dim=2)
+                    v_canon[li] = v_at_exit[li] if v_canon[li] is None else torch.cat([v_canon[li], v_at_exit[li]], dim=2)
+                logits_list.append(self.head(h_exit).squeeze(0).squeeze(0))
+            kv_bytes = sum(t.numel() * t.element_size() for t in k_canon + v_canon)
+            return torch.stack(logits_list), steps_exec, kv_bytes
+
+    skv_model = SharedKVLoopedTransformer(vocab=256, d_model=64, n_heads=4, n_layers_=2, K=4).to(device).float()
+    seq_len_skv = 32
+    toks_skv = torch.randint(0, 256, (seq_len_skv,), device=device)
+    # Exact mean exit depth 2.500 (8 each of depths 1,2,3,4)
+    depths_skv = [1, 2, 3, 4] * (seq_len_skv // 4)
+    logits_full, steps_full, kv_bytes_shared = skv_model.run_shared_kv(toks_skv, depths_skv, skip_unused=False)
+    logits_skip, steps_skip, kv_bytes_skip = skv_model.run_shared_kv(toks_skv, depths_skv, skip_unused=True)
+    max_logit_drift = float((logits_full - logits_skip).abs().max().item())
+    exact_token_match = bool(torch.equal(logits_full.argmax(dim=-1), logits_skip.argmax(dim=-1)))
+    ouro_per_loop_kv_bytes = kv_bytes_shared * 4
+
+    shared_kv_verification = {
+        "device": gpu_name,
+        "dtype": "float32",
+        "seq_len": seq_len_skv,
+        "n_layers": 2,
+        "K_max": 4,
+        "mean_exit_depth": round(float(np.mean(depths_skv)), 3),
+        "ouro_per_loop_kv_bytes": ouro_per_loop_kv_bytes,
+        "shared_kv_bytes": kv_bytes_shared,
+        "kv_memory_reduction_x": round(ouro_per_loop_kv_bytes / kv_bytes_shared, 2),
+        "loop_steps_full": steps_full,
+        "loop_steps_skip": steps_skip,
+        "loop_step_reduction_x": round(steps_full / steps_skip, 3),
+        "max_abs_logit_drift": max_logit_drift,
+        "exact_greedy_token_match": exact_token_match,
+    }
+    print(f"[SharedKV CUDA] KV reduction={shared_kv_verification['kv_memory_reduction_x']}x | "
+          f"steps={steps_skip}/{steps_full} ({shared_kv_verification['loop_step_reduction_x']}x fewer) | "
+          f"max_logit_drift={max_logit_drift:.6f} | exact_match={exact_token_match}")
+
+    if use_nvml:
+        try:
+            pynvml.nvmlShutdown()
+        except Exception:
+            pass
+
+    total_wall_s = round(time.perf_counter() - t_wall_start, 2)
+    print(f"\n[DONE] {target_gpu_label} ({gpu_name}) finished cleanly in {total_wall_s}s.")
+
+    return {
+        "target_gpu": target_gpu_label,
+        "hardware": {
+            "gpu_name": gpu_name,
+            "gpu_count": gpu_count,
+            "sm_capability": sm_cap,
+            "vram_gb": vram_gb,
+            "power_limit_w": power_limit_w,
+            "idle_power_w": round(idle_pw, 2),
+            "peak_bf16_tflops_dense": peak_bf16_tflops,
+            "peak_spec_note": peak_spec_note,
+            "torch_version": str(torch.__version__),
+            "cuda_version": str(torch.version.cuda),
+            "driver_version": driver_version,
+            "transformers_version": str(transformers.__version__),
+            "telemetry_backend": "pynvml" if use_nvml else "nvidia-smi",
+        },
+        "model": {
+            "model_id": MODEL_ID,
+            "dtype": "bfloat16",
+            "parameters": n_params,
+            "num_hidden_layers": n_layers,
+            "hidden_size": hidden_size,
+            "K_max": K_MAX,
+            "n_kv_heads": n_kv_heads,
+            "head_dim": head_dim,
+            "flops_per_loop_per_token": flops_per_loop_per_tok,
+            "load_time_s": t_load_s,
+            "correctness_check_bf16": {
+                "max_hidden_abs_diff": round(max_dh, 6),
+                "max_gate_abs_diff": round(max_dg, 6),
+            },
+        },
+        "protocol": {
+            "dataset": "openai/gsm8k (test 0..49, 2-shot)",
+            "prefix_len": PREFIX_LEN,
+            "exit_depth_probs": {"1": 0.20, "2": 0.35, "3": 0.30, "4": 0.15},
+            "expected_mean_exit_depth": 2.40,
+            "min_power_window_s": MIN_WINDOW_S,
+            "power_sample_hz": 20,
+            "seed": SEED,
+        },
+        "runtime_s": total_wall_s,
+        "results_by_batch": results_by_batch,
+        "skipped_batches": skipped_batches,
+        "shared_kv_cuda_verification": shared_kv_verification,
+    }
+
+
+@app.function(
+    image=image,
+    gpu="H100",
+    timeout=600,
+    scaledown_window=10,
+)
+def run_bench_h100() -> str:
+    return json.dumps(_run_gpu_benchmark("H100"), indent=2)
+
+
+@app.function(
+    image=image,
+    gpu="B200",
+    timeout=600,
+    scaledown_window=10,
+)
+def run_bench_b200() -> str:
+    return json.dumps(_run_gpu_benchmark("B200"), indent=2)
+
+
+@app.local_entrypoint()
+def main(gpu: str = "h100"):
+    gpu_l = gpu.lower().strip()
+    out_dir = Path("/workspace/modal-bench")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    if gpu_l == "h100":
+        res = run_bench_h100.remote()
+        out_path = out_dir / "h100_results.json"
+    elif gpu_l == "b200":
+        res = run_bench_b200.remote()
+        out_path = out_dir / "b200_results.json"
+    else:
+        raise ValueError(f"Unknown --gpu '{gpu}'. Use 'h100' or 'b200'.")
+    out_path.write_text(res)
+    print(f"Saved results locally to {out_path}")
