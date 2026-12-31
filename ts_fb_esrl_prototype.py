@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-TS-FB-ESRL proof-of-concept on ByteDance/Ouro-2.6B (frozen backbone), free Google Colab Tesla T4, FP16.
+TS-FB-ESRL proof-of-concept on ByteDance/Ouro-2.6B (frozen backbone), Kaggle Tesla T4, FP16.
 
 Paper mapping (trillion-scale-dynamic-looping-moe.tex, sec:esrl,
 "Untested Proposal B: Two-Stage Frozen-Backbone Exit-Switch RL (TS-FB-ESRL)"):
