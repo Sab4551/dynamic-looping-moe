@@ -308,7 +308,7 @@ Phase~2 targets true per-token variable depth ($k_t \in \{1,\dots,K_{\max}\}$) o
 ]
 % Phase 1 column
 \node[p1box, minimum width=5.6cm] (p1_req) {\textbf{Request Router \& Per-Request Dial}\\$R_{\text{req}} \in \{1,\dots,R_{\max}\}$ (LoopServe $1.69\times$, TML-d24)};
-\node[p1box, below=0.35cm of p1_req, minimum width=5.6cm] (p1_pf) {\textbf{Prefill/Decode Decoupling + Class-Keyed KV}\\LoopExit ($1.95\times$ 128K TTFT) / RTR-RO ($2.97\times$, $3\times$ KV)};
+\node[p1box, below=0.35cm of p1_req, minimum width=5.6cm] (p1_pf) {\textbf{Prefill/Decode Decoupling + Class-Keyed KV}\\LoopExit ($1.92\text{--}1.98\times$ 128K TTFT) / RTR-RO ($2.97\times$, $3\times$ KV)};
 \node[p1box, below=0.35cm of p1_pf, minimum width=5.6cm] (p1_pp) {\textbf{Static Cyclic / Ping-Pong PP + NVLinkOneSided}\\Loop-PP ($-32.8\%$ mem, $+12.7\%$) / Fireworks (96\% ceiling)};
 \node[p1box, below=0.35cm of p1_pp, minimum width=5.6cm] (p1_fp4) {\textbf{NVFP4 Guards:} BF16 Entry/Coda + LoopQ Scales\\+ DeltaLoop $<0.1\%$ Write Control (Norm Bound)};
 \node[p1box, below=0.35cm of p1_fp4, minimum width=5.6cm] (p1_rl) {\textbf{Fixed-Depth RL:} IsoExec/ScaleRLT Bitwise Parity\\+ Async-RL Balanced Train:Rollout Nodes ($1.8\text{--}2.15\times$)};
@@ -1039,7 +1039,7 @@ The full-window peak-to-trough swing includes the startup ramp, so it is not the
 \begin{figure}[H]
   \centering
   \includegraphics[width=\linewidth]{figures/multi_h100_power_fluctuation_chart.png}
-  \caption{Live 4-GPU benchmark on NVIDIA H200 ($2{,}800$\,W MaxP), \texttt{ByteDance/Ouro-2.6B}, BF16, $K_{\max}{=}4$ (data from \texttt{multi\_h100\_power\_stability.json}). \textbf{(A)} Combined 4-GPU node power trace at $B_{\text{total}}{=}2{,}048$; each microbatch uses one synthetic random shared depth ($\mathbb{E}[k]=2.40$); ``FS-CPQ'' removes \texttt{barrier.wait()} without per-token refill. \textbf{(B)} Mean power slew rate $|dP/dt|$ at both batch sizes. \textbf{(C)} Node energy per token and FS-CPQ speedup versus Static and Naive Barrier.}
+  \caption{Live 4-GPU benchmark on NVIDIA H200 ($2{,}800$\,W MaxP), \texttt{ByteDance/Ouro-2.6B}, BF16, $K_{\max}{=}4$ (data from \texttt{multi\_h100\_power\_stability.json}). \textbf{(A)} Combined 4-GPU node power trace at $B_{\text{total}}{=}2{,}048$; each microbatch uses one synthetic random shared depth ($\mathbb{E}[k]=2.40$); ``FS-CPQ'' removes \texttt{barrier.wait()} without per-token refill. The legend percentages in (A) are mean power after the first $0.4$\,s, so they leave out the startup ramp; they are not the steady-state values ($t=1.5$--$8.8$\,s) in Table~\ref{tab:h200_multi}. \textbf{(B)} Mean power slew rate $|dP/dt|$ at both batch sizes. \textbf{(C)} Node energy per token and FS-CPQ speedup versus Static and Naive Barrier.}
   \label{fig:h200_multi}
 \end{figure}
 
