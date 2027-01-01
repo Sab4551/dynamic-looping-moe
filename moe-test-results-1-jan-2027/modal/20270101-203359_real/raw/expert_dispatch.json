@@ -1,0 +1,8 @@
+{
+  "world_size": 2,
+  "dispatch_calls": 1325,
+  "tokens_dispatched": 14553,
+  "bytes_sent_from_rank0": 59609088,
+  "bytes_recv_on_rank0": 238436352,
+  "note": "Rank 0 broadcasts token rows to expert-owner ranks and receives owned expert outputs."
+}

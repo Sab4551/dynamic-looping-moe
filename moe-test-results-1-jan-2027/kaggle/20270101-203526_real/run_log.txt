@@ -1,0 +1,13 @@
+RUN_DIR=/kaggle/working/moe-serving-followup/20270101-203526_real
+world=2 device=cuda:0 local_experts_rank0=[0, 1, 2, 3]
+prompt_token_counts=[5, 14, 6, 8]
+correctness_shapes prompt=0 tokens=5 native=(1, 5, 50257) dense=(1, 5, 50257) skip=(1, 5, 50257) native_exit=(1, 5)
+correctness_shapes prompt=1 tokens=14 native=(1, 14, 50257) dense=(1, 14, 50257) skip=(1, 14, 50257) native_exit=(1, 14)
+correctness_shapes prompt=2 tokens=6 native=(1, 6, 50257) dense=(1, 6, 50257) skip=(1, 6, 50257) native_exit=(1, 6)
+correctness_shapes prompt=3 tokens=8 native=(1, 8, 50257) dense=(1, 8, 50257) skip=(1, 8, 50257) native_exit=(1, 8)
+correctness written
+warmup generated_tokens=1
+policy=static generated=64 elapsed_s=1.1917 tok_per_s=53.70380275116954
+policy=barrier generated=64 elapsed_s=1.2235 tok_per_s=52.310256015734645
+policy=fscpq generated=64 elapsed_s=1.1933 tok_per_s=53.63495697809581
+policy=fscpq_res generated=64 elapsed_s=1.1963 tok_per_s=53.49938217450646

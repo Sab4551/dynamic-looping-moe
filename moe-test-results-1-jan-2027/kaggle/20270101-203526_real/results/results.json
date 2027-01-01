@@ -1,0 +1,271 @@
+{
+  "label": "GPU SERVING RUN",
+  "mode": "real",
+  "model_id": "Kameshr/looped-moe-gpt2-reasoning",
+  "real_checkpoint": true,
+  "gpu_serving_throughput": true,
+  "expert_parallel_world_size": 2,
+  "device": "cuda:0",
+  "tok_per_s_unit": "GPU tok/s",
+  "max_new_tokens": 8,
+  "max_slots": 4,
+  "repeats": 2,
+  "stop_strings": [
+    "\n\n"
+  ],
+  "eos_token_id": 50256,
+  "warmup": "one prompt, 1 new token, policy fscpq, not included in timed tok/s",
+  "exit_gate": "model real capacity router only",
+  "priority_note": "Remaining loop depth is not known before the real gate exits, so shorter-remaining priority was not applied.",
+  "policies": [
+    {
+      "policy": "static",
+      "generated_tokens": 64,
+      "requests": 8,
+      "elapsed_s": 1.1917219399999794,
+      "tok_per_s": 53.70380275116954,
+      "steps": 48,
+      "starvation_steps": 0,
+      "loop_passes_computed": 192,
+      "exit_depth_counts": {
+        "2": 276,
+        "3": 476
+      },
+      "mean_exit_depth": 2.632978723404255,
+      "peak_rss_mb": 2087.19140625,
+      "peak_gpu_mem_mb": 406.39453125,
+      "dispatch_calls_total_so_far": 365,
+      "dispatch_bytes_sent_total_so_far": 16797696,
+      "dispatch_bytes_recv_total_so_far": 67190784
+    },
+    {
+      "policy": "barrier",
+      "generated_tokens": 64,
+      "requests": 8,
+      "elapsed_s": 1.2234694470000136,
+      "tok_per_s": 52.310256015734645,
+      "steps": 48,
+      "starvation_steps": 0,
+      "loop_passes_computed": 192,
+      "exit_depth_counts": {
+        "2": 276,
+        "3": 476
+      },
+      "mean_exit_depth": 2.632978723404255,
+      "peak_rss_mb": 2087.19140625,
+      "peak_gpu_mem_mb": 406.39453125,
+      "dispatch_calls_total_so_far": 685,
+      "dispatch_bytes_sent_total_so_far": 31068160,
+      "dispatch_bytes_recv_total_so_far": 124272640
+    },
+    {
+      "policy": "fscpq",
+      "generated_tokens": 64,
+      "requests": 8,
+      "elapsed_s": 1.1932516330000453,
+      "tok_per_s": 53.63495697809581,
+      "steps": 48,
+      "starvation_steps": 16,
+      "loop_passes_computed": 192,
+      "exit_depth_counts": {
+        "2": 276,
+        "3": 476
+      },
+      "mean_exit_depth": 2.632978723404255,
+      "peak_rss_mb": 2087.19140625,
+      "peak_gpu_mem_mb": 406.39453125,
+      "dispatch_calls_total_so_far": 1005,
+      "dispatch_bytes_sent_total_so_far": 45338624,
+      "dispatch_bytes_recv_total_so_far": 181354496
+    },
+    {
+      "policy": "fscpq_res",
+      "generated_tokens": 64,
+      "requests": 8,
+      "elapsed_s": 1.1962754969999878,
+      "tok_per_s": 53.49938217450646,
+      "steps": 51,
+      "starvation_steps": 8,
+      "loop_passes_computed": 192,
+      "exit_depth_counts": {
+        "2": 276,
+        "3": 476
+      },
+      "mean_exit_depth": 2.632978723404255,
+      "peak_rss_mb": 2087.19140625,
+      "peak_gpu_mem_mb": 406.40625,
+      "dispatch_calls_total_so_far": 1325,
+      "dispatch_bytes_sent_total_so_far": 59609088,
+      "dispatch_bytes_recv_total_so_far": 238436352
+    }
+  ],
+  "correctness": [
+    {
+      "prompt_index": 0,
+      "tokens": 5,
+      "native_exit_iteration": [
+        1,
+        2,
+        1,
+        2,
+        2
+      ],
+      "ep_dense_exit_iteration": [
+        1,
+        2,
+        1,
+        2,
+        2
+      ],
+      "ep_skip_exit_iteration": [
+        1,
+        2,
+        1,
+        2,
+        2
+      ],
+      "exit_match_dense": true,
+      "exit_match_skip": true,
+      "max_abs_logit_diff_ep_dense_vs_native": 0.0,
+      "max_abs_logit_diff_ep_skip_vs_native": 1.430511474609375e-05,
+      "greedy_last_native": 262,
+      "greedy_last_ep_dense": 262,
+      "greedy_last_ep_skip": 262
+    },
+    {
+      "prompt_index": 1,
+      "tokens": 14,
+      "native_exit_iteration": [
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        1,
+        2,
+        2,
+        1,
+        1,
+        2,
+        2,
+        2
+      ],
+      "ep_dense_exit_iteration": [
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        1,
+        2,
+        2,
+        1,
+        1,
+        2,
+        2,
+        2
+      ],
+      "ep_skip_exit_iteration": [
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        1,
+        2,
+        2,
+        1,
+        1,
+        2,
+        2,
+        2
+      ],
+      "exit_match_dense": true,
+      "exit_match_skip": true,
+      "max_abs_logit_diff_ep_dense_vs_native": 0.0,
+      "max_abs_logit_diff_ep_skip_vs_native": 1.33514404296875e-05,
+      "greedy_last_native": 352,
+      "greedy_last_ep_dense": 352,
+      "greedy_last_ep_skip": 352
+    },
+    {
+      "prompt_index": 2,
+      "tokens": 6,
+      "native_exit_iteration": [
+        2,
+        2,
+        1,
+        1,
+        2,
+        2
+      ],
+      "ep_dense_exit_iteration": [
+        2,
+        2,
+        1,
+        1,
+        2,
+        2
+      ],
+      "ep_skip_exit_iteration": [
+        2,
+        2,
+        1,
+        1,
+        2,
+        2
+      ],
+      "exit_match_dense": true,
+      "exit_match_skip": true,
+      "max_abs_logit_diff_ep_dense_vs_native": 1.621246337890625e-05,
+      "max_abs_logit_diff_ep_skip_vs_native": 1.71661376953125e-05,
+      "greedy_last_native": 546,
+      "greedy_last_ep_dense": 546,
+      "greedy_last_ep_skip": 546
+    },
+    {
+      "prompt_index": 3,
+      "tokens": 8,
+      "native_exit_iteration": [
+        1,
+        2,
+        2,
+        1,
+        1,
+        2,
+        2,
+        2
+      ],
+      "ep_dense_exit_iteration": [
+        1,
+        2,
+        2,
+        1,
+        1,
+        2,
+        2,
+        2
+      ],
+      "ep_skip_exit_iteration": [
+        1,
+        2,
+        2,
+        1,
+        1,
+        2,
+        2,
+        2
+      ],
+      "exit_match_dense": true,
+      "exit_match_skip": true,
+      "max_abs_logit_diff_ep_dense_vs_native": 1.71661376953125e-05,
+      "max_abs_logit_diff_ep_skip_vs_native": 1.33514404296875e-05,
+      "greedy_last_native": 262,
+      "greedy_last_ep_dense": 262,
+      "greedy_last_ep_skip": 262
+    }
+  ]
+}

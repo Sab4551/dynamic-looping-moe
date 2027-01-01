@@ -1,0 +1,19 @@
+{
+  "timestamp": "2027-01-01T20:34:11",
+  "model_name": "Kameshr/looped-moe-gpt2-reasoning",
+  "scripts": [
+    {
+      "file": "scripts/run_serving_followup.py",
+      "sha256": "82febd6d86ee2fbb5082f86a84c2c54621b9f183e8fcd167c0a457f4ee32316d"
+    },
+    {
+      "file": "scripts/kaggle_serving_followup.py",
+      "sha256": "2caa28c8fb0c6405d7803b5c9a433f7aec41141b99dc095aaee70b2b6edefa7b"
+    },
+    {
+      "file": "scripts/modal_serving_followup.py",
+      "sha256": "797cd4aa1a9e41080fd8572a46d4066e88d9d0492d8e9c1e47dc615e14365f46"
+    }
+  ],
+  "note": "Version stamp is the timestamp plus the model name. This folder is not a git repository."
+}

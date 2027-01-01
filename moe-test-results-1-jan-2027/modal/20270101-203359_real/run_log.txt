@@ -1,0 +1,13 @@
+RUN_DIR=/data/serving-followup/20270101-203359_real
+world=2 device=cuda:0 local_experts_rank0=[0, 1, 2, 3]
+prompt_token_counts=[5, 14, 6, 8]
+correctness_shapes prompt=0 tokens=5 native=(1, 5, 50257) dense=(1, 5, 50257) skip=(1, 5, 50257) native_exit=(1, 5)
+correctness_shapes prompt=1 tokens=14 native=(1, 14, 50257) dense=(1, 14, 50257) skip=(1, 14, 50257) native_exit=(1, 14)
+correctness_shapes prompt=2 tokens=6 native=(1, 6, 50257) dense=(1, 6, 50257) skip=(1, 6, 50257) native_exit=(1, 6)
+correctness_shapes prompt=3 tokens=8 native=(1, 8, 50257) dense=(1, 8, 50257) skip=(1, 8, 50257) native_exit=(1, 8)
+correctness written
+warmup generated_tokens=1
+policy=static generated=64 elapsed_s=1.1356 tok_per_s=56.359897099015726
+policy=barrier generated=64 elapsed_s=1.1509 tok_per_s=55.60750677221668
+policy=fscpq generated=64 elapsed_s=1.1522 tok_per_s=55.547799501175824
+policy=fscpq_res generated=64 elapsed_s=1.1615 tok_per_s=55.10209639283519

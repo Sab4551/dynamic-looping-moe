@@ -1,0 +1,14 @@
+GPU SERVING RUN
+device=cuda:0
+world_size=2
+unit=GPU tok/s
+
+static: tok/s=56.359897099015726 generated=64 elapsed_s=1.135559206 steps=48 starvation=0 mean_exit_depth=2.632978723404255
+barrier: tok/s=55.60750677221668 generated=64 elapsed_s=1.1509237460000001 steps=48 starvation=0 mean_exit_depth=2.632978723404255
+fscpq: tok/s=55.547799501175824 generated=64 elapsed_s=1.1521608520000015 steps=48 starvation=16 mean_exit_depth=2.632978723404255
+fscpq_res: tok/s=55.10209639283519 generated=64 elapsed_s=1.1614803099999982 steps=51 starvation=8 mean_exit_depth=2.632978723404255
+
+prompt 0: exit_match_dense=True exit_match_skip=True dense_diff=0.0 skip_diff=1.621246337890625e-05
+prompt 1: exit_match_dense=True exit_match_skip=True dense_diff=0.0 skip_diff=1.1444091796875e-05
+prompt 2: exit_match_dense=True exit_match_skip=True dense_diff=1.621246337890625e-05 skip_diff=1.71661376953125e-05
+prompt 3: exit_match_dense=True exit_match_skip=True dense_diff=1.430511474609375e-05 skip_diff=1.33514404296875e-05

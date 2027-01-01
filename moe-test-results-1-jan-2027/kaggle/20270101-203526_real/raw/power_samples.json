@@ -1,0 +1,133 @@
+{
+  "available": true,
+  "reason_if_unavailable": null,
+  "sample_count": 18,
+  "samples": [
+    {
+      "gpu_index": "0",
+      "power_w": 32.32,
+      "nvidia_timestamp": "2027/01/01 20:35:53.756",
+      "time_local": "2027-01-01T20:35:53.765",
+      "policy": "static"
+    },
+    {
+      "gpu_index": "1",
+      "power_w": 44.72,
+      "nvidia_timestamp": "2027/01/01 20:35:53.759",
+      "time_local": "2027-01-01T20:35:53.765",
+      "policy": "static"
+    },
+    {
+      "gpu_index": "0",
+      "power_w": 32.11,
+      "nvidia_timestamp": "2027/01/01 20:35:54.302",
+      "time_local": "2027-01-01T20:35:54.311",
+      "policy": "static"
+    },
+    {
+      "gpu_index": "1",
+      "power_w": 44.01,
+      "nvidia_timestamp": "2027/01/01 20:35:54.305",
+      "time_local": "2027-01-01T20:35:54.311",
+      "policy": "static"
+    },
+    {
+      "gpu_index": "0",
+      "power_w": 35.26,
+      "nvidia_timestamp": "2027/01/01 20:35:54.845",
+      "time_local": "2027-01-01T20:35:54.854",
+      "policy": "barrier"
+    },
+    {
+      "gpu_index": "1",
+      "power_w": 42.51,
+      "nvidia_timestamp": "2027/01/01 20:35:54.849",
+      "time_local": "2027-01-01T20:35:54.854",
+      "policy": "barrier"
+    },
+    {
+      "gpu_index": "0",
+      "power_w": 37.14,
+      "nvidia_timestamp": "2027/01/01 20:35:55.390",
+      "time_local": "2027-01-01T20:35:55.398",
+      "policy": "barrier"
+    },
+    {
+      "gpu_index": "1",
+      "power_w": 42.02,
+      "nvidia_timestamp": "2027/01/01 20:35:55.393",
+      "time_local": "2027-01-01T20:35:55.398",
+      "policy": "barrier"
+    },
+    {
+      "gpu_index": "0",
+      "power_w": 36.07,
+      "nvidia_timestamp": "2027/01/01 20:35:55.933",
+      "time_local": "2027-01-01T20:35:55.942",
+      "policy": "fscpq"
+    },
+    {
+      "gpu_index": "1",
+      "power_w": 46.72,
+      "nvidia_timestamp": "2027/01/01 20:35:55.937",
+      "time_local": "2027-01-01T20:35:55.942",
+      "policy": "fscpq"
+    },
+    {
+      "gpu_index": "0",
+      "power_w": 40.96,
+      "nvidia_timestamp": "2027/01/01 20:35:56.478",
+      "time_local": "2027-01-01T20:35:56.486",
+      "policy": "fscpq"
+    },
+    {
+      "gpu_index": "1",
+      "power_w": 43.99,
+      "nvidia_timestamp": "2027/01/01 20:35:56.481",
+      "time_local": "2027-01-01T20:35:56.486",
+      "policy": "fscpq"
+    },
+    {
+      "gpu_index": "0",
+      "power_w": 34.02,
+      "nvidia_timestamp": "2027/01/01 20:35:57.021",
+      "time_local": "2027-01-01T20:35:57.031",
+      "policy": "fscpq_res"
+    },
+    {
+      "gpu_index": "1",
+      "power_w": 43.6,
+      "nvidia_timestamp": "2027/01/01 20:35:57.026",
+      "time_local": "2027-01-01T20:35:57.031",
+      "policy": "fscpq_res"
+    },
+    {
+      "gpu_index": "0",
+      "power_w": 31.26,
+      "nvidia_timestamp": "2027/01/01 20:35:57.566",
+      "time_local": "2027-01-01T20:35:57.575",
+      "policy": "fscpq_res"
+    },
+    {
+      "gpu_index": "1",
+      "power_w": 43.47,
+      "nvidia_timestamp": "2027/01/01 20:35:57.570",
+      "time_local": "2027-01-01T20:35:57.575",
+      "policy": "fscpq_res"
+    },
+    {
+      "gpu_index": "0",
+      "power_w": 28.79,
+      "nvidia_timestamp": "2027/01/01 20:35:58.071",
+      "time_local": "2027-01-01T20:35:58.079",
+      "policy": "fscpq_res"
+    },
+    {
+      "gpu_index": "1",
+      "power_w": 43.89,
+      "nvidia_timestamp": "2027/01/01 20:35:58.075",
+      "time_local": "2027-01-01T20:35:58.079",
+      "policy": "fscpq_res"
+    }
+  ]
+}

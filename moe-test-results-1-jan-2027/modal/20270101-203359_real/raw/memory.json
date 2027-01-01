@@ -1,0 +1,26 @@
+{
+  "peak_rss_mb_rank0": 2514.42578125,
+  "peak_gpu_mem_mb": 405.40625,
+  "by_policy": [
+    {
+      "policy": "static",
+      "peak_rss_mb": 2514.42578125,
+      "peak_gpu_mem_mb": 405.39453125
+    },
+    {
+      "policy": "barrier",
+      "peak_rss_mb": 2514.42578125,
+      "peak_gpu_mem_mb": 405.39453125
+    },
+    {
+      "policy": "fscpq",
+      "peak_rss_mb": 2514.42578125,
+      "peak_gpu_mem_mb": 405.39453125
+    },
+    {
+      "policy": "fscpq_res",
+      "peak_rss_mb": 2514.42578125,
+      "peak_gpu_mem_mb": 405.40625
+    }
+  ]
+}

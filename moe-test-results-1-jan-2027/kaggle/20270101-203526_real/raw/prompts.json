@@ -1,0 +1,51 @@
+{
+  "prompts": [
+    "The capital of France is",
+    "If a train travels 60 miles in 2 hours, its average speed is",
+    "Water freezes at a temperature of",
+    "The largest planet in the solar system is"
+  ],
+  "prompt_token_ids": [
+    [
+      464,
+      3139,
+      286,
+      4881,
+      318
+    ],
+    [
+      1532,
+      257,
+      4512,
+      17781,
+      3126,
+      4608,
+      287,
+      362,
+      2250,
+      11,
+      663,
+      2811,
+      2866,
+      318
+    ],
+    [
+      19184,
+      44389,
+      379,
+      257,
+      5951,
+      286
+    ],
+    [
+      464,
+      4387,
+      5440,
+      287,
+      262,
+      6591,
+      1080,
+      318
+    ]
+  ]
+}

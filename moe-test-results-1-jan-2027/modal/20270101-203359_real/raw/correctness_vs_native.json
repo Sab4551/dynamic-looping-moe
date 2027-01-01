@@ -1,0 +1,169 @@
+[
+  {
+    "prompt_index": 0,
+    "tokens": 5,
+    "native_exit_iteration": [
+      1,
+      2,
+      1,
+      2,
+      2
+    ],
+    "ep_dense_exit_iteration": [
+      1,
+      2,
+      1,
+      2,
+      2
+    ],
+    "ep_skip_exit_iteration": [
+      1,
+      2,
+      1,
+      2,
+      2
+    ],
+    "exit_match_dense": true,
+    "exit_match_skip": true,
+    "max_abs_logit_diff_ep_dense_vs_native": 0.0,
+    "max_abs_logit_diff_ep_skip_vs_native": 1.621246337890625e-05,
+    "greedy_last_native": 262,
+    "greedy_last_ep_dense": 262,
+    "greedy_last_ep_skip": 262
+  },
+  {
+    "prompt_index": 1,
+    "tokens": 14,
+    "native_exit_iteration": [
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      1,
+      2,
+      2,
+      1,
+      1,
+      2,
+      2,
+      2
+    ],
+    "ep_dense_exit_iteration": [
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      1,
+      2,
+      2,
+      1,
+      1,
+      2,
+      2,
+      2
+    ],
+    "ep_skip_exit_iteration": [
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      1,
+      2,
+      2,
+      1,
+      1,
+      2,
+      2,
+      2
+    ],
+    "exit_match_dense": true,
+    "exit_match_skip": true,
+    "max_abs_logit_diff_ep_dense_vs_native": 0.0,
+    "max_abs_logit_diff_ep_skip_vs_native": 1.1444091796875e-05,
+    "greedy_last_native": 352,
+    "greedy_last_ep_dense": 352,
+    "greedy_last_ep_skip": 352
+  },
+  {
+    "prompt_index": 2,
+    "tokens": 6,
+    "native_exit_iteration": [
+      2,
+      2,
+      1,
+      1,
+      2,
+      2
+    ],
+    "ep_dense_exit_iteration": [
+      2,
+      2,
+      1,
+      1,
+      2,
+      2
+    ],
+    "ep_skip_exit_iteration": [
+      2,
+      2,
+      1,
+      1,
+      2,
+      2
+    ],
+    "exit_match_dense": true,
+    "exit_match_skip": true,
+    "max_abs_logit_diff_ep_dense_vs_native": 1.621246337890625e-05,
+    "max_abs_logit_diff_ep_skip_vs_native": 1.71661376953125e-05,
+    "greedy_last_native": 546,
+    "greedy_last_ep_dense": 546,
+    "greedy_last_ep_skip": 546
+  },
+  {
+    "prompt_index": 3,
+    "tokens": 8,
+    "native_exit_iteration": [
+      1,
+      2,
+      2,
+      1,
+      1,
+      2,
+      2,
+      2
+    ],
+    "ep_dense_exit_iteration": [
+      1,
+      2,
+      2,
+      1,
+      1,
+      2,
+      2,
+      2
+    ],
+    "ep_skip_exit_iteration": [
+      1,
+      2,
+      2,
+      1,
+      1,
+      2,
+      2,
+      2
+    ],
+    "exit_match_dense": true,
+    "exit_match_skip": true,
+    "max_abs_logit_diff_ep_dense_vs_native": 1.430511474609375e-05,
+    "max_abs_logit_diff_ep_skip_vs_native": 1.33514404296875e-05,
+    "greedy_last_native": 262,
+    "greedy_last_ep_dense": 262,
+    "greedy_last_ep_skip": 262
+  }
+]
