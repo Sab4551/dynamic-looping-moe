@@ -1,0 +1,8 @@
+FS-CPQ scheduler benchmark
+  device: Tesla T4  cuda=True  batch=64 jobs=256 trials=3
+policy          tok/s  stepP99   tokP99  starve   meanW    %TDP   J/tok    MFU%
+static       16000.00     1.00    16.00     0.0   26.03    37.2  0.0016  0.1969
+barrier      16000.00     1.00    16.00     0.0   26.03    37.2  0.0016  0.1258
+fscpq        20239.32     1.00    12.00     0.0   26.03    37.2  0.0013  0.1592
+fscpq_res    20239.32     1.00    12.00     0.0   26.03    37.2  0.0013  0.1592
+  wrote /kaggle/working/vllm_fscpq_bench_report_GPU_NEW.json

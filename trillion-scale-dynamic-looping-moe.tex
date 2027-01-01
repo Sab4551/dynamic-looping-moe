@@ -1088,6 +1088,33 @@ FS-CPQ + 10\% reservation & $20239.32$ & $1.0$ & $12.0$ & $0.0$ \\
   \label{fig:vllm_new}
 \end{figure}
 
+\paragraph{NEW DATA: vLLM GPU rerun.}
+The CPU vLLM rerun above is kept unchanged. The later GPU rerun is saved as \path{vllm_fscpq/vllm_fscpq_bench_report_GPU_NEW_1jan2027.json}, with the raw power samples in \path{vllm_fscpq/vllm_fscpq_raw_power_samples_GPU_NEW_1jan2027.json}, and the graph \path{figures/vllm_chart_GPU_NEW_1jan2027.png}. It ran on a Kaggle Tesla T4, batch 64, 256 jobs, 3 trials. It recorded 4 raw power samples: $15.1$\,W, $29.68$\,W, $29.97$\,W, and $29.38$\,W. The mean power is $26.0325$\,W and the peak is $29.97$\,W. These samples cover the whole benchmark, not each policy separately, so every policy uses the same mean power. The energy per token is that mean power divided by the policy throughput.
+
+\begin{table}[H]
+\centering
+\small
+\caption*{\textbf{NEW DATA.} vLLM FS-CPQ scheduler check on a Kaggle Tesla T4 (batch 64, 256 jobs, 3 trials; data from \texttt{vllm\_fscpq\_bench\_report\_GPU\_NEW\_1jan2027.json}). The CPU rerun remains in Table~\ref{tab:vllm_new}.}
+\label{tab:vllm_gpu_new}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Scheduler} & \textbf{tok/s} & \textbf{Step P99 (ms)} & \textbf{Token P99 (ms)} & \textbf{Starvation steps} & \textbf{Mean power (W)} & \textbf{J / token} \\
+\midrule
+Static $K_{\max}{=}4$ & $16000.00$ & $1.0$ & $16.0$ & $0.0$ & $26.03$ & $0.001627$ \\
+Naive Barrier & $16000.00$ & $1.0$ & $16.0$ & $0.0$ & $26.03$ & $0.001627$ \\
+FS-CPQ & $20239.32$ & $1.0$ & $12.0$ & $0.0$ & $26.03$ & $0.001286$ \\
+FS-CPQ + 10\% reservation & $20239.32$ & $1.0$ & $12.0$ & $0.0$ & $26.03$ & $0.001286$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/new-1jan/vllm_chart_GPU_NEW.png}
+  \caption*{\textbf{NEW DATA.} vLLM GPU rerun graph. The CPU rerun graph remains Figure~\ref{fig:vllm_new}.}
+  \label{fig:vllm_gpu_new}
+\end{figure}
+
 \subsection{\texorpdfstring{Live Datacenter GPU Validation: NVIDIA H100 80GB HBM3 (sm\_90, 700\,W TDP) and NVIDIA B200 192GB (sm\_100, 1000\,W TDP)}{Live Datacenter GPU Validation: NVIDIA H100 80GB HBM3 and NVIDIA B200 192GB}}
 \label{sec:h100_b200}
 \paragraph{OLD DATA.} The tables and figures in this subsection that appear before the NEW DATA paragraphs are the old results. They are kept unchanged.

@@ -1,0 +1,35 @@
+{
+  "note": "Raw nvidia-smi power samples from this GPU rerun. Each sample is [perf_counter_s, power_draw_w, power_limit_w].",
+  "power_samples": [
+    [
+      287.913205198,
+      15.1,
+      70.0
+    ],
+    [
+      288.024258479,
+      29.68,
+      70.0
+    ],
+    [
+      288.119559331,
+      29.97,
+      70.0
+    ],
+    [
+      288.212338631,
+      29.38,
+      70.0
+    ]
+  ],
+  "n_samples": 4,
+  "device": {
+    "cuda_available": true,
+    "gpu_name": "Tesla T4",
+    "tdp_w": 70.0,
+    "nvidia_smi": true,
+    "idle_power_w": 15.1
+  },
+  "duration_s": 0.4097770679999826,
+  "gpu_kernel_s": 0.12599006900001086
+}
