@@ -8,7 +8,7 @@
 This repository holds the paper, source, figures, simulators, and hardware measurements for `ByteDance/Ouro-2.6B` on Tesla T4, H100, 4× H200, and B200. No multi-node cluster measurement is claimed.
 
 
-> **Audit Revision Notice (29 December 2026):** Following an independent post-submission code and manuscript audit, the submitted 30-page PDF (`98f9f3b8...`) is preserved untouched at tag `v1-submitted-jmld-2026-12-27` and branch `submitted-version`. This `main` branch contains the current 45-page PDF, which keeps the old results marked old and adds the 1 January 2027 results marked new, plus explicit methodology disclosures, code bug fixes, and Kaggle T4 rerun notebooks. See [`ERRATA.md`](ERRATA.md) for the complete item-by-item log.
+> **Audit Revision Notice (29 December 2026):** Following an independent post-submission code and manuscript audit, the submitted 30-page PDF (`98f9f3b8...`) is preserved untouched at tag `v1-submitted-jmld-2026-12-27` and branch `submitted-version`. This `main` branch contains the current 44-page PDF, which keeps the old results marked old and adds the 1 January 2027 results marked new, plus explicit methodology disclosures, code bug fixes, and Kaggle T4 rerun notebooks. See [`ERRATA.md`](ERRATA.md) for the complete item-by-item log.
 
 ## Repository contents
 
@@ -152,7 +152,7 @@ The Modal runs on 26 December 2026 used `ByteDance/Ouro-2.6B`, BF16, one NVIDIA 
 
 - At `B=512`, H100 FS-CPQ reached `2842.42 tok/s` (`+6.1%` versus Static `2679.09 tok/s`) and used `0.14099 J/tok` (`13.22%` less than Static `0.16246 J/tok`, `14.43%` less than Naive Barrier `0.16476 J/tok`). Mean/peak power was `400.76 W` / `430.74 W` (`57.3%` / `61.5%` of the 700 W limit).
 - At `B=512`, B200 FS-CPQ reached `4217.46 tok/s` (`+10.18%` versus Static `3827.71 tok/s`) and used `0.14155 J/tok` (`15.72%` less than Static `0.16796 J/tok`, `16.26%` less than Naive Barrier `0.16904 J/tok`). Mean/peak power was `596.98 W` / `630.37 W` (`59.7%` / `63.0%` of the 1000 W limit).
-- Across the plotted FS-CPQ points on T4, H100, and B200, live power is `25.6%–94.1%` of rated TDP, while `K=4`-equivalent inference MFU is only `0.874%–6.131%`. The T4 `B=64` comparison is superseded pending rerun because of the `SlotCache` reallocation bug above.
+- Across the plotted FS-CPQ points on T4, H100, and B200, live power is `25.6%–94.1%` of rated TDP, while `K=4`-equivalent inference MFU is only `0.874%–6.131%`. The T4 `B=64` comparison is superseded pending rerun because of the `SlotCache` reallocation bug above. That rerun is now in the paper, marked NEW DATA.
 - Real-CUDA `SharedKVLoopedTransformer` verification on both H100 and B200: `4.0x` KV-cache memory reduction, `1.600x` fewer loop steps, `0.000000` max abs logit drift, and an exact greedy token match.
 - Methodological caveat: Python `SlotCache.update` scatter/gather adds about `5–10 ms/step` of overhead to mixed-depth FS-CPQ. For this synthetic `E[k]=2.40` depth distribution, the Python scatter/gather overhead makes the `B=512` speedups in Tables 19 and 20 conservative relative to a fused CUDA implementation; however, real Ouro-2.6B GSM8K workloads exit later (mean depth 3.498) and therefore offer less theoretical speedup than `E[k]=2.40`.
 
@@ -189,7 +189,7 @@ The scale and memory-wall stress test used the same B200 and `ByteDance/Ouro-2.6
 
 ## 4× NVIDIA H200: 4-GPU node power stability
 
-The Modal 4-GPU run on 26 December 2026 requested 4× H100 and was placed on 4× NVIDIA H200 (`2,800 W` combined MaxP, `700 W` per GPU). It decoded `ByteDance/Ouro-2.6B` in BF16 with `K_max=4` and sampled all four GPUs at 20 Hz. Raw measurements are in [`benchmarks/modal_p1_h200/multi_h100_power_stability.json`](benchmarks/modal_p1_h200/multi_h100_power_stability.json). Full-window figures use samples with `t >= 0.4 s`. Steady-state swing and standard deviation are recomputed from the saved series on `t = 1.5–8.8 s`.
+The Modal 4-GPU run on 26 December 2026 requested 4× H100 and was placed on 4× NVIDIA H200 (`2,800 W` combined MaxP, `700 W` per GPU). It decoded `ByteDance/Ouro-2.6B` in BF16 with `K_max=4` and sampled all four GPUs at 20 Hz. Raw measurements are in [`benchmarks/modal_p1_h200/multi_h100_power_stability.json`](benchmarks/modal_p1_h200/multi_h100_power_stability.json). The later 4-GPU rerun, marked NEW DATA in the paper, recorded 4× NVIDIA H100 80GB HBM3 in [`benchmarks/modal_p1_h200/multi_h100_power_stability_NEW_1jan2027.json`](benchmarks/modal_p1_h200/multi_h100_power_stability_NEW_1jan2027.json). Full-window figures use samples with `t >= 0.4 s`. Steady-state swing and standard deviation are recomputed from the saved series on `t = 1.5–8.8 s`.
 
 **What this benchmark measures:** Each microbatch uses one synthetic seeded random shared depth from `[0.20, 0.35, 0.30, 0.15]` (`E[k]=2.40`, versus the real Gate 2 GSM8K mean of `3.498`). The mode labeled FS-CPQ only removes `barrier.wait()`, with no per-token slot refill and no mixed-depth batches. It measures cross-GPU straggler-wait removal on a single 4-GPU node, not per-token FS-CPQ.
 
