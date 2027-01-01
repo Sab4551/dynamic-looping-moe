@@ -1,0 +1,185 @@
+{
+  "label": "REAL RUN",
+  "mode": "real",
+  "real_moe_result": true,
+  "weights": "/kaggle/working/moe-test-weights/checkpoint.pt",
+  "model_id": "Kameshr/looped-moe-gpt2-reasoning",
+  "tokens_measured": 33,
+  "exit_depth_counts": {
+    "2": 12,
+    "3": 21
+  },
+  "mean_exit_depth": 2.6363636363636362,
+  "fscpq_replay_step_counts": {
+    "static": {
+      "policy": "static",
+      "completed": 33,
+      "steps": 15,
+      "starvation_steps": 0,
+      "active_slot_utilization": 0.825,
+      "executed_loops": 99,
+      "max_slots": 8,
+      "k_max": 3,
+      "reservation_frac": 0.0
+    },
+    "barrier": {
+      "policy": "barrier",
+      "completed": 33,
+      "steps": 15,
+      "starvation_steps": 0,
+      "active_slot_utilization": 0.725,
+      "executed_loops": 87,
+      "max_slots": 8,
+      "k_max": 3,
+      "reservation_frac": 0.0
+    },
+    "fscpq": {
+      "policy": "fscpq",
+      "completed": 33,
+      "steps": 12,
+      "starvation_steps": 1,
+      "active_slot_utilization": 0.90625,
+      "executed_loops": 87,
+      "max_slots": 8,
+      "k_max": 3,
+      "reservation_frac": 0.0
+    },
+    "fscpq_res": {
+      "policy": "fscpq_res",
+      "completed": 33,
+      "steps": 12,
+      "starvation_steps": 0,
+      "active_slot_utilization": 0.90625,
+      "executed_loops": 87,
+      "max_slots": 8,
+      "k_max": 3,
+      "reservation_frac": 0.1
+    }
+  },
+  "decode_cache_vs_native_forward": [
+    {
+      "prompt_index": 0,
+      "max_abs_logit_diff": 4.38690185546875e-05,
+      "per_position_max_abs_diff": [
+        2.002716064453125e-05,
+        1.71661376953125e-05,
+        4.38690185546875e-05,
+        2.574920654296875e-05,
+        3.528594970703125e-05
+      ],
+      "greedy_match": 5,
+      "positions": 5
+    },
+    {
+      "prompt_index": 1,
+      "max_abs_logit_diff": 2.574920654296875e-05,
+      "per_position_max_abs_diff": [
+        1.430511474609375e-05,
+        1.430511474609375e-05,
+        2.193450927734375e-05,
+        2.574920654296875e-05,
+        9.5367431640625e-06,
+        1.9073486328125e-05,
+        1.33514404296875e-05,
+        1.0967254638671875e-05,
+        1.621246337890625e-05,
+        1.9073486328125e-05,
+        9.059906005859375e-06,
+        7.152557373046875e-06,
+        1.239776611328125e-05,
+        2.002716064453125e-05
+      ],
+      "greedy_match": 14,
+      "positions": 14
+    },
+    {
+      "prompt_index": 2,
+      "max_abs_logit_diff": 2.765655517578125e-05,
+      "per_position_max_abs_diff": [
+        1.049041748046875e-05,
+        1.621246337890625e-05,
+        2.6702880859375e-05,
+        1.33514404296875e-05,
+        1.33514404296875e-05,
+        2.765655517578125e-05
+      ],
+      "greedy_match": 6,
+      "positions": 6
+    },
+    {
+      "prompt_index": 3,
+      "max_abs_logit_diff": 2.288818359375e-05,
+      "per_position_max_abs_diff": [
+        1.430511474609375e-05,
+        1.049041748046875e-05,
+        1.430511474609375e-05,
+        1.811981201171875e-05,
+        1.0013580322265625e-05,
+        1.2874603271484375e-05,
+        2.09808349609375e-05,
+        2.288818359375e-05
+      ],
+      "greedy_match": 8,
+      "positions": 8
+    }
+  ],
+  "shared_kv_per_prompt": [
+    {
+      "prompt_index": 0,
+      "tokens": 5,
+      "max_drift_per_loop_skip_vs_per_loop_full": 3.3851943016052246,
+      "max_drift_shared_full_vs_per_loop_full": 4.0470051765441895,
+      "max_drift_shared_skip_vs_shared_full": 0.0,
+      "greedy_match_shared_skip_vs_shared_full": 5,
+      "greedy_match_per_loop_skip_vs_per_loop_full": 5,
+      "per_loop_kv_bytes_end": 153600,
+      "shared_kv_bytes_end": 92160
+    },
+    {
+      "prompt_index": 1,
+      "tokens": 14,
+      "max_drift_per_loop_skip_vs_per_loop_full": 2.6100711822509766,
+      "max_drift_shared_full_vs_per_loop_full": 4.570534706115723,
+      "max_drift_shared_skip_vs_shared_full": 0.0,
+      "greedy_match_shared_skip_vs_shared_full": 14,
+      "greedy_match_per_loop_skip_vs_per_loop_full": 14,
+      "per_loop_kv_bytes_end": 430080,
+      "shared_kv_bytes_end": 258048
+    },
+    {
+      "prompt_index": 2,
+      "tokens": 6,
+      "max_drift_per_loop_skip_vs_per_loop_full": 0.8861885070800781,
+      "max_drift_shared_full_vs_per_loop_full": 8.720926284790039,
+      "max_drift_shared_skip_vs_shared_full": 0.0,
+      "greedy_match_shared_skip_vs_shared_full": 6,
+      "greedy_match_per_loop_skip_vs_per_loop_full": 6,
+      "per_loop_kv_bytes_end": 184320,
+      "shared_kv_bytes_end": 110592
+    },
+    {
+      "prompt_index": 3,
+      "tokens": 8,
+      "max_drift_per_loop_skip_vs_per_loop_full": 3.2192046642303467,
+      "max_drift_shared_full_vs_per_loop_full": 3.856266736984253,
+      "max_drift_shared_skip_vs_shared_full": 0.0,
+      "greedy_match_shared_skip_vs_shared_full": 8,
+      "greedy_match_per_loop_skip_vs_per_loop_full": 7,
+      "per_loop_kv_bytes_end": 245760,
+      "shared_kv_bytes_end": 147456
+    }
+  ],
+  "graphs": [
+    "graphs/exit_depth_histogram.png",
+    "graphs/expert_choices.png",
+    "graphs/fscpq_slot_occupancy.png",
+    "graphs/shared_kv_bytes.png",
+    "graphs/shared_kv_logit_drift.png"
+  ],
+  "notes": [
+    "FS-CPQ numbers are a discrete step replay of measured exit depths, not GPU serving throughput.",
+    "The model's router is masked-dense: exited tokens still pass through later loop compute inside the native forward.",
+    "The shared-KV decode cache is added by this test around the model's MLA projections; the model itself has no KV cache.",
+    "Decode exit depths are the model's own router exit depths from the native full-sequence forward, because the capacity router ranks each token against the other tokens in its sequence."
+  ]
+}

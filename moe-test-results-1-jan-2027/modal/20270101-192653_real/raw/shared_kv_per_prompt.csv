@@ -1,0 +1,5 @@
+prompt_index,tokens,max_drift_per_loop_skip_vs_per_loop_full,max_drift_shared_full_vs_per_loop_full,max_drift_shared_skip_vs_shared_full,greedy_match_shared_skip_vs_shared_full,greedy_match_per_loop_skip_vs_per_loop_full,per_loop_kv_bytes_end,shared_kv_bytes_end
+0,5,3.385197639465332,4.0470051765441895,0.0,5,5,153600,92160
+1,14,2.6100716590881348,4.570534706115723,0.0,14,14,430080,258048
+2,6,0.8861889839172363,8.720928192138672,0.0,6,6,184320,110592
+3,8,3.2192044258117676,3.856266498565674,0.0,8,7,245760,147456

@@ -1,0 +1,41 @@
+{
+  "weights": "/kaggle/working/moe-test-weights/checkpoint.pt",
+  "checkpoint_step": 51727,
+  "missing_keys": [],
+  "unexpected_keys": [],
+  "weights_sha256": "b81a446683f594ccc88d956e705626d7ad44fa2c1afaeab772f8fb91b78e3c63",
+  "router_score_proj_keys": [
+    "routers.0.score_proj.bias",
+    "routers.0.score_proj.weight",
+    "routers.1.score_proj.bias",
+    "routers.1.score_proj.weight",
+    "routers.2.score_proj.bias",
+    "routers.2.score_proj.weight"
+  ],
+  "param_count": 97469699,
+  "router_gated": true,
+  "router_mechanism": "capacity",
+  "num_loops": 3,
+  "loop_plan": [
+    [
+      0,
+      null
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      null
+    ]
+  ]
+}

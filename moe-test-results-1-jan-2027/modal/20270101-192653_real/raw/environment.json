@@ -1,0 +1,8 @@
+{
+  "python": "3.13.18 (main, Oct 26 2026, 22:47:56) [GCC 14.2.0]",
+  "platform": "Linux-7.3.4-x86_64-with-glibc2.41",
+  "torch": "2.16.0+cu132",
+  "cuda_available": true,
+  "cuda_device": "Tesla T4",
+  "time_local": "2027-01-01T19:26:55"
+}

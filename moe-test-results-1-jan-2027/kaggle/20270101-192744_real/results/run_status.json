@@ -1,0 +1,8 @@
+{
+  "label": "REAL RUN",
+  "mode": "real",
+  "device": "cuda",
+  "model_id": "Kameshr/looped-moe-gpt2-reasoning",
+  "real_moe_result": true,
+  "ok": true
+}

@@ -1,0 +1,18 @@
+{
+  "run_dir": "/data/20270101-192653_real",
+  "exists": true,
+  "missing_required": [],
+  "manifest_mismatches": [],
+  "manifest_files_checked": 27,
+  "shared_kv_logit_files": [
+    "shared_kv_logits_prompt0.pt",
+    "shared_kv_logits_prompt1.pt",
+    "shared_kv_logits_prompt2.pt",
+    "shared_kv_logits_prompt3.pt"
+  ],
+  "label": "REAL RUN",
+  "ok": true,
+  "run_status_ok": true,
+  "real_moe_result": true,
+  "mode": "real"
+}
