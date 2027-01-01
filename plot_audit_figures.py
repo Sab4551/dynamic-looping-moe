@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate Figures 6, 7, 8, 9, and 11 on CPU from the repository's raw JSON data.
+"""Regenerate Figures 7, 11, 16, 19, and 24 on CPU from the repository's raw JSON data.
 
 Requires NumPy and Matplotlib.
 Usage:
@@ -41,7 +41,7 @@ def plot_figures_6_and_7(O):
         ax.grid(axis="y", alpha=0.25)
         ax.set_axisbelow(True)
 
-    # Figure 6
+    # Figure 7
     acc = g["accuracy_vs_loop_depth"]
     ks = ["fixed1", "fixed2", "fixed4", "adaptive"]
     labels = ["Fixed 1" + N + "loop", "Fixed 2" + N + "loops", "Fixed 4" + N + "loops", "Adaptive" + N + "(τ=0.7)"]
@@ -108,7 +108,7 @@ def plot_figures_6_and_7(O):
     fig.savefig(_output(O, "gate2_gsm8k_chart_clean.png"), dpi=220, facecolor="white")
     plt.close(fig)
 
-    # Figure 7
+    # Figure 11
     d = p["batched_b64"]
     plt.rcParams.update({"axes.labelsize": 11, "axes.labelweight": "bold", "axes.titlesize": 12.5})
     fig, axes = plt.subplots(1, 2, figsize=(2705/220, 1143/220), dpi=220)
@@ -405,7 +405,7 @@ def plot_figure_9(O):
     ax.set_xticks(x)
     ax.set_xticklabels(labels_a, fontsize=9.2)
     ax.set_ylabel("Raw GSM8K Exact-Match Accuracy (%, N=100)")
-    ax.set_title("A. Raw accuracy, no stop string, unreliable (see Table 16)")
+    ax.set_title("A. Raw accuracy, no stop string, unreliable (see Table 30)")
     ax.set_ylim(0, 88)
     ax.grid(axis="y", ls=":", alpha=0.55)
     ax.spines["top"].set_visible(False)
