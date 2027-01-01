@@ -68,7 +68,7 @@ This document records all corrections, disclosures, and benchmark-code fixes app
 
 The sections above are the 29 December 2026 errata record. They are kept unchanged, including the 32-page count and the table and figure numbers used on that date.
 
-The current paper is 44 pages. It was 45 pages before the blank lower half of the power-window page was filled by fitting Figure 13 onto that page. No paper content was removed for that layout change.
+The current paper is 45 pages. It was 45 pages before the blank lower half of the power-window page was filled by fitting Figure 13 onto that page. No paper content was removed for that layout change.
 
 The new GPU vLLM table and graph are now numbered. They are Table 18 and Figure 16. The CPU vLLM table remains Table 17, and the CPU vLLM graph remains Figure 15.
 
