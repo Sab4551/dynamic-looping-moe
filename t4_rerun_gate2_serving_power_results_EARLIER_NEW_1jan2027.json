@@ -1,0 +1,3561 @@
+{
+  "benchmark": "Kaggle T4 Audit Rerun: Gate 2 & 2B Serving Speed, Latency, and Power (SlotCache parity, warmup, rotated order, 3 repeats)",
+  "hardware": {
+    "gpu_name": "Tesla T4",
+    "vram_gb": 15.64,
+    "power_limit_w": 70.0,
+    "idle_power_w": 10.25
+  },
+  "model": {
+    "model_id": "ByteDance/Ouro-2.6B",
+    "dtype": "float16",
+    "K_max": 4,
+    "model_revision": "1ed04250da1a9936042725d302e81c8fa2ab5abd"
+  },
+  "dataset": {
+    "name": "openai/gsm8k (main, test)",
+    "fingerprint": "59ec1b7f9357c7a2"
+  },
+  "config": {
+    "batch_sizes": [
+      16,
+      32,
+      64
+    ],
+    "n_jobs": 256,
+    "n_repeats": 3,
+    "threshold": 0.7,
+    "power_trials": 5,
+    "tokens_per_power_window": 1280
+  },
+  "by_batch": {
+    "16": {
+      "repeats": {
+        "repeat_1": {
+          "order": [
+            "static",
+            "barrier",
+            "fscpq",
+            "fscpq_res10"
+          ],
+          "runs": {
+            "static": {
+              "mode": "Static K_max=4",
+              "power_trials": 5,
+              "total_tokens": 1280,
+              "tokens_per_s": 59.404,
+              "step_p50_ms": 62.818,
+              "step_p99_ms": 70.04,
+              "token_p99_ms": 4333.058,
+              "depth_hist": [
+                0,
+                0,
+                0,
+                0,
+                1280
+              ],
+              "starvation_steps": 48.0,
+              "starvation_steps_per_trial": [
+                48,
+                48,
+                48,
+                48,
+                48
+              ],
+              "n_deferred_per_trial": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "peak_vram_gb": 9.35,
+              "n_power_samples": 398,
+              "mean_power_w": 64.8,
+              "peak_power_w": 86.21,
+              "joules_per_token": 1.0909,
+              "duration_s": 21.5472,
+              "table6_unsampled": {
+                "tokens_per_s": 59.924,
+                "wall_s": 4.2721,
+                "step_p50_ms": 62.288,
+                "step_p99_ms": 68.259,
+                "token_p99_ms": 4271.844,
+                "starvation_steps": 48,
+                "peak_vram_gb": 9.35
+              }
+            },
+            "barrier": {
+              "mode": "Naive Barrier",
+              "power_trials": 5,
+              "total_tokens": 1280,
+              "tokens_per_s": 58.967,
+              "step_p50_ms": 63.168,
+              "step_p99_ms": 72.987,
+              "token_p99_ms": 4372.94,
+              "depth_hist": [
+                0,
+                0,
+                0,
+                0,
+                1280
+              ],
+              "starvation_steps": 48.0,
+              "starvation_steps_per_trial": [
+                48,
+                48,
+                48,
+                48,
+                48
+              ],
+              "n_deferred_per_trial": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "peak_vram_gb": 9.35,
+              "n_power_samples": 399,
+              "mean_power_w": 66.88,
+              "peak_power_w": 87.17,
+              "joules_per_token": 1.13466,
+              "duration_s": 21.7069,
+              "table6_unsampled": {
+                "tokens_per_s": 59.28,
+                "wall_s": 4.3185,
+                "step_p50_ms": 62.47,
+                "step_p99_ms": 78.81,
+                "token_p99_ms": 4318.185,
+                "starvation_steps": 48,
+                "peak_vram_gb": 9.35
+              }
+            },
+            "fscpq": {
+              "mode": "FS-CPQ",
+              "power_trials": 5,
+              "total_tokens": 1280,
+              "tokens_per_s": 59.292,
+              "step_p50_ms": 62.483,
+              "step_p99_ms": 71.821,
+              "token_p99_ms": 4359.223,
+              "depth_hist": [
+                0,
+                0,
+                0,
+                0,
+                1280
+              ],
+              "starvation_steps": 45.0,
+              "starvation_steps_per_trial": [
+                45,
+                45,
+                45,
+                45,
+                45
+              ],
+              "n_deferred_per_trial": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "peak_vram_gb": 9.35,
+              "n_power_samples": 393,
+              "mean_power_w": 66.73,
+              "peak_power_w": 84.47,
+              "joules_per_token": 1.12542,
+              "duration_s": 21.5881,
+              "table6_unsampled": {
+                "tokens_per_s": 61.371,
+                "wall_s": 4.1713,
+                "step_p50_ms": 60.589,
+                "step_p99_ms": 63.818,
+                "token_p99_ms": 4171.107,
+                "starvation_steps": 45,
+                "peak_vram_gb": 9.35
+              }
+            },
+            "fscpq_res10": {
+              "mode": "FS-CPQ + 10% reservation",
+              "power_trials": 5,
+              "total_tokens": 1280,
+              "tokens_per_s": 41.47,
+              "step_p50_ms": 79.113,
+              "step_p99_ms": 92.725,
+              "token_p99_ms": 6107.314,
+              "depth_hist": [
+                0,
+                0,
+                0,
+                0,
+                1280
+              ],
+              "starvation_steps": 0.0,
+              "starvation_steps_per_trial": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "n_deferred_per_trial": [
+                12,
+                12,
+                12,
+                12,
+                12
+              ],
+              "peak_vram_gb": 9.35,
+              "n_power_samples": 570,
+              "mean_power_w": 64.67,
+              "peak_power_w": 85.78,
+              "joules_per_token": 1.56002,
+              "duration_s": 30.8659,
+              "table6_unsampled": {
+                "tokens_per_s": 42.098,
+                "wall_s": 6.081,
+                "step_p50_ms": 78.878,
+                "step_p99_ms": 82.629,
+                "token_p99_ms": 6010.86,
+                "starvation_steps": 0,
+                "peak_vram_gb": 9.35
+              }
+            }
+          }
+        },
+        "repeat_2": {
+          "order": [
+            "barrier",
+            "fscpq",
+            "fscpq_res10",
+            "static"
+          ],
+          "runs": {
+            "barrier": {
+              "mode": "Naive Barrier",
+              "power_trials": 5,
+              "total_tokens": 1280,
+              "tokens_per_s": 59.265,
+              "step_p50_ms": 62.534,
+              "step_p99_ms": 77.654,
+              "token_p99_ms": 4350.978,
+              "depth_hist": [
+                0,
+                0,
+                0,
+                0,
+                1280
+              ],
+              "starvation_steps": 48.0,
+              "starvation_steps_per_trial": [
+                48,
+                48,
+                48,
+                48,
+                48
+              ],
+              "n_deferred_per_trial": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "peak_vram_gb": 9.35,
+              "n_power_samples": 395,
+              "mean_power_w": 66.75,
+              "peak_power_w": 90.64,
+              "joules_per_token": 1.1265,
+              "duration_s": 21.5979,
+              "table6_unsampled": {
+                "tokens_per_s": 59.878,
+                "wall_s": 4.2754,
+                "step_p50_ms": 61.721,
+                "step_p99_ms": 76.632,
+                "token_p99_ms": 4275.057,
+                "starvation_steps": 48,
+                "peak_vram_gb": 9.35
+              }
+            },
+            "fscpq": {
+              "mode": "FS-CPQ",
+              "power_trials": 5,
+              "total_tokens": 1280,
+              "tokens_per_s": 59.531,
+              "step_p50_ms": 62.183,
+              "step_p99_ms": 72.171,
+              "token_p99_ms": 4407.184,
+              "depth_hist": [
+                0,
+                0,
+                0,
+                0,
+                1280
+              ],
+              "starvation_steps": 45.0,
+              "starvation_steps_per_trial": [
+                45,
+                45,
+                45,
+                45,
+                45
+              ],
+              "n_deferred_per_trial": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "peak_vram_gb": 9.35,
+              "n_power_samples": 392,
+              "mean_power_w": 66.83,
+              "peak_power_w": 86.31,
+              "joules_per_token": 1.1228,
+              "duration_s": 21.5015,
+              "table6_unsampled": {
+                "tokens_per_s": 59.623,
+                "wall_s": 4.2937,
+                "step_p50_ms": 62.5,
+                "step_p99_ms": 65.801,
+                "token_p99_ms": 4293.417,
+                "starvation_steps": 45,
+                "peak_vram_gb": 9.35
+              }
+            },
+            "fscpq_res10": {
+              "mode": "FS-CPQ + 10% reservation",
+              "power_trials": 5,
+              "total_tokens": 1280,
+              "tokens_per_s": 41.714,
+              "step_p50_ms": 79.15,
+              "step_p99_ms": 90.738,
+              "token_p99_ms": 6086.849,
+              "depth_hist": [
+                0,
+                0,
+                0,
+                0,
+                1280
+              ],
+              "starvation_steps": 0.0,
+              "starvation_steps_per_trial": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "n_deferred_per_trial": [
+                12,
+                12,
+                12,
+                12,
+                12
+              ],
+              "peak_vram_gb": 9.35,
+              "n_power_samples": 569,
+              "mean_power_w": 64.2,
+              "peak_power_w": 82.66,
+              "joules_per_token": 1.53922,
+              "duration_s": 30.6855,
+              "table6_unsampled": {
+                "tokens_per_s": 42.296,
+                "wall_s": 6.0527,
+                "step_p50_ms": 77.503,
+                "step_p99_ms": 84.353,
+                "token_p99_ms": 5984.689,
+                "starvation_steps": 0,
+                "peak_vram_gb": 9.35
+              }
+            },
+            "static": {
+              "mode": "Static K_max=4",
+              "power_trials": 5,
+              "total_tokens": 1280,
+              "tokens_per_s": 59.785,
+              "step_p50_ms": 62.032,
+              "step_p99_ms": 79.48,
+              "token_p99_ms": 4333.185,
+              "depth_hist": [
+                0,
+                0,
+                0,
+                0,
+                1280
+              ],
+              "starvation_steps": 48.0,
+              "starvation_steps_per_trial": [
+                48,
+                48,
+                48,
+                48,
+                48
+              ],
+              "n_deferred_per_trial": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "peak_vram_gb": 9.35,
+              "n_power_samples": 389,
+              "mean_power_w": 66.66,
+              "peak_power_w": 86.55,
+              "joules_per_token": 1.11497,
+              "duration_s": 21.4102,
+              "table6_unsampled": {
+                "tokens_per_s": 58.916,
+                "wall_s": 4.3452,
+                "step_p50_ms": 62.899,
+                "step_p99_ms": 79.968,
+                "token_p99_ms": 4344.975,
+                "starvation_steps": 48,
+                "peak_vram_gb": 9.35
+              }
+            }
+          }
+        },
+        "repeat_3": {
+          "order": [
+            "fscpq",
+            "fscpq_res10",
+            "static",
+            "barrier"
+          ],
+          "runs": {
+            "fscpq": {
+              "mode": "FS-CPQ",
+              "power_trials": 5,
+              "total_tokens": 1280,
+              "tokens_per_s": 59.557,
+              "step_p50_ms": 62.347,
+              "step_p99_ms": 71.958,
+              "token_p99_ms": 4373.769,
+              "depth_hist": [
+                0,
+                0,
+                0,
+                0,
+                1280
+              ],
+              "starvation_steps": 45.0,
+              "starvation_steps_per_trial": [
+                45,
+                45,
+                45,
+                45,
+                45
+              ],
+              "n_deferred_per_trial": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "peak_vram_gb": 9.35,
+              "n_power_samples": 392,
+              "mean_power_w": 66.73,
+              "peak_power_w": 84.85,
+              "joules_per_token": 1.12069,
+              "duration_s": 21.4921,
+              "table6_unsampled": {
+                "tokens_per_s": 60.178,
+                "wall_s": 4.2541,
+                "step_p50_ms": 61.606,
+                "step_p99_ms": 67.758,
+                "token_p99_ms": 4253.833,
+                "starvation_steps": 45,
+                "peak_vram_gb": 9.35
+              }
+            },
+            "fscpq_res10": {
+              "mode": "FS-CPQ + 10% reservation",
+              "power_trials": 5,
+              "total_tokens": 1280,
+              "tokens_per_s": 41.312,
+              "step_p50_ms": 79.196,
+              "step_p99_ms": 91.445,
+              "token_p99_ms": 6122.211,
+              "depth_hist": [
+                0,
+                0,
+                0,
+                0,
+                1280
+              ],
+              "starvation_steps": 0.0,
+              "starvation_steps_per_trial": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "n_deferred_per_trial": [
+                12,
+                12,
+                12,
+                12,
+                12
+              ],
+              "peak_vram_gb": 9.35,
+              "n_power_samples": 573,
+              "mean_power_w": 64.87,
+              "peak_power_w": 83.05,
+              "joules_per_token": 1.5701,
+              "duration_s": 30.9835,
+              "table6_unsampled": {
+                "tokens_per_s": 41.868,
+                "wall_s": 6.1144,
+                "step_p50_ms": 78.411,
+                "step_p99_ms": 93.587,
+                "token_p99_ms": 6046.562,
+                "starvation_steps": 0,
+                "peak_vram_gb": 9.35
+              }
+            },
+            "static": {
+              "mode": "Static K_max=4",
+              "power_trials": 5,
+              "total_tokens": 1280,
+              "tokens_per_s": 59.575,
+              "step_p50_ms": 62.332,
+              "step_p99_ms": 71.21,
+              "token_p99_ms": 4360.549,
+              "depth_hist": [
+                0,
+                0,
+                0,
+                0,
+                1280
+              ],
+              "starvation_steps": 48.0,
+              "starvation_steps_per_trial": [
+                48,
+                48,
+                48,
+                48,
+                48
+              ],
+              "n_deferred_per_trial": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "peak_vram_gb": 9.35,
+              "n_power_samples": 391,
+              "mean_power_w": 66.43,
+              "peak_power_w": 83.05,
+              "joules_per_token": 1.11511,
+              "duration_s": 21.4855,
+              "table6_unsampled": {
+                "tokens_per_s": 59.283,
+                "wall_s": 4.3183,
+                "step_p50_ms": 61.961,
+                "step_p99_ms": 82.931,
+                "token_p99_ms": 4318.046,
+                "starvation_steps": 48,
+                "peak_vram_gb": 9.35
+              }
+            },
+            "barrier": {
+              "mode": "Naive Barrier",
+              "power_trials": 5,
+              "total_tokens": 1280,
+              "tokens_per_s": 60.108,
+              "step_p50_ms": 61.737,
+              "step_p99_ms": 74.214,
+              "token_p99_ms": 4350.468,
+              "depth_hist": [
+                0,
+                0,
+                0,
+                0,
+                1280
+              ],
+              "starvation_steps": 48.0,
+              "starvation_steps_per_trial": [
+                48,
+                48,
+                48,
+                48,
+                48
+              ],
+              "n_deferred_per_trial": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "peak_vram_gb": 9.35,
+              "n_power_samples": 388,
+              "mean_power_w": 66.58,
+              "peak_power_w": 84.12,
+              "joules_per_token": 1.10788,
+              "duration_s": 21.2951,
+              "table6_unsampled": {
+                "tokens_per_s": 60.328,
+                "wall_s": 4.2435,
+                "step_p50_ms": 61.697,
+                "step_p99_ms": 65.205,
+                "token_p99_ms": 4243.157,
+                "starvation_steps": 48,
+                "peak_vram_gb": 9.35
+              }
+            }
+          }
+        }
+      },
+      "summary": {
+        "static": {
+          "mode": "Static K_max=4",
+          "n_repeats_completed": 3,
+          "tokens_per_s": {
+            "mean": 59.588,
+            "std": 0.19083,
+            "min": 59.404,
+            "max": 59.785,
+            "values": [
+              59.404,
+              59.785,
+              59.575
+            ]
+          },
+          "step_p99_ms": {
+            "mean": 73.57667,
+            "std": 5.1458,
+            "min": 70.04,
+            "max": 79.48,
+            "values": [
+              70.04,
+              79.48,
+              71.21
+            ]
+          },
+          "token_p99_ms": {
+            "mean": 4342.264,
+            "std": 15.8354,
+            "min": 4333.058,
+            "max": 4360.549,
+            "values": [
+              4333.058,
+              4333.185,
+              4360.549
+            ]
+          },
+          "mean_power_w": {
+            "mean": 65.96333,
+            "std": 1.01402,
+            "min": 64.8,
+            "max": 66.66,
+            "values": [
+              64.8,
+              66.66,
+              66.43
+            ]
+          },
+          "joules_per_token": {
+            "mean": 1.10699,
+            "std": 0.01394,
+            "min": 1.0909,
+            "max": 1.11511,
+            "values": [
+              1.0909,
+              1.11497,
+              1.11511
+            ]
+          },
+          "starvation_steps": {
+            "mean": 48.0,
+            "std": 0.0,
+            "min": 48.0,
+            "max": 48.0,
+            "values": [
+              48.0,
+              48.0,
+              48.0
+            ]
+          },
+          "peak_vram_gb": {
+            "mean": 9.35,
+            "std": 0.0,
+            "min": 9.35,
+            "max": 9.35,
+            "values": [
+              9.35,
+              9.35,
+              9.35
+            ]
+          },
+          "peak_power_w": {
+            "mean": 85.27,
+            "std": 1.93008,
+            "min": 83.05,
+            "max": 86.55,
+            "values": [
+              86.21,
+              86.55,
+              83.05
+            ]
+          },
+          "table6_tokens_per_s": {
+            "mean": 59.37433,
+            "std": 0.51017,
+            "min": 58.916,
+            "max": 59.924,
+            "values": [
+              59.924,
+              58.916,
+              59.283
+            ]
+          },
+          "table6_step_p99_ms": {
+            "mean": 77.05267,
+            "std": 7.7583,
+            "min": 68.259,
+            "max": 82.931,
+            "values": [
+              68.259,
+              79.968,
+              82.931
+            ]
+          },
+          "table6_token_p99_ms": {
+            "mean": 4311.62167,
+            "std": 36.98635,
+            "min": 4271.844,
+            "max": 4344.975,
+            "values": [
+              4271.844,
+              4344.975,
+              4318.046
+            ]
+          },
+          "table6_starvation_steps": {
+            "mean": 48.0,
+            "std": 0.0,
+            "min": 48.0,
+            "max": 48.0,
+            "values": [
+              48.0,
+              48.0,
+              48.0
+            ]
+          },
+          "table6_peak_vram_gb": {
+            "mean": 9.35,
+            "std": 0.0,
+            "min": 9.35,
+            "max": 9.35,
+            "values": [
+              9.35,
+              9.35,
+              9.35
+            ]
+          }
+        },
+        "barrier": {
+          "mode": "Naive Barrier",
+          "n_repeats_completed": 3,
+          "tokens_per_s": {
+            "mean": 59.44667,
+            "std": 0.5918,
+            "min": 58.967,
+            "max": 60.108,
+            "values": [
+              58.967,
+              59.265,
+              60.108
+            ]
+          },
+          "step_p99_ms": {
+            "mean": 74.95167,
+            "std": 2.41937,
+            "min": 72.987,
+            "max": 77.654,
+            "values": [
+              72.987,
+              77.654,
+              74.214
+            ]
+          },
+          "token_p99_ms": {
+            "mean": 4358.12867,
+            "std": 12.82953,
+            "min": 4350.468,
+            "max": 4372.94,
+            "values": [
+              4372.94,
+              4350.978,
+              4350.468
+            ]
+          },
+          "mean_power_w": {
+            "mean": 66.73667,
+            "std": 0.15044,
+            "min": 66.58,
+            "max": 66.88,
+            "values": [
+              66.88,
+              66.75,
+              66.58
+            ]
+          },
+          "joules_per_token": {
+            "mean": 1.12301,
+            "std": 0.01373,
+            "min": 1.10788,
+            "max": 1.13466,
+            "values": [
+              1.13466,
+              1.1265,
+              1.10788
+            ]
+          },
+          "starvation_steps": {
+            "mean": 48.0,
+            "std": 0.0,
+            "min": 48.0,
+            "max": 48.0,
+            "values": [
+              48.0,
+              48.0,
+              48.0
+            ]
+          },
+          "peak_vram_gb": {
+            "mean": 9.35,
+            "std": 0.0,
+            "min": 9.35,
+            "max": 9.35,
+            "values": [
+              9.35,
+              9.35,
+              9.35
+            ]
+          },
+          "peak_power_w": {
+            "mean": 87.31,
+            "std": 3.26225,
+            "min": 84.12,
+            "max": 90.64,
+            "values": [
+              87.17,
+              90.64,
+              84.12
+            ]
+          },
+          "table6_tokens_per_s": {
+            "mean": 59.82867,
+            "std": 0.52574,
+            "min": 59.28,
+            "max": 60.328,
+            "values": [
+              59.28,
+              59.878,
+              60.328
+            ]
+          },
+          "table6_step_p99_ms": {
+            "mean": 73.549,
+            "std": 7.30771,
+            "min": 65.205,
+            "max": 78.81,
+            "values": [
+              78.81,
+              76.632,
+              65.205
+            ]
+          },
+          "table6_token_p99_ms": {
+            "mean": 4278.79967,
+            "std": 37.65376,
+            "min": 4243.157,
+            "max": 4318.185,
+            "values": [
+              4318.185,
+              4275.057,
+              4243.157
+            ]
+          },
+          "table6_starvation_steps": {
+            "mean": 48.0,
+            "std": 0.0,
+            "min": 48.0,
+            "max": 48.0,
+            "values": [
+              48.0,
+              48.0,
+              48.0
+            ]
+          },
+          "table6_peak_vram_gb": {
+            "mean": 9.35,
+            "std": 0.0,
+            "min": 9.35,
+            "max": 9.35,
+            "values": [
+              9.35,
+              9.35,
+              9.35
+            ]
+          }
+        },
+        "fscpq": {
+          "mode": "FS-CPQ",
+          "n_repeats_completed": 3,
+          "tokens_per_s": {
+            "mean": 59.46,
+            "std": 0.14607,
+            "min": 59.292,
+            "max": 59.557,
+            "values": [
+              59.292,
+              59.531,
+              59.557
+            ]
+          },
+          "step_p99_ms": {
+            "mean": 71.98333,
+            "std": 0.17637,
+            "min": 71.821,
+            "max": 72.171,
+            "values": [
+              71.821,
+              72.171,
+              71.958
+            ]
+          },
+          "token_p99_ms": {
+            "mean": 4380.05867,
+            "std": 24.59135,
+            "min": 4359.223,
+            "max": 4407.184,
+            "values": [
+              4359.223,
+              4407.184,
+              4373.769
+            ]
+          },
+          "mean_power_w": {
+            "mean": 66.76333,
+            "std": 0.05774,
+            "min": 66.73,
+            "max": 66.83,
+            "values": [
+              66.73,
+              66.83,
+              66.73
+            ]
+          },
+          "joules_per_token": {
+            "mean": 1.12297,
+            "std": 0.00237,
+            "min": 1.12069,
+            "max": 1.12542,
+            "values": [
+              1.12542,
+              1.1228,
+              1.12069
+            ]
+          },
+          "starvation_steps": {
+            "mean": 45.0,
+            "std": 0.0,
+            "min": 45.0,
+            "max": 45.0,
+            "values": [
+              45.0,
+              45.0,
+              45.0
+            ]
+          },
+          "peak_vram_gb": {
+            "mean": 9.35,
+            "std": 0.0,
+            "min": 9.35,
+            "max": 9.35,
+            "values": [
+              9.35,
+              9.35,
+              9.35
+            ]
+          },
+          "peak_power_w": {
+            "mean": 85.21,
+            "std": 0.97139,
+            "min": 84.47,
+            "max": 86.31,
+            "values": [
+              84.47,
+              86.31,
+              84.85
+            ]
+          },
+          "table6_tokens_per_s": {
+            "mean": 60.39067,
+            "std": 0.89319,
+            "min": 59.623,
+            "max": 61.371,
+            "values": [
+              61.371,
+              59.623,
+              60.178
+            ]
+          },
+          "table6_step_p99_ms": {
+            "mean": 65.79233,
+            "std": 1.97001,
+            "min": 63.818,
+            "max": 67.758,
+            "values": [
+              63.818,
+              65.801,
+              67.758
+            ]
+          },
+          "table6_token_p99_ms": {
+            "mean": 4239.45233,
+            "std": 62.41023,
+            "min": 4171.107,
+            "max": 4293.417,
+            "values": [
+              4171.107,
+              4293.417,
+              4253.833
+            ]
+          },
+          "table6_starvation_steps": {
+            "mean": 45.0,
+            "std": 0.0,
+            "min": 45.0,
+            "max": 45.0,
+            "values": [
+              45.0,
+              45.0,
+              45.0
+            ]
+          },
+          "table6_peak_vram_gb": {
+            "mean": 9.35,
+            "std": 0.0,
+            "min": 9.35,
+            "max": 9.35,
+            "values": [
+              9.35,
+              9.35,
+              9.35
+            ]
+          }
+        },
+        "fscpq_res10": {
+          "mode": "FS-CPQ + 10% reservation",
+          "n_repeats_completed": 3,
+          "tokens_per_s": {
+            "mean": 41.49867,
+            "std": 0.20253,
+            "min": 41.312,
+            "max": 41.714,
+            "values": [
+              41.47,
+              41.714,
+              41.312
+            ]
+          },
+          "step_p99_ms": {
+            "mean": 91.636,
+            "std": 1.00718,
+            "min": 90.738,
+            "max": 92.725,
+            "values": [
+              92.725,
+              90.738,
+              91.445
+            ]
+          },
+          "token_p99_ms": {
+            "mean": 6105.458,
+            "std": 17.75391,
+            "min": 6086.849,
+            "max": 6122.211,
+            "values": [
+              6107.314,
+              6086.849,
+              6122.211
+            ]
+          },
+          "mean_power_w": {
+            "mean": 64.58,
+            "std": 0.34395,
+            "min": 64.2,
+            "max": 64.87,
+            "values": [
+              64.67,
+              64.2,
+              64.87
+            ]
+          },
+          "joules_per_token": {
+            "mean": 1.55645,
+            "std": 0.01575,
+            "min": 1.53922,
+            "max": 1.5701,
+            "values": [
+              1.56002,
+              1.53922,
+              1.5701
+            ]
+          },
+          "starvation_steps": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "values": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "peak_vram_gb": {
+            "mean": 9.35,
+            "std": 0.0,
+            "min": 9.35,
+            "max": 9.35,
+            "values": [
+              9.35,
+              9.35,
+              9.35
+            ]
+          },
+          "peak_power_w": {
+            "mean": 83.83,
+            "std": 1.69997,
+            "min": 82.66,
+            "max": 85.78,
+            "values": [
+              85.78,
+              82.66,
+              83.05
+            ]
+          },
+          "table6_tokens_per_s": {
+            "mean": 42.08733,
+            "std": 0.2142,
+            "min": 41.868,
+            "max": 42.296,
+            "values": [
+              42.098,
+              42.296,
+              41.868
+            ]
+          },
+          "table6_step_p99_ms": {
+            "mean": 86.85633,
+            "std": 5.89232,
+            "min": 82.629,
+            "max": 93.587,
+            "values": [
+              82.629,
+              84.353,
+              93.587
+            ]
+          },
+          "table6_token_p99_ms": {
+            "mean": 6014.037,
+            "std": 31.05861,
+            "min": 5984.689,
+            "max": 6046.562,
+            "values": [
+              6010.86,
+              5984.689,
+              6046.562
+            ]
+          },
+          "table6_starvation_steps": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "values": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "table6_peak_vram_gb": {
+            "mean": 9.35,
+            "std": 0.0,
+            "min": 9.35,
+            "max": 9.35,
+            "values": [
+              9.35,
+              9.35,
+              9.35
+            ]
+          }
+        }
+      }
+    },
+    "32": {
+      "repeats": {
+        "repeat_1": {
+          "order": [
+            "static",
+            "barrier",
+            "fscpq",
+            "fscpq_res10"
+          ],
+          "runs": {
+            "static": {
+              "mode": "Static K_max=4",
+              "power_trials": 5,
+              "total_tokens": 1280,
+              "tokens_per_s": 111.095,
+              "step_p50_ms": 61.756,
+              "step_p99_ms": 67.718,
+              "token_p99_ms": 2335.075,
+              "depth_hist": [
+                0,
+                0,
+                0,
+                0,
+                1280
+              ],
+              "starvation_steps": 24.0,
+              "starvation_steps_per_trial": [
+                24,
+                24,
+                24,
+                24,
+                24
+              ],
+              "n_deferred_per_trial": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "peak_vram_gb": 10.4,
+              "n_power_samples": 207,
+              "mean_power_w": 65.7,
+              "peak_power_w": 78.71,
+              "joules_per_token": 0.59124,
+              "duration_s": 11.5217,
+              "table6_unsampled": {
+                "tokens_per_s": 111.441,
+                "wall_s": 2.2972,
+                "step_p50_ms": 60.711,
+                "step_p99_ms": 79.222,
+                "token_p99_ms": 2296.966,
+                "starvation_steps": 24,
+                "peak_vram_gb": 10.4
+              }
+            },
+            "barrier": {
+              "mode": "Naive Barrier",
+              "power_trials": 5,
+              "total_tokens": 1280,
+              "tokens_per_s": 111.286,
+              "step_p50_ms": 61.452,
+              "step_p99_ms": 68.159,
+              "token_p99_ms": 2367.99,
+              "depth_hist": [
+                0,
+                0,
+                0,
+                0,
+                1280
+              ],
+              "starvation_steps": 24.0,
+              "starvation_steps_per_trial": [
+                24,
+                24,
+                24,
+                24,
+                24
+              ],
+              "n_deferred_per_trial": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "peak_vram_gb": 10.4,
+              "n_power_samples": 208,
+              "mean_power_w": 65.44,
+              "peak_power_w": 72.85,
+              "joules_per_token": 0.588,
+              "duration_s": 11.5019,
+              "table6_unsampled": {
+                "tokens_per_s": 110.745,
+                "wall_s": 2.3116,
+                "step_p50_ms": 61.801,
+                "step_p99_ms": 67.526,
+                "token_p99_ms": 2311.27,
+                "starvation_steps": 24,
+                "peak_vram_gb": 10.4
+              }
+            },
+            "fscpq": {
+              "mode": "FS-CPQ",
+              "power_trials": 5,
+              "total_tokens": 1280,
+              "tokens_per_s": 109.711,
+              "step_p50_ms": 61.863,
+              "step_p99_ms": 79.277,
+              "token_p99_ms": 2361.742,
+              "depth_hist": [
+                0,
+                0,
+                0,
+                0,
+                1280
+              ],
+              "starvation_steps": 21.0,
+              "starvation_steps_per_trial": [
+                21,
+                21,
+                21,
+                21,
+                21
+              ],
+              "n_deferred_per_trial": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "peak_vram_gb": 10.4,
+              "n_power_samples": 211,
+              "mean_power_w": 65.73,
+              "peak_power_w": 82.03,
+              "joules_per_token": 0.59928,
+              "duration_s": 11.6671,
+              "table6_unsampled": {
+                "tokens_per_s": 110.463,
+                "wall_s": 2.3175,
+                "step_p50_ms": 62.034,
+                "step_p99_ms": 68.458,
+                "token_p99_ms": 2317.262,
+                "starvation_steps": 21,
+                "peak_vram_gb": 10.4
+              }
+            },
+            "fscpq_res10": {
+              "mode": "FS-CPQ + 10% reservation",
+              "power_trials": 5,
+              "total_tokens": 1280,
+              "tokens_per_s": 75.366,
+              "step_p50_ms": 77.081,
+              "step_p99_ms": 90.432,
+              "token_p99_ms": 3388.747,
+              "depth_hist": [
+                0,
+                0,
+                0,
+                0,
+                1280
+              ],
+              "starvation_steps": 0.0,
+              "starvation_steps_per_trial": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "n_deferred_per_trial": [
+                24,
+                24,
+                24,
+                24,
+                24
+              ],
+              "peak_vram_gb": 10.4,
+              "n_power_samples": 309,
+              "mean_power_w": 64.67,
+              "peak_power_w": 89.95,
+              "joules_per_token": 0.85793,
+              "duration_s": 16.9838,
+              "table6_unsampled": {
+                "tokens_per_s": 75.204,
+                "wall_s": 3.4041,
+                "step_p50_ms": 77.123,
+                "step_p99_ms": 82.577,
+                "token_p99_ms": 3403.776,
+                "starvation_steps": 0,
+                "peak_vram_gb": 10.4
+              }
+            }
+          }
+        },
+        "repeat_2": {
+          "order": [
+            "barrier",
+            "fscpq",
+            "fscpq_res10",
+            "static"
+          ],
+          "runs": {
+            "barrier": {
+              "mode": "Naive Barrier",
+              "power_trials": 5,
+              "total_tokens": 1280,
+              "tokens_per_s": 112.564,
+              "step_p50_ms": 60.656,
+              "step_p99_ms": 68.587,
+              "token_p99_ms": 2288.247,
+              "depth_hist": [
+                0,
+                0,
+                0,
+                0,
+                1280
+              ],
+              "starvation_steps": 24.0,
+              "starvation_steps_per_trial": [
+                24,
+                24,
+                24,
+                24,
+                24
+              ],
+              "n_deferred_per_trial": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "peak_vram_gb": 10.4,
+              "n_power_samples": 206,
+              "mean_power_w": 65.46,
+              "peak_power_w": 73.33,
+              "joules_per_token": 0.58162,
+              "duration_s": 11.3713,
+              "table6_unsampled": {
+                "tokens_per_s": 112.498,
+                "wall_s": 2.2756,
+                "step_p50_ms": 60.439,
+                "step_p99_ms": 65.042,
+                "token_p99_ms": 2275.309,
+                "starvation_steps": 24,
+                "peak_vram_gb": 10.4
+              }
+            },
+            "fscpq": {
+              "mode": "FS-CPQ",
+              "power_trials": 5,
+              "total_tokens": 1280,
+              "tokens_per_s": 110.708,
+              "step_p50_ms": 61.564,
+              "step_p99_ms": 78.902,
+              "token_p99_ms": 2331.345,
+              "depth_hist": [
+                0,
+                0,
+                0,
+                0,
+                1280
+              ],
+              "starvation_steps": 21.0,
+              "starvation_steps_per_trial": [
+                21,
+                21,
+                21,
+                21,
+                21
+              ],
+              "n_deferred_per_trial": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "peak_vram_gb": 10.4,
+              "n_power_samples": 209,
+              "mean_power_w": 65.73,
+              "peak_power_w": 80.13,
+              "joules_per_token": 0.59379,
+              "duration_s": 11.562,
+              "table6_unsampled": {
+                "tokens_per_s": 113.423,
+                "wall_s": 2.257,
+                "step_p50_ms": 60.267,
+                "step_p99_ms": 64.689,
+                "token_p99_ms": 2256.816,
+                "starvation_steps": 21,
+                "peak_vram_gb": 10.4
+              }
+            },
+            "fscpq_res10": {
+              "mode": "FS-CPQ + 10% reservation",
+              "power_trials": 5,
+              "total_tokens": 1280,
+              "tokens_per_s": 74.174,
+              "step_p50_ms": 77.914,
+              "step_p99_ms": 101.347,
+              "token_p99_ms": 3434.423,
+              "depth_hist": [
+                0,
+                0,
+                0,
+                0,
+                1280
+              ],
+              "starvation_steps": 0.0,
+              "starvation_steps_per_trial": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "n_deferred_per_trial": [
+                24,
+                24,
+                24,
+                24,
+                24
+              ],
+              "peak_vram_gb": 10.4,
+              "n_power_samples": 315,
+              "mean_power_w": 65.2,
+              "peak_power_w": 86.16,
+              "joules_per_token": 0.87928,
+              "duration_s": 17.2567,
+              "table6_unsampled": {
+                "tokens_per_s": 75.254,
+                "wall_s": 3.4018,
+                "step_p50_ms": 77.645,
+                "step_p99_ms": 81.416,
+                "token_p99_ms": 3401.54,
+                "starvation_steps": 0,
+                "peak_vram_gb": 10.4
+              }
+            },
+            "static": {
+              "mode": "Static K_max=4",
+              "power_trials": 5,
+              "total_tokens": 1280,
+              "tokens_per_s": 110.709,
+              "step_p50_ms": 61.667,
+              "step_p99_ms": 71.059,
+              "token_p99_ms": 2342.339,
+              "depth_hist": [
+                0,
+                0,
+                0,
+                0,
+                1280
+              ],
+              "starvation_steps": 24.0,
+              "starvation_steps_per_trial": [
+                24,
+                24,
+                24,
+                24,
+                24
+              ],
+              "n_deferred_per_trial": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "peak_vram_gb": 10.4,
+              "n_power_samples": 210,
+              "mean_power_w": 65.52,
+              "peak_power_w": 74.02,
+              "joules_per_token": 0.59189,
+              "duration_s": 11.5619,
+              "table6_unsampled": {
+                "tokens_per_s": 111.308,
+                "wall_s": 2.2999,
+                "step_p50_ms": 61.658,
+                "step_p99_ms": 64.91,
+                "token_p99_ms": 2299.719,
+                "starvation_steps": 24,
+                "peak_vram_gb": 10.4
+              }
+            }
+          }
+        },
+        "repeat_3": {
+          "order": [
+            "fscpq",
+            "fscpq_res10",
+            "static",
+            "barrier"
+          ],
+          "runs": {
+            "fscpq": {
+              "mode": "FS-CPQ",
+              "power_trials": 5,
+              "total_tokens": 1280,
+              "tokens_per_s": 111.057,
+              "step_p50_ms": 61.902,
+              "step_p99_ms": 69.989,
+              "token_p99_ms": 2325.262,
+              "depth_hist": [
+                0,
+                0,
+                0,
+                0,
+                1280
+              ],
+              "starvation_steps": 21.0,
+              "starvation_steps_per_trial": [
+                21,
+                21,
+                21,
+                21,
+                21
+              ],
+              "n_deferred_per_trial": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "peak_vram_gb": 10.4,
+              "n_power_samples": 208,
+              "mean_power_w": 65.7,
+              "peak_power_w": 77.1,
+              "joules_per_token": 0.59157,
+              "duration_s": 11.5256,
+              "table6_unsampled": {
+                "tokens_per_s": 112.397,
+                "wall_s": 2.2776,
+                "step_p50_ms": 60.784,
+                "step_p99_ms": 64.307,
+                "token_p99_ms": 2277.326,
+                "starvation_steps": 21,
+                "peak_vram_gb": 10.4
+              }
+            },
+            "fscpq_res10": {
+              "mode": "FS-CPQ + 10% reservation",
+              "power_trials": 5,
+              "total_tokens": 1280,
+              "tokens_per_s": 74.008,
+              "step_p50_ms": 78.463,
+              "step_p99_ms": 84.862,
+              "token_p99_ms": 3451.521,
+              "depth_hist": [
+                0,
+                0,
+                0,
+                0,
+                1280
+              ],
+              "starvation_steps": 0.0,
+              "starvation_steps_per_trial": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "n_deferred_per_trial": [
+                24,
+                24,
+                24,
+                24,
+                24
+              ],
+              "peak_vram_gb": 10.4,
+              "n_power_samples": 315,
+              "mean_power_w": 64.77,
+              "peak_power_w": 88.06,
+              "joules_per_token": 0.87539,
+              "duration_s": 17.2954,
+              "table6_unsampled": {
+                "tokens_per_s": 75.572,
+                "wall_s": 3.3875,
+                "step_p50_ms": 77.607,
+                "step_p99_ms": 81.449,
+                "token_p99_ms": 3387.186,
+                "starvation_steps": 0,
+                "peak_vram_gb": 10.4
+              }
+            },
+            "static": {
+              "mode": "Static K_max=4",
+              "power_trials": 5,
+              "total_tokens": 1280,
+              "tokens_per_s": 111.138,
+              "step_p50_ms": 61.789,
+              "step_p99_ms": 69.985,
+              "token_p99_ms": 2340.368,
+              "depth_hist": [
+                0,
+                0,
+                0,
+                0,
+                1280
+              ],
+              "starvation_steps": 24.0,
+              "starvation_steps_per_trial": [
+                24,
+                24,
+                24,
+                24,
+                24
+              ],
+              "n_deferred_per_trial": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "peak_vram_gb": 10.4,
+              "n_power_samples": 208,
+              "mean_power_w": 65.55,
+              "peak_power_w": 73.48,
+              "joules_per_token": 0.59003,
+              "duration_s": 11.5172,
+              "table6_unsampled": {
+                "tokens_per_s": 111.509,
+                "wall_s": 2.2958,
+                "step_p50_ms": 61.351,
+                "step_p99_ms": 66.018,
+                "token_p99_ms": 2295.55,
+                "starvation_steps": 24,
+                "peak_vram_gb": 10.4
+              }
+            },
+            "barrier": {
+              "mode": "Naive Barrier",
+              "power_trials": 5,
+              "total_tokens": 1280,
+              "tokens_per_s": 110.49,
+              "step_p50_ms": 62.317,
+              "step_p99_ms": 69.369,
+              "token_p99_ms": 2362.183,
+              "depth_hist": [
+                0,
+                0,
+                0,
+                0,
+                1280
+              ],
+              "starvation_steps": 24.0,
+              "starvation_steps_per_trial": [
+                24,
+                24,
+                24,
+                24,
+                24
+              ],
+              "n_deferred_per_trial": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "peak_vram_gb": 10.4,
+              "n_power_samples": 210,
+              "mean_power_w": 65.57,
+              "peak_power_w": 74.61,
+              "joules_per_token": 0.59369,
+              "duration_s": 11.5848,
+              "table6_unsampled": {
+                "tokens_per_s": 112.207,
+                "wall_s": 2.2815,
+                "step_p50_ms": 61.464,
+                "step_p99_ms": 63.103,
+                "token_p99_ms": 2281.182,
+                "starvation_steps": 24,
+                "peak_vram_gb": 10.4
+              }
+            }
+          }
+        }
+      },
+      "summary": {
+        "static": {
+          "mode": "Static K_max=4",
+          "n_repeats_completed": 3,
+          "tokens_per_s": {
+            "mean": 110.98067,
+            "std": 0.23625,
+            "min": 110.709,
+            "max": 111.138,
+            "values": [
+              111.095,
+              110.709,
+              111.138
+            ]
+          },
+          "step_p99_ms": {
+            "mean": 69.58733,
+            "std": 1.70563,
+            "min": 67.718,
+            "max": 71.059,
+            "values": [
+              67.718,
+              71.059,
+              69.985
+            ]
+          },
+          "token_p99_ms": {
+            "mean": 2339.26067,
+            "std": 3.75647,
+            "min": 2335.075,
+            "max": 2342.339,
+            "values": [
+              2335.075,
+              2342.339,
+              2340.368
+            ]
+          },
+          "mean_power_w": {
+            "mean": 65.59,
+            "std": 0.09644,
+            "min": 65.52,
+            "max": 65.7,
+            "values": [
+              65.7,
+              65.52,
+              65.55
+            ]
+          },
+          "joules_per_token": {
+            "mean": 0.59105,
+            "std": 0.00094,
+            "min": 0.59003,
+            "max": 0.59189,
+            "values": [
+              0.59124,
+              0.59189,
+              0.59003
+            ]
+          },
+          "starvation_steps": {
+            "mean": 24.0,
+            "std": 0.0,
+            "min": 24.0,
+            "max": 24.0,
+            "values": [
+              24.0,
+              24.0,
+              24.0
+            ]
+          },
+          "peak_vram_gb": {
+            "mean": 10.4,
+            "std": 0.0,
+            "min": 10.4,
+            "max": 10.4,
+            "values": [
+              10.4,
+              10.4,
+              10.4
+            ]
+          },
+          "peak_power_w": {
+            "mean": 75.40333,
+            "std": 2.87636,
+            "min": 73.48,
+            "max": 78.71,
+            "values": [
+              78.71,
+              74.02,
+              73.48
+            ]
+          },
+          "table6_tokens_per_s": {
+            "mean": 111.41933,
+            "std": 0.10224,
+            "min": 111.308,
+            "max": 111.509,
+            "values": [
+              111.441,
+              111.308,
+              111.509
+            ]
+          },
+          "table6_step_p99_ms": {
+            "mean": 70.05,
+            "std": 7.96248,
+            "min": 64.91,
+            "max": 79.222,
+            "values": [
+              79.222,
+              64.91,
+              66.018
+            ]
+          },
+          "table6_token_p99_ms": {
+            "mean": 2297.41167,
+            "std": 2.11993,
+            "min": 2295.55,
+            "max": 2299.719,
+            "values": [
+              2296.966,
+              2299.719,
+              2295.55
+            ]
+          },
+          "table6_starvation_steps": {
+            "mean": 24.0,
+            "std": 0.0,
+            "min": 24.0,
+            "max": 24.0,
+            "values": [
+              24.0,
+              24.0,
+              24.0
+            ]
+          },
+          "table6_peak_vram_gb": {
+            "mean": 10.4,
+            "std": 0.0,
+            "min": 10.4,
+            "max": 10.4,
+            "values": [
+              10.4,
+              10.4,
+              10.4
+            ]
+          }
+        },
+        "barrier": {
+          "mode": "Naive Barrier",
+          "n_repeats_completed": 3,
+          "tokens_per_s": {
+            "mean": 111.44667,
+            "std": 1.04629,
+            "min": 110.49,
+            "max": 112.564,
+            "values": [
+              111.286,
+              112.564,
+              110.49
+            ]
+          },
+          "step_p99_ms": {
+            "mean": 68.705,
+            "std": 0.61357,
+            "min": 68.159,
+            "max": 69.369,
+            "values": [
+              68.159,
+              68.587,
+              69.369
+            ]
+          },
+          "token_p99_ms": {
+            "mean": 2339.47333,
+            "std": 44.45822,
+            "min": 2288.247,
+            "max": 2367.99,
+            "values": [
+              2367.99,
+              2288.247,
+              2362.183
+            ]
+          },
+          "mean_power_w": {
+            "mean": 65.49,
+            "std": 0.07,
+            "min": 65.44,
+            "max": 65.57,
+            "values": [
+              65.44,
+              65.46,
+              65.57
+            ]
+          },
+          "joules_per_token": {
+            "mean": 0.58777,
+            "std": 0.00604,
+            "min": 0.58162,
+            "max": 0.59369,
+            "values": [
+              0.588,
+              0.58162,
+              0.59369
+            ]
+          },
+          "starvation_steps": {
+            "mean": 24.0,
+            "std": 0.0,
+            "min": 24.0,
+            "max": 24.0,
+            "values": [
+              24.0,
+              24.0,
+              24.0
+            ]
+          },
+          "peak_vram_gb": {
+            "mean": 10.4,
+            "std": 0.0,
+            "min": 10.4,
+            "max": 10.4,
+            "values": [
+              10.4,
+              10.4,
+              10.4
+            ]
+          },
+          "peak_power_w": {
+            "mean": 73.59667,
+            "std": 0.9098,
+            "min": 72.85,
+            "max": 74.61,
+            "values": [
+              72.85,
+              73.33,
+              74.61
+            ]
+          },
+          "table6_tokens_per_s": {
+            "mean": 111.81667,
+            "std": 0.93943,
+            "min": 110.745,
+            "max": 112.498,
+            "values": [
+              110.745,
+              112.498,
+              112.207
+            ]
+          },
+          "table6_step_p99_ms": {
+            "mean": 65.22367,
+            "std": 2.21709,
+            "min": 63.103,
+            "max": 67.526,
+            "values": [
+              67.526,
+              65.042,
+              63.103
+            ]
+          },
+          "table6_token_p99_ms": {
+            "mean": 2289.25367,
+            "std": 19.29151,
+            "min": 2275.309,
+            "max": 2311.27,
+            "values": [
+              2311.27,
+              2275.309,
+              2281.182
+            ]
+          },
+          "table6_starvation_steps": {
+            "mean": 24.0,
+            "std": 0.0,
+            "min": 24.0,
+            "max": 24.0,
+            "values": [
+              24.0,
+              24.0,
+              24.0
+            ]
+          },
+          "table6_peak_vram_gb": {
+            "mean": 10.4,
+            "std": 0.0,
+            "min": 10.4,
+            "max": 10.4,
+            "values": [
+              10.4,
+              10.4,
+              10.4
+            ]
+          }
+        },
+        "fscpq": {
+          "mode": "FS-CPQ",
+          "n_repeats_completed": 3,
+          "tokens_per_s": {
+            "mean": 110.492,
+            "std": 0.69851,
+            "min": 109.711,
+            "max": 111.057,
+            "values": [
+              109.711,
+              110.708,
+              111.057
+            ]
+          },
+          "step_p99_ms": {
+            "mean": 76.056,
+            "std": 5.25752,
+            "min": 69.989,
+            "max": 79.277,
+            "values": [
+              79.277,
+              78.902,
+              69.989
+            ]
+          },
+          "token_p99_ms": {
+            "mean": 2339.44967,
+            "std": 19.54384,
+            "min": 2325.262,
+            "max": 2361.742,
+            "values": [
+              2361.742,
+              2331.345,
+              2325.262
+            ]
+          },
+          "mean_power_w": {
+            "mean": 65.72,
+            "std": 0.01732,
+            "min": 65.7,
+            "max": 65.73,
+            "values": [
+              65.73,
+              65.73,
+              65.7
+            ]
+          },
+          "joules_per_token": {
+            "mean": 0.59488,
+            "std": 0.00397,
+            "min": 0.59157,
+            "max": 0.59928,
+            "values": [
+              0.59928,
+              0.59379,
+              0.59157
+            ]
+          },
+          "starvation_steps": {
+            "mean": 21.0,
+            "std": 0.0,
+            "min": 21.0,
+            "max": 21.0,
+            "values": [
+              21.0,
+              21.0,
+              21.0
+            ]
+          },
+          "peak_vram_gb": {
+            "mean": 10.4,
+            "std": 0.0,
+            "min": 10.4,
+            "max": 10.4,
+            "values": [
+              10.4,
+              10.4,
+              10.4
+            ]
+          },
+          "peak_power_w": {
+            "mean": 79.75333,
+            "std": 2.48649,
+            "min": 77.1,
+            "max": 82.03,
+            "values": [
+              82.03,
+              80.13,
+              77.1
+            ]
+          },
+          "table6_tokens_per_s": {
+            "mean": 112.09433,
+            "std": 1.50303,
+            "min": 110.463,
+            "max": 113.423,
+            "values": [
+              110.463,
+              113.423,
+              112.397
+            ]
+          },
+          "table6_step_p99_ms": {
+            "mean": 65.818,
+            "std": 2.29427,
+            "min": 64.307,
+            "max": 68.458,
+            "values": [
+              68.458,
+              64.689,
+              64.307
+            ]
+          },
+          "table6_token_p99_ms": {
+            "mean": 2283.80133,
+            "std": 30.73885,
+            "min": 2256.816,
+            "max": 2317.262,
+            "values": [
+              2317.262,
+              2256.816,
+              2277.326
+            ]
+          },
+          "table6_starvation_steps": {
+            "mean": 21.0,
+            "std": 0.0,
+            "min": 21.0,
+            "max": 21.0,
+            "values": [
+              21.0,
+              21.0,
+              21.0
+            ]
+          },
+          "table6_peak_vram_gb": {
+            "mean": 10.4,
+            "std": 0.0,
+            "min": 10.4,
+            "max": 10.4,
+            "values": [
+              10.4,
+              10.4,
+              10.4
+            ]
+          }
+        },
+        "fscpq_res10": {
+          "mode": "FS-CPQ + 10% reservation",
+          "n_repeats_completed": 3,
+          "tokens_per_s": {
+            "mean": 74.516,
+            "std": 0.74079,
+            "min": 74.008,
+            "max": 75.366,
+            "values": [
+              75.366,
+              74.174,
+              74.008
+            ]
+          },
+          "step_p99_ms": {
+            "mean": 92.21367,
+            "std": 8.38568,
+            "min": 84.862,
+            "max": 101.347,
+            "values": [
+              90.432,
+              101.347,
+              84.862
+            ]
+          },
+          "token_p99_ms": {
+            "mean": 3424.897,
+            "std": 32.45308,
+            "min": 3388.747,
+            "max": 3451.521,
+            "values": [
+              3388.747,
+              3434.423,
+              3451.521
+            ]
+          },
+          "mean_power_w": {
+            "mean": 64.88,
+            "std": 0.2816,
+            "min": 64.67,
+            "max": 65.2,
+            "values": [
+              64.67,
+              65.2,
+              64.77
+            ]
+          },
+          "joules_per_token": {
+            "mean": 0.87087,
+            "std": 0.01137,
+            "min": 0.85793,
+            "max": 0.87928,
+            "values": [
+              0.85793,
+              0.87928,
+              0.87539
+            ]
+          },
+          "starvation_steps": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "values": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "peak_vram_gb": {
+            "mean": 10.4,
+            "std": 0.0,
+            "min": 10.4,
+            "max": 10.4,
+            "values": [
+              10.4,
+              10.4,
+              10.4
+            ]
+          },
+          "peak_power_w": {
+            "mean": 88.05667,
+            "std": 1.895,
+            "min": 86.16,
+            "max": 89.95,
+            "values": [
+              89.95,
+              86.16,
+              88.06
+            ]
+          },
+          "table6_tokens_per_s": {
+            "mean": 75.34333,
+            "std": 0.1996,
+            "min": 75.204,
+            "max": 75.572,
+            "values": [
+              75.204,
+              75.254,
+              75.572
+            ]
+          },
+          "table6_step_p99_ms": {
+            "mean": 81.814,
+            "std": 0.66098,
+            "min": 81.416,
+            "max": 82.577,
+            "values": [
+              82.577,
+              81.416,
+              81.449
+            ]
+          },
+          "table6_token_p99_ms": {
+            "mean": 3397.50067,
+            "std": 9.00245,
+            "min": 3387.186,
+            "max": 3403.776,
+            "values": [
+              3403.776,
+              3401.54,
+              3387.186
+            ]
+          },
+          "table6_starvation_steps": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "values": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "table6_peak_vram_gb": {
+            "mean": 10.4,
+            "std": 0.0,
+            "min": 10.4,
+            "max": 10.4,
+            "values": [
+              10.4,
+              10.4,
+              10.4
+            ]
+          }
+        }
+      }
+    },
+    "64": {
+      "repeats": {
+        "repeat_1": {
+          "order": [
+            "static",
+            "barrier",
+            "fscpq",
+            "fscpq_res10"
+          ],
+          "runs": {
+            "static": {
+              "mode": "Static K_max=4",
+              "power_trials": 5,
+              "total_tokens": 1280,
+              "tokens_per_s": 165.638,
+              "step_p50_ms": 75.424,
+              "step_p99_ms": 79.949,
+              "token_p99_ms": 1555.527,
+              "depth_hist": [
+                0,
+                0,
+                0,
+                0,
+                1280
+              ],
+              "starvation_steps": 12.0,
+              "starvation_steps_per_trial": [
+                12,
+                12,
+                12,
+                12,
+                12
+              ],
+              "n_deferred_per_trial": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "peak_vram_gb": 12.48,
+              "n_power_samples": 141,
+              "mean_power_w": 65.64,
+              "peak_power_w": 68.14,
+              "joules_per_token": 0.39631,
+              "duration_s": 7.7277,
+              "table6_unsampled": {
+                "tokens_per_s": 165.418,
+                "wall_s": 1.5476,
+                "step_p50_ms": 75.361,
+                "step_p99_ms": 79.844,
+                "token_p99_ms": 1547.326,
+                "starvation_steps": 12,
+                "peak_vram_gb": 12.48
+              }
+            },
+            "barrier": {
+              "mode": "Naive Barrier",
+              "power_trials": 5,
+              "total_tokens": 1280,
+              "tokens_per_s": 165.197,
+              "step_p50_ms": 75.622,
+              "step_p99_ms": 79.079,
+              "token_p99_ms": 1553.339,
+              "depth_hist": [
+                0,
+                0,
+                0,
+                0,
+                1280
+              ],
+              "starvation_steps": 12.0,
+              "starvation_steps_per_trial": [
+                12,
+                12,
+                12,
+                12,
+                12
+              ],
+              "n_deferred_per_trial": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "peak_vram_gb": 12.48,
+              "n_power_samples": 140,
+              "mean_power_w": 65.79,
+              "peak_power_w": 68.24,
+              "joules_per_token": 0.3982,
+              "duration_s": 7.7483,
+              "table6_unsampled": {
+                "tokens_per_s": 165.59,
+                "wall_s": 1.546,
+                "step_p50_ms": 75.424,
+                "step_p99_ms": 78.364,
+                "token_p99_ms": 1545.551,
+                "starvation_steps": 12,
+                "peak_vram_gb": 12.48
+              }
+            },
+            "fscpq": {
+              "mode": "FS-CPQ",
+              "power_trials": 5,
+              "total_tokens": 1280,
+              "tokens_per_s": 164.754,
+              "step_p50_ms": 75.684,
+              "step_p99_ms": 79.905,
+              "token_p99_ms": 1556.673,
+              "depth_hist": [
+                0,
+                0,
+                0,
+                0,
+                1280
+              ],
+              "starvation_steps": 9.0,
+              "starvation_steps_per_trial": [
+                9,
+                9,
+                9,
+                9,
+                9
+              ],
+              "n_deferred_per_trial": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "peak_vram_gb": 12.48,
+              "n_power_samples": 143,
+              "mean_power_w": 65.67,
+              "peak_power_w": 68.63,
+              "joules_per_token": 0.39857,
+              "duration_s": 7.7692,
+              "table6_unsampled": {
+                "tokens_per_s": 164.465,
+                "wall_s": 1.5566,
+                "step_p50_ms": 75.631,
+                "step_p99_ms": 79.533,
+                "token_p99_ms": 1556.221,
+                "starvation_steps": 9,
+                "peak_vram_gb": 12.48
+              }
+            },
+            "fscpq_res10": {
+              "mode": "FS-CPQ + 10% reservation",
+              "power_trials": 5,
+              "total_tokens": 1280,
+              "tokens_per_s": 108.139,
+              "step_p50_ms": 76.456,
+              "step_p99_ms": 87.079,
+              "token_p99_ms": 2370.437,
+              "depth_hist": [
+                0,
+                0,
+                0,
+                0,
+                1280
+              ],
+              "starvation_steps": 0.0,
+              "starvation_steps_per_trial": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "n_deferred_per_trial": [
+                42,
+                42,
+                42,
+                42,
+                42
+              ],
+              "peak_vram_gb": 12.48,
+              "n_power_samples": 212,
+              "mean_power_w": 62.58,
+              "peak_power_w": 83.5,
+              "joules_per_token": 0.57745,
+              "duration_s": 11.8366,
+              "table6_unsampled": {
+                "tokens_per_s": 108.036,
+                "wall_s": 2.3696,
+                "step_p50_ms": 76.674,
+                "step_p99_ms": 86.235,
+                "token_p99_ms": 2369.177,
+                "starvation_steps": 0,
+                "peak_vram_gb": 12.48
+              }
+            }
+          }
+        },
+        "repeat_2": {
+          "order": [
+            "barrier",
+            "fscpq",
+            "fscpq_res10",
+            "static"
+          ],
+          "runs": {
+            "barrier": {
+              "mode": "Naive Barrier",
+              "power_trials": 5,
+              "total_tokens": 1280,
+              "tokens_per_s": 164.319,
+              "step_p50_ms": 75.701,
+              "step_p99_ms": 81.158,
+              "token_p99_ms": 1569.294,
+              "depth_hist": [
+                0,
+                0,
+                0,
+                0,
+                1280
+              ],
+              "starvation_steps": 12.0,
+              "starvation_steps_per_trial": [
+                12,
+                12,
+                12,
+                12,
+                12
+              ],
+              "n_deferred_per_trial": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "peak_vram_gb": 12.48,
+              "n_power_samples": 143,
+              "mean_power_w": 65.75,
+              "peak_power_w": 68.53,
+              "joules_per_token": 0.40012,
+              "duration_s": 7.7897,
+              "table6_unsampled": {
+                "tokens_per_s": 164.226,
+                "wall_s": 1.5588,
+                "step_p50_ms": 75.639,
+                "step_p99_ms": 80.075,
+                "token_p99_ms": 1558.498,
+                "starvation_steps": 12,
+                "peak_vram_gb": 12.48
+              }
+            },
+            "fscpq": {
+              "mode": "FS-CPQ",
+              "power_trials": 5,
+              "total_tokens": 1280,
+              "tokens_per_s": 163.867,
+              "step_p50_ms": 75.744,
+              "step_p99_ms": 83.014,
+              "token_p99_ms": 1580.476,
+              "depth_hist": [
+                0,
+                0,
+                0,
+                0,
+                1280
+              ],
+              "starvation_steps": 9.0,
+              "starvation_steps_per_trial": [
+                9,
+                9,
+                9,
+                9,
+                9
+              ],
+              "n_deferred_per_trial": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "peak_vram_gb": 12.48,
+              "n_power_samples": 143,
+              "mean_power_w": 65.62,
+              "peak_power_w": 68.82,
+              "joules_per_token": 0.40051,
+              "duration_s": 7.8112,
+              "table6_unsampled": {
+                "tokens_per_s": 164.757,
+                "wall_s": 1.5538,
+                "step_p50_ms": 75.684,
+                "step_p99_ms": 78.279,
+                "token_p99_ms": 1553.559,
+                "starvation_steps": 9,
+                "peak_vram_gb": 12.48
+              }
+            },
+            "fscpq_res10": {
+              "mode": "FS-CPQ + 10% reservation",
+              "power_trials": 5,
+              "total_tokens": 1280,
+              "tokens_per_s": 109.219,
+              "step_p50_ms": 76.496,
+              "step_p99_ms": 82.988,
+              "token_p99_ms": 2353.269,
+              "depth_hist": [
+                0,
+                0,
+                0,
+                0,
+                1280
+              ],
+              "starvation_steps": 0.0,
+              "starvation_steps_per_trial": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "n_deferred_per_trial": [
+                42,
+                42,
+                42,
+                42,
+                42
+              ],
+              "peak_vram_gb": 12.48,
+              "n_power_samples": 210,
+              "mean_power_w": 65.23,
+              "peak_power_w": 98.69,
+              "joules_per_token": 0.59793,
+              "duration_s": 11.7195,
+              "table6_unsampled": {
+                "tokens_per_s": 110.503,
+                "wall_s": 2.3167,
+                "step_p50_ms": 75.713,
+                "step_p99_ms": 81.413,
+                "token_p99_ms": 2316.364,
+                "starvation_steps": 0,
+                "peak_vram_gb": 12.48
+              }
+            },
+            "static": {
+              "mode": "Static K_max=4",
+              "power_trials": 5,
+              "total_tokens": 1280,
+              "tokens_per_s": 164.76,
+              "step_p50_ms": 75.811,
+              "step_p99_ms": 79.248,
+              "token_p99_ms": 1554.805,
+              "depth_hist": [
+                0,
+                0,
+                0,
+                0,
+                1280
+              ],
+              "starvation_steps": 12.0,
+              "starvation_steps_per_trial": [
+                12,
+                12,
+                12,
+                12,
+                12
+              ],
+              "n_deferred_per_trial": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "peak_vram_gb": 12.48,
+              "n_power_samples": 141,
+              "mean_power_w": 65.72,
+              "peak_power_w": 68.53,
+              "joules_per_token": 0.39889,
+              "duration_s": 7.7689,
+              "table6_unsampled": {
+                "tokens_per_s": 163.927,
+                "wall_s": 1.5617,
+                "step_p50_ms": 75.908,
+                "step_p99_ms": 84.844,
+                "token_p99_ms": 1561.4,
+                "starvation_steps": 12,
+                "peak_vram_gb": 12.48
+              }
+            }
+          }
+        },
+        "repeat_3": {
+          "order": [
+            "fscpq",
+            "fscpq_res10",
+            "static",
+            "barrier"
+          ],
+          "runs": {
+            "fscpq": {
+              "mode": "FS-CPQ",
+              "power_trials": 5,
+              "total_tokens": 1280,
+              "tokens_per_s": 164.107,
+              "step_p50_ms": 75.841,
+              "step_p99_ms": 79.81,
+              "token_p99_ms": 1561.7,
+              "depth_hist": [
+                0,
+                0,
+                0,
+                0,
+                1280
+              ],
+              "starvation_steps": 9.0,
+              "starvation_steps_per_trial": [
+                9,
+                9,
+                9,
+                9,
+                9
+              ],
+              "n_deferred_per_trial": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "peak_vram_gb": 12.48,
+              "n_power_samples": 143,
+              "mean_power_w": 65.46,
+              "peak_power_w": 68.24,
+              "joules_per_token": 0.39882,
+              "duration_s": 7.7998,
+              "table6_unsampled": {
+                "tokens_per_s": 163.999,
+                "wall_s": 1.561,
+                "step_p50_ms": 75.826,
+                "step_p99_ms": 79.688,
+                "token_p99_ms": 1560.703,
+                "starvation_steps": 9,
+                "peak_vram_gb": 12.48
+              }
+            },
+            "fscpq_res10": {
+              "mode": "FS-CPQ + 10% reservation",
+              "power_trials": 5,
+              "total_tokens": 1280,
+              "tokens_per_s": 109.025,
+              "step_p50_ms": 76.297,
+              "step_p99_ms": 83.698,
+              "token_p99_ms": 2349.951,
+              "depth_hist": [
+                0,
+                0,
+                0,
+                0,
+                1280
+              ],
+              "starvation_steps": 0.0,
+              "starvation_steps_per_trial": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "n_deferred_per_trial": [
+                42,
+                42,
+                42,
+                42,
+                42
+              ],
+              "peak_vram_gb": 12.48,
+              "n_power_samples": 210,
+              "mean_power_w": 62.75,
+              "peak_power_w": 88.75,
+              "joules_per_token": 0.57608,
+              "duration_s": 11.7405,
+              "table6_unsampled": {
+                "tokens_per_s": 106.582,
+                "wall_s": 2.4019,
+                "step_p50_ms": 76.516,
+                "step_p99_ms": 106.188,
+                "token_p99_ms": 2401.539,
+                "starvation_steps": 0,
+                "peak_vram_gb": 12.48
+              }
+            },
+            "static": {
+              "mode": "Static K_max=4",
+              "power_trials": 5,
+              "total_tokens": 1280,
+              "tokens_per_s": 164.502,
+              "step_p50_ms": 75.847,
+              "step_p99_ms": 80.953,
+              "token_p99_ms": 1562.408,
+              "depth_hist": [
+                0,
+                0,
+                0,
+                0,
+                1280
+              ],
+              "starvation_steps": 12.0,
+              "starvation_steps_per_trial": [
+                12,
+                12,
+                12,
+                12,
+                12
+              ],
+              "n_deferred_per_trial": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "peak_vram_gb": 12.48,
+              "n_power_samples": 141,
+              "mean_power_w": 65.64,
+              "peak_power_w": 67.98,
+              "joules_per_token": 0.39901,
+              "duration_s": 7.781,
+              "table6_unsampled": {
+                "tokens_per_s": 164.832,
+                "wall_s": 1.5531,
+                "step_p50_ms": 75.79,
+                "step_p99_ms": 78.701,
+                "token_p99_ms": 1552.784,
+                "starvation_steps": 12,
+                "peak_vram_gb": 12.48
+              }
+            },
+            "barrier": {
+              "mode": "Naive Barrier",
+              "power_trials": 5,
+              "total_tokens": 1280,
+              "tokens_per_s": 164.514,
+              "step_p50_ms": 75.654,
+              "step_p99_ms": 82.463,
+              "token_p99_ms": 1563.928,
+              "depth_hist": [
+                0,
+                0,
+                0,
+                0,
+                1280
+              ],
+              "starvation_steps": 12.0,
+              "starvation_steps_per_trial": [
+                12,
+                12,
+                12,
+                12,
+                12
+              ],
+              "n_deferred_per_trial": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "peak_vram_gb": 12.48,
+              "n_power_samples": 142,
+              "mean_power_w": 65.5,
+              "peak_power_w": 68.33,
+              "joules_per_token": 0.39821,
+              "duration_s": 7.7805,
+              "table6_unsampled": {
+                "tokens_per_s": 163.493,
+                "wall_s": 1.5658,
+                "step_p50_ms": 76.284,
+                "step_p99_ms": 80.345,
+                "token_p99_ms": 1565.45,
+                "starvation_steps": 12,
+                "peak_vram_gb": 12.48
+              }
+            }
+          }
+        }
+      },
+      "summary": {
+        "static": {
+          "mode": "Static K_max=4",
+          "n_repeats_completed": 3,
+          "tokens_per_s": {
+            "mean": 164.96667,
+            "std": 0.59553,
+            "min": 164.502,
+            "max": 165.638,
+            "values": [
+              165.638,
+              164.76,
+              164.502
+            ]
+          },
+          "step_p99_ms": {
+            "mean": 80.05,
+            "std": 0.85698,
+            "min": 79.248,
+            "max": 80.953,
+            "values": [
+              79.949,
+              79.248,
+              80.953
+            ]
+          },
+          "token_p99_ms": {
+            "mean": 1557.58,
+            "std": 4.19673,
+            "min": 1554.805,
+            "max": 1562.408,
+            "values": [
+              1555.527,
+              1554.805,
+              1562.408
+            ]
+          },
+          "mean_power_w": {
+            "mean": 65.66667,
+            "std": 0.04619,
+            "min": 65.64,
+            "max": 65.72,
+            "values": [
+              65.64,
+              65.72,
+              65.64
+            ]
+          },
+          "joules_per_token": {
+            "mean": 0.39807,
+            "std": 0.00153,
+            "min": 0.39631,
+            "max": 0.39901,
+            "values": [
+              0.39631,
+              0.39889,
+              0.39901
+            ]
+          },
+          "starvation_steps": {
+            "mean": 12.0,
+            "std": 0.0,
+            "min": 12.0,
+            "max": 12.0,
+            "values": [
+              12.0,
+              12.0,
+              12.0
+            ]
+          },
+          "peak_vram_gb": {
+            "mean": 12.48,
+            "std": 0.0,
+            "min": 12.48,
+            "max": 12.48,
+            "values": [
+              12.48,
+              12.48,
+              12.48
+            ]
+          },
+          "peak_power_w": {
+            "mean": 68.21667,
+            "std": 0.2829,
+            "min": 67.98,
+            "max": 68.53,
+            "values": [
+              68.14,
+              68.53,
+              67.98
+            ]
+          },
+          "table6_tokens_per_s": {
+            "mean": 164.72567,
+            "std": 0.75117,
+            "min": 163.927,
+            "max": 165.418,
+            "values": [
+              165.418,
+              163.927,
+              164.832
+            ]
+          },
+          "table6_step_p99_ms": {
+            "mean": 81.12967,
+            "std": 3.26708,
+            "min": 78.701,
+            "max": 84.844,
+            "values": [
+              79.844,
+              84.844,
+              78.701
+            ]
+          },
+          "table6_token_p99_ms": {
+            "mean": 1553.83667,
+            "std": 7.09581,
+            "min": 1547.326,
+            "max": 1561.4,
+            "values": [
+              1547.326,
+              1561.4,
+              1552.784
+            ]
+          },
+          "table6_starvation_steps": {
+            "mean": 12.0,
+            "std": 0.0,
+            "min": 12.0,
+            "max": 12.0,
+            "values": [
+              12.0,
+              12.0,
+              12.0
+            ]
+          },
+          "table6_peak_vram_gb": {
+            "mean": 12.48,
+            "std": 0.0,
+            "min": 12.48,
+            "max": 12.48,
+            "values": [
+              12.48,
+              12.48,
+              12.48
+            ]
+          }
+        },
+        "barrier": {
+          "mode": "Naive Barrier",
+          "n_repeats_completed": 3,
+          "tokens_per_s": {
+            "mean": 164.67667,
+            "std": 0.46105,
+            "min": 164.319,
+            "max": 165.197,
+            "values": [
+              165.197,
+              164.319,
+              164.514
+            ]
+          },
+          "step_p99_ms": {
+            "mean": 80.9,
+            "std": 1.70669,
+            "min": 79.079,
+            "max": 82.463,
+            "values": [
+              79.079,
+              81.158,
+              82.463
+            ]
+          },
+          "token_p99_ms": {
+            "mean": 1562.187,
+            "std": 8.11873,
+            "min": 1553.339,
+            "max": 1569.294,
+            "values": [
+              1553.339,
+              1569.294,
+              1563.928
+            ]
+          },
+          "mean_power_w": {
+            "mean": 65.68,
+            "std": 0.15716,
+            "min": 65.5,
+            "max": 65.79,
+            "values": [
+              65.79,
+              65.75,
+              65.5
+            ]
+          },
+          "joules_per_token": {
+            "mean": 0.39884,
+            "std": 0.00111,
+            "min": 0.3982,
+            "max": 0.40012,
+            "values": [
+              0.3982,
+              0.40012,
+              0.39821
+            ]
+          },
+          "starvation_steps": {
+            "mean": 12.0,
+            "std": 0.0,
+            "min": 12.0,
+            "max": 12.0,
+            "values": [
+              12.0,
+              12.0,
+              12.0
+            ]
+          },
+          "peak_vram_gb": {
+            "mean": 12.48,
+            "std": 0.0,
+            "min": 12.48,
+            "max": 12.48,
+            "values": [
+              12.48,
+              12.48,
+              12.48
+            ]
+          },
+          "peak_power_w": {
+            "mean": 68.36667,
+            "std": 0.14844,
+            "min": 68.24,
+            "max": 68.53,
+            "values": [
+              68.24,
+              68.53,
+              68.33
+            ]
+          },
+          "table6_tokens_per_s": {
+            "mean": 164.43633,
+            "std": 1.06421,
+            "min": 163.493,
+            "max": 165.59,
+            "values": [
+              165.59,
+              164.226,
+              163.493
+            ]
+          },
+          "table6_step_p99_ms": {
+            "mean": 79.59467,
+            "std": 1.0743,
+            "min": 78.364,
+            "max": 80.345,
+            "values": [
+              78.364,
+              80.075,
+              80.345
+            ]
+          },
+          "table6_token_p99_ms": {
+            "mean": 1556.49967,
+            "std": 10.09889,
+            "min": 1545.551,
+            "max": 1565.45,
+            "values": [
+              1545.551,
+              1558.498,
+              1565.45
+            ]
+          },
+          "table6_starvation_steps": {
+            "mean": 12.0,
+            "std": 0.0,
+            "min": 12.0,
+            "max": 12.0,
+            "values": [
+              12.0,
+              12.0,
+              12.0
+            ]
+          },
+          "table6_peak_vram_gb": {
+            "mean": 12.48,
+            "std": 0.0,
+            "min": 12.48,
+            "max": 12.48,
+            "values": [
+              12.48,
+              12.48,
+              12.48
+            ]
+          }
+        },
+        "fscpq": {
+          "mode": "FS-CPQ",
+          "n_repeats_completed": 3,
+          "tokens_per_s": {
+            "mean": 164.24267,
+            "std": 0.4588,
+            "min": 163.867,
+            "max": 164.754,
+            "values": [
+              164.754,
+              163.867,
+              164.107
+            ]
+          },
+          "step_p99_ms": {
+            "mean": 80.90967,
+            "std": 1.82303,
+            "min": 79.81,
+            "max": 83.014,
+            "values": [
+              79.905,
+              83.014,
+              79.81
+            ]
+          },
+          "token_p99_ms": {
+            "mean": 1566.283,
+            "std": 12.54586,
+            "min": 1556.673,
+            "max": 1580.476,
+            "values": [
+              1556.673,
+              1580.476,
+              1561.7
+            ]
+          },
+          "mean_power_w": {
+            "mean": 65.58333,
+            "std": 0.1097,
+            "min": 65.46,
+            "max": 65.67,
+            "values": [
+              65.67,
+              65.62,
+              65.46
+            ]
+          },
+          "joules_per_token": {
+            "mean": 0.3993,
+            "std": 0.00106,
+            "min": 0.39857,
+            "max": 0.40051,
+            "values": [
+              0.39857,
+              0.40051,
+              0.39882
+            ]
+          },
+          "starvation_steps": {
+            "mean": 9.0,
+            "std": 0.0,
+            "min": 9.0,
+            "max": 9.0,
+            "values": [
+              9.0,
+              9.0,
+              9.0
+            ]
+          },
+          "peak_vram_gb": {
+            "mean": 12.48,
+            "std": 0.0,
+            "min": 12.48,
+            "max": 12.48,
+            "values": [
+              12.48,
+              12.48,
+              12.48
+            ]
+          },
+          "peak_power_w": {
+            "mean": 68.56333,
+            "std": 0.29569,
+            "min": 68.24,
+            "max": 68.82,
+            "values": [
+              68.63,
+              68.82,
+              68.24
+            ]
+          },
+          "table6_tokens_per_s": {
+            "mean": 164.407,
+            "std": 0.38231,
+            "min": 163.999,
+            "max": 164.757,
+            "values": [
+              164.465,
+              164.757,
+              163.999
+            ]
+          },
+          "table6_step_p99_ms": {
+            "mean": 79.16667,
+            "std": 0.77264,
+            "min": 78.279,
+            "max": 79.688,
+            "values": [
+              79.533,
+              78.279,
+              79.688
+            ]
+          },
+          "table6_token_p99_ms": {
+            "mean": 1556.82767,
+            "std": 3.61043,
+            "min": 1553.559,
+            "max": 1560.703,
+            "values": [
+              1556.221,
+              1553.559,
+              1560.703
+            ]
+          },
+          "table6_starvation_steps": {
+            "mean": 9.0,
+            "std": 0.0,
+            "min": 9.0,
+            "max": 9.0,
+            "values": [
+              9.0,
+              9.0,
+              9.0
+            ]
+          },
+          "table6_peak_vram_gb": {
+            "mean": 12.48,
+            "std": 0.0,
+            "min": 12.48,
+            "max": 12.48,
+            "values": [
+              12.48,
+              12.48,
+              12.48
+            ]
+          }
+        },
+        "fscpq_res10": {
+          "mode": "FS-CPQ + 10% reservation",
+          "n_repeats_completed": 3,
+          "tokens_per_s": {
+            "mean": 108.79433,
+            "std": 0.57576,
+            "min": 108.139,
+            "max": 109.219,
+            "values": [
+              108.139,
+              109.219,
+              109.025
+            ]
+          },
+          "step_p99_ms": {
+            "mean": 84.58833,
+            "std": 2.186,
+            "min": 82.988,
+            "max": 87.079,
+            "values": [
+              87.079,
+              82.988,
+              83.698
+            ]
+          },
+          "token_p99_ms": {
+            "mean": 2357.88567,
+            "std": 10.99565,
+            "min": 2349.951,
+            "max": 2370.437,
+            "values": [
+              2370.437,
+              2353.269,
+              2349.951
+            ]
+          },
+          "mean_power_w": {
+            "mean": 63.52,
+            "std": 1.48334,
+            "min": 62.58,
+            "max": 65.23,
+            "values": [
+              62.58,
+              65.23,
+              62.75
+            ]
+          },
+          "joules_per_token": {
+            "mean": 0.58382,
+            "std": 0.01224,
+            "min": 0.57608,
+            "max": 0.59793,
+            "values": [
+              0.57745,
+              0.59793,
+              0.57608
+            ]
+          },
+          "starvation_steps": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "values": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "peak_vram_gb": {
+            "mean": 12.48,
+            "std": 0.0,
+            "min": 12.48,
+            "max": 12.48,
+            "values": [
+              12.48,
+              12.48,
+              12.48
+            ]
+          },
+          "peak_power_w": {
+            "mean": 90.31333,
+            "std": 7.71473,
+            "min": 83.5,
+            "max": 98.69,
+            "values": [
+              83.5,
+              98.69,
+              88.75
+            ]
+          },
+          "table6_tokens_per_s": {
+            "mean": 108.37367,
+            "std": 1.98219,
+            "min": 106.582,
+            "max": 110.503,
+            "values": [
+              108.036,
+              110.503,
+              106.582
+            ]
+          },
+          "table6_step_p99_ms": {
+            "mean": 91.27867,
+            "std": 13.13503,
+            "min": 81.413,
+            "max": 106.188,
+            "values": [
+              86.235,
+              81.413,
+              106.188
+            ]
+          },
+          "table6_token_p99_ms": {
+            "mean": 2362.36,
+            "std": 42.99475,
+            "min": 2316.364,
+            "max": 2401.539,
+            "values": [
+              2369.177,
+              2316.364,
+              2401.539
+            ]
+          },
+          "table6_starvation_steps": {
+            "mean": 0.0,
+            "std": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "values": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "table6_peak_vram_gb": {
+            "mean": 12.48,
+            "std": 0.0,
+            "min": 12.48,
+            "max": 12.48,
+            "values": [
+              12.48,
+              12.48,
+              12.48
+            ]
+          }
+        }
+      }
+    }
+  }
+}

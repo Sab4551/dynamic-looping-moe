@@ -1,0 +1,76 @@
+✓ Initialized. View run at 
+https://modal.com/apps/sabrann735/main/ap-Jh3bnt07mpwiykGWtgJ1cv
+✓ Created objects.
+├── ✓ Uploaded 
+│   /workspace/raw-readings-tests/to-run-2026-12-31/benchmarks/modal_p3_b200_str
+│   ess/modal_p3_b200_stress.py
+└── ✓ Created Function run_p3_b200_stress.
+[GPU] NVIDIA B200 (sm_100), VRAM=191.51 GB, MaxP=1000.0 W, Idle=198.02 W
+A new version of the following files was downloaded from https://huggingface.co/ByteDance/Ouro-2.6B:
+- configuration_ouro.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+A new version of the following files was downloaded from https://huggingface.co/ByteDance/Ouro-2.6B:
+- modeling_ouro.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+[MODEL] ByteDance/Ouro-2.6B | params=2,667,974,657 | layers=48 | n_kv=16 | hd=128 | K_max=4 | weights_VRAM=5.34 GB
+
+=== PART B: Real-CUDA 192 GB HBM3e Memory-Wall Crossover (Per-Loop K=4 vs Shared-KV 1x) ===
+  B=  64, ctx= 512 | Per-Loop(K=4): PASS (theo   51.5 GB, meas  56.88 GB) | Shared-KV(1x): PASS (theo   12.9 GB, meas  18.22 GB)
+  B= 128, ctx= 512 | Per-Loop(K=4): PASS (theo  103.1 GB, meas 108.42 GB) | Shared-KV(1x): PASS (theo   25.8 GB, meas  31.11 GB)
+  B= 256, ctx= 512 | Per-Loop(K=4): OOM  (theo  206.2 GB, meas   None GB) | Shared-KV(1x): PASS (theo   51.5 GB, meas  56.88 GB)
+  B= 512, ctx= 512 | Per-Loop(K=4): OOM  (theo  412.3 GB, meas   None GB) | Shared-KV(1x): PASS (theo  103.1 GB, meas 108.42 GB)
+  B= 256, ctx=1024 | Per-Loop(K=4): OOM  (theo  412.3 GB, meas   None GB) | Shared-KV(1x): PASS (theo  103.1 GB, meas 108.42 GB)
+  B=1024, ctx= 256 | Per-Loop(K=4): OOM  (theo  412.3 GB, meas   None GB) | Shared-KV(1x): PASS (theo  103.1 GB, meas 108.42 GB)
+  B= 512, ctx= 768 | Per-Loop(K=4): OOM  (theo  618.5 GB, meas   None GB) | Shared-KV(1x): PASS (theo  154.6 GB, meas 159.95 GB)
+  B=1024, ctx= 384 | Per-Loop(K=4): OOM  (theo  618.5 GB, meas   None GB) | Shared-KV(1x): PASS (theo  154.6 GB, meas 159.95 GB)
+  B= 512, ctx=1024 | Per-Loop(K=4): OOM  (theo  824.6 GB, meas   None GB) | Shared-KV(1x): OOM  (theo  206.2 GB, meas   None GB)
+  B=1024, ctx= 512 | Per-Loop(K=4): OOM  (theo  824.6 GB, meas   None GB) | Shared-KV(1x): OOM  (theo  206.2 GB, meas   None GB)
+  B= 512, ctx=2048 | Per-Loop(K=4): OOM  (theo 1649.3 GB, meas   None GB) | Shared-KV(1x): OOM  (theo  412.3 GB, meas   None GB)
+
+=== PART A: Heavy B200 Scale Stress Test (Shared-KV 1x, BF16, 20 Hz NVML) ===
+
+--- Stress Config B256_ctx512 ---
+  Allocated SharedKVSlotCache(B=256, ctx=512) | Resident VRAM=57.08 GB
+/usr/local/lib/python3.11/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+  static   |   3651.1 tok/s | Mean= 727.7W (Peak  787.3W, 72.8% MaxP) | 0.1993 J/tok | MFU(K4eq)=3.46% | p50=17.5ms | VRAM=57.1 GB
+  barrier  |   3643.2 tok/s | Mean= 751.0W (Peak  780.0W, 75.1% MaxP) | 0.2061 J/tok | MFU(K4eq)=3.46% | p50=17.5ms | VRAM=57.1 GB
+  fscpq    |   6063.1 tok/s | Mean= 755.8W (Peak  785.9W, 75.6% MaxP) | 0.1247 J/tok | MFU(K4eq)=5.75% | p50=17.5ms | VRAM=57.1 GB
+  >>> B256_ctx512 FS-CPQ vs Static: 1.661x (+66.06%), Energy saved: 37.45% | vs Barrier: 1.664x, Energy saved: 39.52%
+
+--- Stress Config B512_ctx512 ---
+  Allocated SharedKVSlotCache(B=512, ctx=512) | Resident VRAM=108.62 GB
+  static   |   4835.0 tok/s | Mean= 868.0W (Peak  922.9W, 86.8% MaxP) | 0.1795 J/tok | MFU(K4eq)=4.59% | p50=26.4ms | VRAM=108.7 GB
+  barrier  |   4837.4 tok/s | Mean= 888.3W (Peak  925.8W, 88.8% MaxP) | 0.1836 J/tok | MFU(K4eq)=4.59% | p50=26.4ms | VRAM=108.7 GB
+  fscpq    |   8087.4 tok/s | Mean= 888.2W (Peak  925.5W, 88.8% MaxP) | 0.1098 J/tok | MFU(K4eq)=7.67% | p50=26.4ms | VRAM=108.7 GB
+  >>> B512_ctx512 FS-CPQ vs Static: 1.673x (+67.27%), Energy saved: 38.82% | vs Barrier: 1.672x, Energy saved: 40.18%
+
+--- Stress Config B256_ctx1024 ---
+  Allocated SharedKVSlotCache(B=256, ctx=1024) | Resident VRAM=108.62 GB
+  static   |   2617.8 tok/s | Mean= 849.5W (Peak  903.0W, 85.0% MaxP) | 0.3245 J/tok | MFU(K4eq)=2.48% | p50=24.4ms | VRAM=108.7 GB
+  barrier  |   2623.9 tok/s | Mean= 870.8W (Peak  910.0W, 87.1% MaxP) | 0.3319 J/tok | MFU(K4eq)=2.49% | p50=24.4ms | VRAM=108.7 GB
+  fscpq    |   4454.9 tok/s | Mean= 872.1W (Peak  909.1W, 87.2% MaxP) | 0.1958 J/tok | MFU(K4eq)=4.23% | p50=24.3ms | VRAM=108.7 GB
+  >>> B256_ctx1024 FS-CPQ vs Static: 1.702x (+70.17%), Energy saved: 39.68% | vs Barrier: 1.698x, Energy saved: 41.01%
+
+--- Stress Config B1024_ctx256 ---
+  Allocated SharedKVSlotCache(B=1024, ctx=256) | Resident VRAM=108.82 GB
+  static   |   8448.8 tok/s | Mean= 913.8W (Peak  976.8W, 91.4% MaxP) | 0.1082 J/tok | MFU(K4eq)=8.01% | p50=30.2ms | VRAM=108.9 GB
+  barrier  |   8429.4 tok/s | Mean= 937.6W (Peak  978.9W, 93.8% MaxP) | 0.1112 J/tok | MFU(K4eq)=8.00% | p50=30.3ms | VRAM=108.9 GB
+  fscpq    |  13968.2 tok/s | Mean= 932.7W (Peak  976.7W, 93.3% MaxP) | 0.0668 J/tok | MFU(K4eq)=13.25% | p50=30.3ms | VRAM=108.9 GB
+  >>> B1024_ctx256 FS-CPQ vs Static: 1.653x (+65.33%), Energy saved: 38.26% | vs Barrier: 1.657x, Energy saved: 39.96%
+
+--- Stress Config B512_ctx768 ---
+  Allocated SharedKVSlotCache(B=512, ctx=768) | Resident VRAM=160.17 GB
+  static   |   3836.2 tok/s | Mean= 924.8W (Peak  987.0W, 92.5% MaxP) | 0.2411 J/tok | MFU(K4eq)=3.64% | p50=33.3ms | VRAM=160.2 GB
+  barrier  |   3827.9 tok/s | Mean= 943.4W (Peak  983.5W, 94.3% MaxP) | 0.2465 J/tok | MFU(K4eq)=3.63% | p50=33.4ms | VRAM=160.2 GB
+  fscpq    |   6363.3 tok/s | Mean= 942.9W (Peak  984.9W, 94.3% MaxP) | 0.1482 J/tok | MFU(K4eq)=6.04% | p50=33.4ms | VRAM=160.2 GB
+  >>> B512_ctx768 FS-CPQ vs Static: 1.659x (+65.88%), Energy saved: 38.54% | vs Barrier: 1.662x, Energy saved: 39.88%
+
+[SharedKV Drift Check] max_abs_logit_drift=0.000000 | exact_match=True | KV=32768B vs 131072B (4.0x less)
+
+[DONE] Priority 3 (B200 Heavy Scale & Memory-Wall Stress Test) completed in 126.31s.
+Saved /workspace/modal-bench/b200_scale_stress.json
+Saved chart /workspace/modal-bench/b200_scale_stress_chart.png
+Stopping app - local entrypoint completed.
+✓ App completed. View run at 
+https://modal.com/apps/sabrann735/main/ap-Jh3bnt07mpwiykGWtgJ1cv

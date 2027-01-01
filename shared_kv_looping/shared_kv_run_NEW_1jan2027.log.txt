@@ -1,0 +1,14 @@
+Loop-Shared KV proof-of-concept
+  device: cpu
+  seq_len=32  k_max=4  layers=2
+  mean exit depth: 2.500
+  per-loop naive skip length mismatch: True
+  per-loop exit-step copy max logit drift: 3.847623e-01
+  shared-KV skip max logit drift: 0.0000
+  shared-KV skip token match: True
+  KV-cache memory: 131072 B per-loop vs 32768 B shared (4.0x)
+  loop steps: 128 full vs 80 skip (1.600x fewer)
+  wall-clock decode: 21.303 ms full vs 13.713 ms skip (1.554x)
+  raw decode trial times (s): {"note": "Per-trial decode wall-clock seconds in run order, not rounded. The reported times are the median of these. This demo has no power sampling.", "shared_full_trial_s": [0.023638406993995886, 0.021494043001439422, 0.02130284599843435, 0.021115472001838498, 0.02116182600002503], "shared_skip_trial_s": [0.01366050899378024, 0.013613742994493805, 0.01371277900034329, 0.014396924998436589, 0.018080310997902416]}
+Saved shared_kv_demo_results.json
+Saved shared_kv_demo_chart.png

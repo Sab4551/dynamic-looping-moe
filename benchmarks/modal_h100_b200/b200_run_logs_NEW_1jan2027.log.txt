@@ -1,0 +1,59 @@
+✓ Initialized. View run at 
+https://modal.com/apps/sabrann735/main/ap-EZ0o6lKZJkxjdR7RA8V2mD
+✓ Created objects.
+├── ✓ Uploaded 
+│   /workspace/raw-readings-tests/to-run-2026-12-31/benchmarks/modal_h100_b200/m
+│   odal_fscpq_bench.py
+├── ✓ Created Function run_bench_h100.
+└── ✓ Created Function run_bench_b200.
+[GPU] NVIDIA B200 (sm_100), VRAM=191.51 GB, PowerLimit=1000.0 W, Idle=202.0 W
+[ENV] PyTorch=2.16.0+cu132, CUDA=13.2, Driver=620.70.10, Transformers=4.55.4
+A new version of the following files was downloaded from https://huggingface.co/ByteDance/Ouro-2.6B:
+- configuration_ouro.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+A new version of the following files was downloaded from https://huggingface.co/ByteDance/Ouro-2.6B:
+- modeling_ouro.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+[MODEL] ByteDance/Ouro-2.6B loaded in 11.54s | params=2,667,974,657 | layers=48 | d=2048 | K_max=4
+
+[1AGenerating train split:   0%|          | 0/7473 [00:00<?, ? examples/s]Generating train split: 100%|██████████| 7473/7473 [00:00<00:00, 663815.36 examples/s]
+
+[1AGenerating test split:   0%|          | 0/1319 [00:00<?, ? examples/s]Generating test split: 100%|██████████| 1319/1319 [00:00<00:00, 450035.55 examples/s]
+/usr/local/lib/python3.11/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+[CHECK] Step-by-step vs Ouro forward (BF16): max_dh=0, max_dg=0
+[BANK] 50 GSM8K prefixes cached | n_kv=16, hd=128 | VRAM=7.90 GB
+
+=== Batch Size B=64 (n_jobs=512, mean_target_depth=2.371) ===
+  B= 64 static   |    846.7 tok/s |  372.7 W (peak  387.3 W, 37.3% TDP) | 0.4402 J/tok | MFU(exec)=0.80% MFU(K4eq)=0.80% | step p50/p99=16.4/19.4 ms | VRAM=12.09 GB
+  B= 64 barrier  |    833.0 tok/s |  371.1 W (peak  384.2 W, 37.1% TDP) | 0.4454 J/tok | MFU(exec)=0.79% MFU(K4eq)=0.79% | step p50/p99=16.7/24.2 ms | VRAM=12.09 GB
+  B= 64 fscpq    |    896.0 tok/s |  358.5 W (peak  371.3 W, 35.9% TDP) | 0.4001 J/tok | MFU(exec)=0.50% MFU(K4eq)=0.85% | step p50/p99=21.6/29.7 ms | VRAM=12.09 GB
+  >>> B=64 FS-CPQ vs Static: 1.058x (+5.82%), Energy saved: 9.09% | vs Barrier: 1.076x (+7.55%), Energy saved: 10.18%
+
+=== Batch Size B=128 (n_jobs=512, mean_target_depth=2.393) ===
+  B=128 static   |   1592.5 tok/s |  432.2 W (peak  457.6 W, 43.2% TDP) | 0.2714 J/tok | MFU(exec)=1.51% MFU(K4eq)=1.51% | step p50/p99=16.3/20.5 ms | VRAM=16.25 GB
+  B=128 barrier  |   1609.7 tok/s |  436.4 W (peak  457.5 W, 43.6% TDP) | 0.2711 J/tok | MFU(exec)=1.53% MFU(K4eq)=1.53% | step p50/p99=16.3/18.6 ms | VRAM=16.25 GB
+  B=128 fscpq    |   1608.6 tok/s |  411.6 W (peak  428.7 W, 41.2% TDP) | 0.2559 J/tok | MFU(exec)=0.91% MFU(K4eq)=1.53% | step p50/p99=21.5/24.0 ms | VRAM=16.25 GB
+  >>> B=128 FS-CPQ vs Static: 1.01x (+1.01%), Energy saved: 5.73% | vs Barrier: 0.999x (+-0.07%), Energy saved: 5.62%
+
+=== Batch Size B=256 (n_jobs=1024, mean_target_depth=2.387) ===
+  B=256 static   |   2864.5 tok/s |  541.6 W (peak  573.4 W, 54.2% TDP) | 0.1891 J/tok | MFU(exec)=2.72% MFU(K4eq)=2.72% | step p50/p99=16.2/18.7 ms | VRAM=25.06 GB
+  B=256 barrier  |   2852.1 tok/s |  545.0 W (peak  574.4 W, 54.5% TDP) | 0.1911 J/tok | MFU(exec)=2.71% MFU(K4eq)=2.71% | step p50/p99=16.3/19.0 ms | VRAM=25.06 GB
+  B=256 fscpq    |   2860.5 tok/s |  504.7 W (peak  526.9 W, 50.5% TDP) | 0.1764 J/tok | MFU(exec)=1.62% MFU(K4eq)=2.71% | step p50/p99=21.5/24.8 ms | VRAM=25.06 GB
+  >>> B=256 FS-CPQ vs Static: 0.999x (+-0.14%), Energy saved: 6.68% | vs Barrier: 1.003x (+0.29%), Energy saved: 7.66%
+
+=== Batch Size B=512 (n_jobs=2048, mean_target_depth=2.354) ===
+  B=512 static   |   3811.8 tok/s |  639.5 W (peak  676.5 W, 64.0% TDP) | 0.1678 J/tok | MFU(exec)=3.62% MFU(K4eq)=3.62% | step p50/p99=22.3/23.0 ms | VRAM=41.21 GB
+  B=512 barrier  |   3806.7 tok/s |  641.4 W (peak  678.6 W, 64.1% TDP) | 0.1685 J/tok | MFU(exec)=3.61% MFU(K4eq)=3.61% | step p50/p99=22.4/23.0 ms | VRAM=41.21 GB
+  B=512 fscpq    |   4204.9 tok/s |  603.6 W (peak  632.7 W, 60.4% TDP) | 0.1435 J/tok | MFU(exec)=2.35% MFU(K4eq)=3.99% | step p50/p99=25.3/26.3 ms | VRAM=41.21 GB
+  >>> B=512 FS-CPQ vs Static: 1.103x (+10.31%), Energy saved: 14.45% | vs Barrier: 1.105x (+10.46%), Energy saved: 14.81%
+
+=== SharedKVLoopedTransformer Real-CUDA Verification ===
+[SharedKV CUDA] KV reduction=4.0x | steps=80/128 (1.6x fewer) | max_logit_drift=0.000000 | exact_match=True
+
+[DONE] B200 (NVIDIA B200) finished cleanly in 124.78s.
+Saved results locally to /workspace/modal-bench/b200_results.json
+Saved chart /workspace/modal-bench/b200_results_chart.png
+Stopping app - local entrypoint completed.
+✓ App completed. View run at 
+https://modal.com/apps/sabrann735/main/ap-EZ0o6lKZJkxjdR7RA8V2mD

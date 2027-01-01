@@ -1,0 +1,9 @@
+FS-CPQ scheduler benchmark
+  device: CPU  cuda=False  batch=64 jobs=256 trials=3
+policy          tok/s  stepP99   tokP99  starve   meanW    %TDP   J/tok    MFU%
+static       16000.00     1.00    16.00     0.0     n/a     n/a     n/a     n/a
+barrier      16000.00     1.00    16.00     0.0     n/a     n/a     n/a     n/a
+fscpq        20239.32     1.00    12.00     0.0     n/a     n/a     n/a     n/a
+fscpq_res    20239.32     1.00    12.00     0.0     n/a     n/a     n/a     n/a
+  wrote vllm_fscpq_bench_report.json
+Saved chart vllm_fscpq_bench_report_chart.png

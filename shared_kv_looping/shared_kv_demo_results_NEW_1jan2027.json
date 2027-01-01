@@ -1,0 +1,55 @@
+{
+  "device": "cpu",
+  "seq_len": 32,
+  "k_max": 4,
+  "n_layers": 2,
+  "mean_exit_depth": 2.5,
+  "per_loop_naive_length_mismatch": true,
+  "per_loop_naive_slot_lengths": [
+    [
+      32,
+      32
+    ],
+    [
+      24,
+      24
+    ],
+    [
+      16,
+      16
+    ],
+    [
+      8,
+      8
+    ]
+  ],
+  "per_loop_copy_max_logit_drift": 0.3847622573375702,
+  "shared_skip_max_logit_drift": 0.0,
+  "shared_skip_token_match": true,
+  "per_loop_kv_bytes": 131072,
+  "shared_kv_bytes": 32768,
+  "kv_memory_reduction": 4.0,
+  "full_loops": 128,
+  "skip_loops": 80,
+  "flop_step_reduction": 1.6,
+  "shared_full_decode_s": 0.02130284599843435,
+  "shared_skip_decode_s": 0.01371277900034329,
+  "wall_clock_speedup": 1.5535031956615832,
+  "raw_readings": {
+    "note": "Per-trial decode wall-clock seconds in run order, not rounded. The reported times are the median of these. This demo has no power sampling.",
+    "shared_full_trial_s": [
+      0.023638406993995886,
+      0.021494043001439422,
+      0.02130284599843435,
+      0.021115472001838498,
+      0.02116182600002503
+    ],
+    "shared_skip_trial_s": [
+      0.01366050899378024,
+      0.013613742994493805,
+      0.01371277900034329,
+      0.014396924998436589,
+      0.018080310997902416
+    ]
+  }
+}

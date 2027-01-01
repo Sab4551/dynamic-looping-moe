@@ -1,0 +1,41 @@
+✓ Initialized. View run at 
+https://modal.com/apps/sabrann735/main/ap-ycDuZ9taAibGXMZHi8Z95q
+✓ Created objects.
+├── ✓ Uploaded 
+│   /workspace/raw-readings-tests/to-run-2026-12-31/benchmarks/modal_p2_b200_gsm
+│   8k/modal_p2_b200_gsm8k.py
+└── ✓ Created Function run_p2_b200_gsm8k.
+[GPU] NVIDIA B200 (sm_100), VRAM=191.51 GB, MaxP=1000.0 W, Idle=196.41 W
+A new version of the following files was downloaded from https://huggingface.co/ByteDance/Ouro-2.6B:
+- configuration_ouro.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+A new version of the following files was downloaded from https://huggingface.co/ByteDance/Ouro-2.6B:
+- modeling_ouro.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+[MODEL] ByteDance/Ouro-2.6B | params=2,667,974,657 | layers=48 | n_kv=16 | hd=128 | K_max=4
+
+[1AGenerating train split:   0%|          | 0/7473 [00:00<?, ? examples/s]
+[1AGenerating train split: 100%|██████████| 7473/7473 [00:00<00:00, 638891.84 examples/s]
+
+[1AGenerating test split:   0%|          | 0/1319 [00:00<?, ? examples/s]
+[1AGenerating test split: 100%|██████████| 1319/1319 [00:00<00:00, 524437.10 examples/s]
+[GSM8K] 100 problems | prompt_len min=180, max=284, max_total_len=542
+[PREFILL] All 100 prompts prefilled | VRAM=39.64 GB
+[CACHE] Allocated DynamicLoopCache(B=100, max_len=542) | VRAM=146.34 GB
+/usr/local/lib/python3.11/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+[WARMUP] Completed 4 untimed decode warmup steps (16 GPU loop steps).
+
+[RUN] Live GSM8K adaptive exit gate benchmark on B200 (100 real problems, max_new_tokens=256)...
+  Live Adaptive Barrier (tau=0.7)    | Acc= 85/100 ( 85.0%) | Depth=3.477 [0, 0, 6411, 5858] |   119.5 tok/s (102.6s) | 530.3W (53.0% MaxP) | 4.4359 J/tok
+  Live Adaptive FS-CPQ (tau=0.7)     | Acc= 85/100 ( 85.0%) | Depth=3.477 [0, 0, 6411, 5858] |   140.3 tok/s ( 87.4s) | 536.0W (53.6% MaxP) | 3.8187 J/tok
+  Static K=4                         | Acc= 82/100 ( 82.0%) | Depth=4.000 [0, 0, 0, 11702] |   122.9 tok/s ( 95.2s) | 556.1W (55.6% MaxP) | 4.5258 J/tok
+  Live Adaptive FS-CPQ (tau=0.5)     | Acc= 85/100 ( 85.0%) | Depth=3.068 [0, 88, 11201, 914] |   154.4 tok/s ( 79.1s) | 538.4W (53.8% MaxP) | 3.4882 J/tok
+  Live Adaptive Barrier (tau=0.5)    | Acc= 85/100 ( 85.0%) | Depth=3.068 [0, 88, 11201, 914] |   136.7 tok/s ( 89.3s) | 555.0W (55.5% MaxP) | 4.0605 J/tok
+
+[DONE] Priority 2 (B200 Live GSM8K, N=100) completed in 490.29s | Peak VRAM=146.79 GB.
+Saved /workspace/modal-bench/b200_live_gsm8k_adaptive.json
+Saved chart /workspace/modal-bench/b200_live_gsm8k_adaptive_chart.png
+Stopping app - local entrypoint completed.
+✓ App completed. View run at 
+https://modal.com/apps/sabrann735/main/ap-ycDuZ9taAibGXMZHi8Z95q

@@ -1,0 +1,72 @@
+✓ Initialized. View run at 
+https://modal.com/apps/sabrann735/main/ap-UiyI2vcoYorEo93b55CdFM
+✓ Created objects.
+├── ✓ Uploaded 
+│   /workspace/raw-readings-tests/to-run-2026-12-31/benchmarks/modal_h100_b200/m
+│   odal_fscpq_bench.py
+├── ✓ Created Function run_bench_b200.
+└── ✓ Created Function run_bench_h100.
+[GPU] NVIDIA H100 80GB HBM3 (sm_90), VRAM=85.03 GB, PowerLimit=700.0 W, Idle=74.3 W
+[ENV] PyTorch=2.16.0+cu132, CUDA=13.2, Driver=620.70.10, Transformers=4.55.4
+A new version of the following files was downloaded from https://huggingface.co/ByteDance/Ouro-2.6B:
+- configuration_ouro.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+A new version of the following files was downloaded from https://huggingface.co/ByteDance/Ouro-2.6B:
+- modeling_ouro.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+[MODEL] ByteDance/Ouro-2.6B loaded in 22.63s | params=2,667,974,657 | layers=48 | d=2048 | K_max=4
+
+[1AGenerating train split:   0%|          | 0/7473 [00:00<?, ? examples/s]Generating train split: 100%|██████████| 7473/7473 [00:00<00:00, 436188.00 examples/s]
+
+[1AGenerating test split:   0%|          | 0/1319 [00:00<?, ? examples/s]Generating test split: 100%|██████████| 1319/1319 [00:00<00:00, 350499.68 examples/s]
+/usr/local/lib/python3.11/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+[CHECK] Step-by-step vs Ouro forward (BF16): max_dh=0.09375, max_dg=0.0625
+[BANK] 50 GSM8K prefixes cached | n_kv=16, hd=128 | VRAM=7.90 GB
+
+=== Batch Size B=64 (n_jobs=512, mean_target_depth=2.371) ===
+  B= 64 static   |    544.2 tok/s |  199.5 W (peak  208.1 W, 28.5% TDP) | 0.3665 J/tok | MFU(exec)=1.17% MFU(K4eq)=1.17% | step p50/p99=26.9/28.9 ms | VRAM=12.09 GB
+  B= 64 barrier  |    547.3 tok/s |  201.3 W (peak  209.0 W, 28.8% TDP) | 0.3678 J/tok | MFU(exec)=1.18% MFU(K4eq)=1.18% | step p50/p99=26.5/28.7 ms | VRAM=12.09 GB
+  B= 64 fscpq    |    572.2 tok/s |  189.0 W (peak  195.4 W, 27.0% TDP) | 0.3303 J/tok | MFU(exec)=0.73% MFU(K4eq)=1.23% | step p50/p99=35.2/37.7 ms | VRAM=12.09 GB
+  >>> B=64 FS-CPQ vs Static: 1.051x (+5.14%), Energy saved: 9.88% | vs Barrier: 1.045x (+4.54%), Energy saved: 10.19%
+
+=== Batch Size B=128 (n_jobs=512, mean_target_depth=2.393) ===
+  B=128 static   |   1028.9 tok/s |  253.6 W (peak  269.7 W, 36.2% TDP) | 0.2464 J/tok | MFU(exec)=2.22% MFU(K4eq)=2.22% | step p50/p99=26.9/28.3 ms | VRAM=16.25 GB
+  B=128 barrier  |   1024.0 tok/s |  256.8 W (peak  269.5 W, 36.7% TDP) | 0.2507 J/tok | MFU(exec)=2.21% MFU(K4eq)=2.21% | step p50/p99=26.9/28.4 ms | VRAM=16.25 GB
+  B=128 fscpq    |   1030.3 tok/s |  232.9 W (peak  244.7 W, 33.3% TDP) | 0.2261 J/tok | MFU(exec)=1.33% MFU(K4eq)=2.22% | step p50/p99=35.7/37.9 ms | VRAM=16.25 GB
+  >>> B=128 FS-CPQ vs Static: 1.001x (+0.13%), Energy saved: 8.27% | vs Barrier: 1.006x (+0.61%), Energy saved: 9.84%
+
+=== Batch Size B=256 (n_jobs=1024, mean_target_depth=2.387) ===
+  B=256 static   |   1871.6 tok/s |  344.6 W (peak  370.2 W, 49.2% TDP) | 0.1841 J/tok | MFU(exec)=4.04% MFU(K4eq)=4.04% | step p50/p99=26.8/28.1 ms | VRAM=25.06 GB
+  B=256 barrier  |   1857.9 tok/s |  342.2 W (peak  367.5 W, 48.9% TDP) | 0.1842 J/tok | MFU(exec)=4.01% MFU(K4eq)=4.01% | step p50/p99=27.0/28.1 ms | VRAM=25.06 GB
+  B=256 fscpq    |   1897.0 tok/s |  305.5 W (peak  324.7 W, 43.6% TDP) | 0.1610 J/tok | MFU(exec)=2.44% MFU(K4eq)=4.09% | step p50/p99=34.8/37.7 ms | VRAM=25.06 GB
+  >>> B=256 FS-CPQ vs Static: 1.014x (+1.36%), Energy saved: 12.55% | vs Barrier: 1.021x (+2.1%), Energy saved: 12.57%
+
+=== Batch Size B=512 (n_jobs=2048, mean_target_depth=2.354) ===
+  B=512 static   |   2744.7 tok/s |  448.0 W (peak  476.9 W, 64.0% TDP) | 0.1632 J/tok | MFU(exec)=5.92% MFU(K4eq)=5.92% | step p50/p99=32.7/33.0 ms | VRAM=41.21 GB
+  B=512 barrier  |   2742.5 tok/s |  449.8 W (peak  478.1 W, 64.3% TDP) | 0.1640 J/tok | MFU(exec)=5.92% MFU(K4eq)=5.92% | step p50/p99=32.7/33.1 ms | VRAM=41.21 GB
+  B=512 fscpq    |   3039.3 tok/s |  424.3 W (peak  451.6 W, 60.6% TDP) | 0.1396 J/tok | MFU(exec)=3.86% MFU(K4eq)=6.56% | step p50/p99=36.3/38.3 ms | VRAM=41.21 GB
+  >>> B=512 FS-CPQ vs Static: 1.107x (+10.74%), Energy saved: 14.48% | vs Barrier: 1.108x (+10.82%), Energy saved: 14.89%
+
+=== SharedKVLoopedTransformer Real-CUDA Verification ===
+[SharedKV CUDA] KV reduction=4.0x | steps=80/128 (1.6x fewer) | max_logit_drift=0.000000 | exact_match=True
+
+[DONE] H100 (NVIDIA H100 80GB HBM3) finished cleanly in 121.95s.
+Saved results locally to /workspace/modal-bench/h100_results.json
+Stopping app - uncaught exception raised locally: ModuleNotFoundError("No module named 'matplotlib'").
+╭───────────────────── Traceback (most recent call last) ──────────────────────╮
+│ /workspace/raw-readings-tests/to-run-2026-12-31/benchmarks/modal_h100_b200/m │
+│ odal_fscpq_bench.py:851 in main                                              │
+│                                                                              │
+│   850 │   print(f"Saved results locally to {out_path}")                      │
+│ ❱ 851 │   _save_chart_from_results(out_path)                                 │
+│   852                                                                        │
+│                                                                              │
+│ /workspace/raw-readings-tests/to-run-2026-12-31/benchmarks/modal_h100_b200/m │
+│ odal_fscpq_bench.py:863 in _save_chart_from_results                          │
+│                                                                              │
+│   862 │   data = _json.loads(results_path.read_text())                       │
+│ ❱ 863 │   import matplotlib                                                  │
+│   864 │   matplotlib.use("Agg")                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+ModuleNotFoundError: No module named 'matplotlib'

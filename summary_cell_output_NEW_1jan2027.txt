@@ -1,0 +1,414 @@
+GSM8K accuracy vs loop depth on Tesla T4, ByteDance/Ouro-2.6B, FP16, 50 questions (test 0..49), greedy, max_new_tokens=256
+mode                           accuracy depth/tok   tok/s  q/min  mean ms   p50 ms   p95 ms   p99 ms
+Fixed 1 loop                16/50   32.0%      1.00   15.58   9.71     6177     4871    16055    16453
+Fixed 2 loops               33/50   66.0%      2.00    7.80   3.75    15980    12970    32596    33091
+Fixed 4 loops               40/50   80.0%      4.00    3.98   1.89    31729    28557    59070    63724
+Adaptive exit (tau=0.7)     40/50   80.0%      3.50    3.96   1.88    31874    29295    60040    63387
+
+Batched serving on real GSM8K prefixes, 256 decode jobs, 3 trials, tau=0.7
+   B method                               tok/s vs static step mean  step p50  step p95  step p99  starve
+  16 Static K_max=4                55.6 ±  4.9     1.00x      72.3      65.3      96.0     119.6    48.0
+  16 Naive Barrier                 53.9 ±  3.8     0.97x      74.4      68.3     100.2     118.2    48.0
+  16 FS-CPQ                        55.0 ±  3.1     0.99x      72.8      65.4      98.6     108.4    45.0
+  16 FS-CPQ + 10% reservation      40.3 ±  2.0     0.72x      96.5      90.8     130.9     145.5     0.0
+  32 Static K_max=4               106.3 ±  6.5     1.00x      75.5      65.5     103.2     123.8    24.0
+  32 Naive Barrier                 99.2 ± 13.5     0.93x      81.7      80.9     114.3     132.3    24.0
+  32 FS-CPQ                       106.9 ±  4.6     1.01x      74.9      64.8      99.9     112.1    21.0
+  32 FS-CPQ + 10% reservation      75.3 ±  4.4     0.71x     100.2      96.8     142.0     166.6     0.0
+  64 Static K_max=4               163.9 ± 13.2     1.00x      98.1      81.6     152.3     170.4    12.0
+  64 Naive Barrier                179.2 ±  0.6     1.09x      89.3      71.5     142.4     147.2    12.0
+  64 FS-CPQ                       162.1 ± 15.0     0.99x      99.2      84.9     158.9     165.9     9.0
+  64 FS-CPQ + 10% reservation     116.4 ±  1.4     0.71x     122.2     122.0     175.3     230.0     0.0
+Saved /content/gate2_gsm8k_results.json
+
+Saved /content/gate2_gsm8k_chart.png
+
+JSON summary:
+{
+  "accuracy_vs_loop_depth": {
+    "fixed1": {
+      "label": "Fixed 1 loop",
+      "loop_steps_computed": 1,
+      "exit_threshold": null,
+      "correct": 16,
+      "n_questions": 50,
+      "accuracy_pct": 32.0,
+      "avg_chosen_loop_depth_per_token": 1.0,
+      "generated_tokens": 4811,
+      "tokens_per_s": 15.577711191036746,
+      "questions_per_min": 9.71380868283314,
+      "latency_ms": {
+        "mean": 6176.773906000003,
+        "p50": 4871.278450500029,
+        "p95": 16055.049716300016,
+        "p99": 16453.09370051004
+      },
+      "mode_wall_s": 309.011735446
+    },
+    "fixed2": {
+      "label": "Fixed 2 loops",
+      "loop_steps_computed": 2,
+      "exit_threshold": null,
+      "correct": 33,
+      "n_questions": 50,
+      "accuracy_pct": 66.0,
+      "avg_chosen_loop_depth_per_token": 2.0,
+      "generated_tokens": 6234,
+      "tokens_per_s": 7.802071958787385,
+      "questions_per_min": 3.754606332428963,
+      "latency_ms": {
+        "mean": 15980.370427059997,
+        "p50": 12970.18393250005,
+        "p95": 32596.113211349937,
+        "p99": 33090.87945415988
+      },
+      "mode_wall_s": 799.3336168070001
+    },
+    "fixed4": {
+      "label": "Fixed 4 loops",
+      "loop_steps_computed": 4,
+      "exit_threshold": null,
+      "correct": 40,
+      "n_questions": 50,
+      "accuracy_pct": 80.0,
+      "avg_chosen_loop_depth_per_token": 4.0,
+      "generated_tokens": 6310,
+      "tokens_per_s": 3.9774673045155504,
+      "questions_per_min": 1.8910304141912284,
+      "latency_ms": {
+        "mean": 31728.733472359985,
+        "p50": 28557.343410000158,
+        "p95": 59070.26895410017,
+        "p99": 63723.63349690989
+      },
+      "mode_wall_s": 1587.011688246
+    },
+    "adaptive": {
+      "label": "Adaptive exit (tau=0.7)",
+      "loop_steps_computed": 4,
+      "exit_threshold": 0.7,
+      "correct": 40,
+      "n_questions": 50,
+      "accuracy_pct": 80.0,
+      "avg_chosen_loop_depth_per_token": 3.498256735340729,
+      "generated_tokens": 6310,
+      "tokens_per_s": 3.9593802097625264,
+      "questions_per_min": 1.882431161535274,
+      "latency_ms": {
+        "mean": 31873.67550325993,
+        "p50": 29294.52177400003,
+        "p95": 60040.186934799516,
+        "p99": 63386.53859503951
+      },
+      "mode_wall_s": 1594.4616377359998
+    }
+  },
+  "serving": {
+    "16": {
+      "static": {
+        "tokens_per_s_mean": 55.61559237751635,
+        "tokens_per_s_std": 4.887949977242731,
+        "step_latency_ms": {
+          "mean": 72.31408437093098,
+          "p50": 65.28710174560547,
+          "p95": 96.04840087890622,
+          "p99": 119.57621948242188
+        },
+        "token_latency_ms": {
+          "mean": 2441.50833829244,
+          "p50": 2453.162353515625,
+          "p95": 4563.93994140625,
+          "p99": 5121.27978515625
+        },
+        "steps_mean": 64.0,
+        "starvation_steps_mean": 48.0,
+        "below_10pct_new_steps_mean": 48.0,
+        "starvation_steps_per_trial": [
+          48,
+          48,
+          48
+        ],
+        "peak_mem_gb": 8.952671744
+      },
+      "barrier": {
+        "tokens_per_s_mean": 53.90399961211907,
+        "tokens_per_s_std": 3.76523721281135,
+        "step_latency_ms": {
+          "mean": 74.44523620605469,
+          "p50": 68.3092041015625,
+          "p95": 100.15844726562499,
+          "p99": 118.15398132324219
+        },
+        "token_latency_ms": {
+          "mean": 2519.7255407969155,
+          "p50": 2520.2928466796875,
+          "p95": 4733.4560546875,
+          "p99": 5078.0595703125
+        },
+        "steps_mean": 64.0,
+        "starvation_steps_mean": 48.0,
+        "below_10pct_new_steps_mean": 48.0,
+        "starvation_steps_per_trial": [
+          48,
+          48,
+          48
+        ],
+        "peak_mem_gb": 8.952671744
+      },
+      "fscpq": {
+        "tokens_per_s_mean": 55.037756484973805,
+        "tokens_per_s_std": 3.14563293633803,
+        "step_latency_ms": {
+          "mean": 72.84069061279297,
+          "p50": 65.35762786865234,
+          "p95": 98.62174224853514,
+          "p99": 108.39999023437501
+        },
+        "token_latency_ms": {
+          "mean": 2517.6250540415444,
+          "p50": 2512.8988037109375,
+          "p95": 4549.671875,
+          "p99": 4974.451171875
+        },
+        "steps_mean": 64.0,
+        "starvation_steps_mean": 45.0,
+        "below_10pct_new_steps_mean": 45.0,
+        "starvation_steps_per_trial": [
+          45,
+          45,
+          45
+        ],
+        "peak_mem_gb": 9.355323904
+      },
+      "fscpq_res": {
+        "tokens_per_s_mean": 40.27645334219647,
+        "tokens_per_s_std": 1.9772885091097703,
+        "step_latency_ms": {
+          "mean": 96.46361564867425,
+          "p50": 90.759521484375,
+          "p95": 130.87674560546876,
+          "p99": 145.537001953125
+        },
+        "token_latency_ms": {
+          "mean": 3367.093246857325,
+          "p50": 3337.7650146484375,
+          "p95": 6077.82958984375,
+          "p99": 6583.0830078125
+        },
+        "steps_mean": 66.0,
+        "starvation_steps_mean": 0.0,
+        "below_10pct_new_steps_mean": 0.0,
+        "starvation_steps_per_trial": [
+          0,
+          0,
+          0
+        ],
+        "peak_mem_gb": 9.35532288
+      }
+    },
+    "32": {
+      "static": {
+        "tokens_per_s_mean": 106.25566761718214,
+        "tokens_per_s_std": 6.531560355622082,
+        "step_latency_ms": {
+          "mean": 75.4868901570638,
+          "p50": 65.45426559448242,
+          "p95": 103.23173522949219,
+          "p99": 123.77649536132809
+        },
+        "token_latency_ms": {
+          "mean": 1385.184321085612,
+          "p50": 1434.1656494140625,
+          "p95": 2342.451171875,
+          "p99": 2592.163330078125
+        },
+        "steps_mean": 32.0,
+        "starvation_steps_mean": 24.0,
+        "below_10pct_new_steps_mean": 24.0,
+        "starvation_steps_per_trial": [
+          24,
+          24,
+          24
+        ],
+        "peak_mem_gb": 9.993457152
+      },
+      "barrier": {
+        "tokens_per_s_mean": 99.21974582112863,
+        "tokens_per_s_std": 13.46296640156783,
+        "step_latency_ms": {
+          "mean": 81.69535319010417,
+          "p50": 80.86871337890625,
+          "p95": 114.29296875,
+          "p99": 132.28778991699218
+        },
+        "token_latency_ms": {
+          "mean": 1467.0504620869954,
+          "p50": 1471.50830078125,
+          "p95": 2603.233642578125,
+          "p99": 3041.46484375
+        },
+        "steps_mean": 32.0,
+        "starvation_steps_mean": 24.0,
+        "below_10pct_new_steps_mean": 24.0,
+        "starvation_steps_per_trial": [
+          24,
+          24,
+          24
+        ],
+        "peak_mem_gb": 9.993457152
+      },
+      "fscpq": {
+        "tokens_per_s_mean": 106.9319120439394,
+        "tokens_per_s_std": 4.613836212368336,
+        "step_latency_ms": {
+          "mean": 74.90927124023438,
+          "p50": 64.8192138671875,
+          "p95": 99.87539100646973,
+          "p99": 112.1315185546874
+        },
+        "token_latency_ms": {
+          "mean": 1323.713373819987,
+          "p50": 1317.7251586914062,
+          "p95": 2341.944580078125,
+          "p99": 2519.334716796875
+        },
+        "steps_mean": 32.0,
+        "starvation_steps_mean": 21.0,
+        "below_10pct_new_steps_mean": 21.0,
+        "starvation_steps_per_trial": [
+          21,
+          21,
+          21
+        ],
+        "peak_mem_gb": 10.396109312
+      },
+      "fscpq_res": {
+        "tokens_per_s_mean": 75.3098165723239,
+        "tokens_per_s_std": 4.353873432243209,
+        "step_latency_ms": {
+          "mean": 100.20900352328431,
+          "p50": 96.77404403686523,
+          "p95": 142.03058013916004,
+          "p99": 166.5984057617187
+        },
+        "token_latency_ms": {
+          "mean": 1911.4783390363057,
+          "p50": 1910.26416015625,
+          "p95": 3326.03857421875,
+          "p99": 3514.0803344726596
+        },
+        "steps_mean": 34.0,
+        "starvation_steps_mean": 0.0,
+        "below_10pct_new_steps_mean": 0.0,
+        "starvation_steps_per_trial": [
+          0,
+          0,
+          0
+        ],
+        "peak_mem_gb": 10.396108288
+      }
+    },
+    "64": {
+      "static": {
+        "tokens_per_s_mean": 163.87362288374322,
+        "tokens_per_s_std": 13.234236110319253,
+        "step_latency_ms": {
+          "mean": 98.05294799804688,
+          "p50": 81.64739990234375,
+          "p95": 152.28345947265626,
+          "p99": 170.40316955566408
+        },
+        "token_latency_ms": {
+          "mean": 999.3892466227213,
+          "p50": 973.3181457519531,
+          "p95": 1681.1519775390625,
+          "p99": 1681.1519775390625
+        },
+        "steps_mean": 16.0,
+        "starvation_steps_mean": 12.0,
+        "below_10pct_new_steps_mean": 12.0,
+        "starvation_steps_per_trial": [
+          12,
+          12,
+          12
+        ],
+        "peak_mem_gb": 12.075027968
+      },
+      "barrier": {
+        "tokens_per_s_mean": 179.23960952480988,
+        "tokens_per_s_std": 0.6295395193303494,
+        "step_latency_ms": {
+          "mean": 89.26671600341797,
+          "p50": 71.51142120361328,
+          "p95": 142.41674194335937,
+          "p99": 147.23548217773438
+        },
+        "token_latency_ms": {
+          "mean": 890.8691813151041,
+          "p50": 888.7077941894531,
+          "p95": 1431.2078857421875,
+          "p99": 1431.2078857421875
+        },
+        "steps_mean": 16.0,
+        "starvation_steps_mean": 12.0,
+        "below_10pct_new_steps_mean": 12.0,
+        "starvation_steps_per_trial": [
+          12,
+          12,
+          12
+        ],
+        "peak_mem_gb": 12.075027968
+      },
+      "fscpq": {
+        "tokens_per_s_mean": 162.09823942512207,
+        "tokens_per_s_std": 15.015851649302142,
+        "step_latency_ms": {
+          "mean": 99.24540201822917,
+          "p50": 84.89532470703125,
+          "p95": 158.93487396240235,
+          "p99": 165.93923736572268
+        },
+        "token_latency_ms": {
+          "mean": 1004.8777491251627,
+          "p50": 972.6393737792969,
+          "p95": 1681.5185546875,
+          "p99": 1681.5185546875
+        },
+        "steps_mean": 16.0,
+        "starvation_steps_mean": 9.0,
+        "below_10pct_new_steps_mean": 9.0,
+        "starvation_steps_per_trial": [
+          9,
+          9,
+          9
+        ],
+        "peak_mem_gb": 12.477680128
+      },
+      "fscpq_res": {
+        "tokens_per_s_mean": 116.38006239023677,
+        "tokens_per_s_std": 1.4386443595826963,
+        "step_latency_ms": {
+          "mean": 122.21750669126158,
+          "p50": 122.0260009765625,
+          "p95": 175.33464202880813,
+          "p99": 229.99861572265624
+        },
+        "token_latency_ms": {
+          "mean": 1294.5511572360992,
+          "p50": 1390.7453002929688,
+          "p95": 2108.156982421875,
+          "p99": 2187.234619140625
+        },
+        "steps_mean": 18.0,
+        "starvation_steps_mean": 0.0,
+        "below_10pct_new_steps_mean": 0.0,
+        "starvation_steps_per_trial": [
+          0,
+          0,
+          0
+        ],
+        "peak_mem_gb": 12.477679104
+      }
+    }
+  }
+}

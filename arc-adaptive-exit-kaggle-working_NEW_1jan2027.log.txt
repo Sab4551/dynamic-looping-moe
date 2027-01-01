@@ -1,0 +1,339 @@
+8.3s 1 0.00s - Debugger warning: It seems that frozen modules are being used, which may
+8.3s 2 0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+8.3s 3 0.00s - to python to disable frozen modules.
+8.3s 4 0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+8.9s 5 0.00s - Debugger warning: It seems that frozen modules are being used, which may
+8.9s 6 0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+8.9s 7 0.00s - to python to disable frozen modules.
+8.9s 8 0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+10.1s 9 Installing: ['transformers==4.55.4', 'huggingface_hub>=0.34.0,<1.0']
+25.4s 10 ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.
+25.4s 11 gradio-client 2.7.2 requires huggingface-hub<3.0,>=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.
+25.4s 12 gradio 6.30.0 requires huggingface-hub<3.0,>=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.
+25.4s 13 gradio 6.30.0 requires pillow<13.0,>=8.0, but you have pillow 13.0.0 which is incompatible.
+25.4s 14 diffusers 0.42.0 requires huggingface-hub<3.0,>=1.32.0, but you have huggingface-hub 0.36.2 which is incompatible.
+25.6s 15 ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.
+25.6s 16 gradio-client 2.7.2 requires huggingface-hub<3.0,>=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.
+25.6s 17 gradio 6.30.0 requires huggingface-hub<3.0,>=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.
+25.6s 18 gradio 6.30.0 requires pillow<13.0,>=8.0, but you have pillow 13.0.0 which is incompatible.
+25.6s 19 diffusers 0.42.0 requires huggingface-hub<3.0,>=1.32.0, but you have huggingface-hub 0.36.2 which is incompatible.
+25.6s 20 
+25.6s 21 ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.
+25.6s 22 gradio-client 2.7.2 requires huggingface-hub<3.0,>=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.
+25.6s 23 gradio 6.30.0 requires huggingface-hub<3.0,>=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.
+25.6s 24 gradio 6.30.0 requires pillow<13.0,>=8.0, but you have pillow 13.0.0 which is incompatible.
+25.6s 25 diffusers 0.42.0 requires huggingface-hub<3.0,>=1.32.0, but you have huggingface-hub 0.36.2 which is incompatible.
+36.8s 26 GPU: Tesla T4 | VRAM 15.64 GB | torch 2.11.0+cu130 | transformers 4.55.4
+36.8s 27 Power sampling backend: pynvml | power limit 70.0 W
+42.8s 28 Loading ByteDance/Ouro-2.6B in FP16 ...
+43.9s 29 A new version of the following files was downloaded from https://huggingface.co/ByteDance/Ouro-2.6B:
+43.9s 30 - configuration_ouro.py
+43.9s 31 . Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+43.9s 32 
+43.9s 33 A new version of the following files was downloaded from https://huggingface.co/ByteDance/Ouro-2.6B:
+43.9s 34 - configuration_ouro.py
+43.9s 35 . Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+44.0s 36 A new version of the following files was downloaded from https://huggingface.co/ByteDance/Ouro-2.6B:
+44.0s 37 - modeling_ouro.py
+44.0s 38 . Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+44.0s 39 
+44.0s 40 A new version of the following files was downloaded from https://huggingface.co/ByteDance/Ouro-2.6B:
+44.0s 41 - modeling_ouro.py
+44.0s 42 . Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+60.2s 43 WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+60.2s 44 I0000 00:00:1798810823.431993      23 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+60.4s 45 WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+60.4s 46 I0000 00:00:1798810823.431993      23 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+60.4s 47 
+60.4s 48 WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+60.4s 49 I0000 00:00:1798810823.431993      23 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+96.2s 50 Loaded ByteDance/Ouro-2.6B: 2,667,974,657 params, 48 layers x 4 loops = 192 KV slots, FP16 | VRAM used 5.34 GB
+99.3s 51 Loaded allenai/ai2_arc/ARC-Challenge test: first 100 questions, ids Mercury_7175875 .. Mercury_SC_417677 | numeric-label questions: 1
+99.4s 52 Prompt tokens: min 182, mean 219.9, max 287
+137.3s 53 Correctness checks: {"q0_static_matches_ouro_forward": true, "q0_static_depth_all_4": true, "q0_tau_above_1_matches_static": true, "q0_tau_above_1_depth_all_4": true, "q0_tau05_computed_equals_exit_on_decode": true, "q0_tau05_decode_loops_not_above_4": true, "q44_static_matches_ouro_forward": true, "q44_static_depth_all_4": true, "q44_tau_above_1_matches_static": true, "q44_tau_above_1_depth_all_4": true, "q44_tau05_computed_equals_exit_on_decode": true, "q44_tau05_decode_loops_not_above_4": true}
+137.3s 54 Batch size 2 (cap 2, max sequence length 385)
+137.3s 55 
+137.3s 56 [RUN] Static 4-Loop | batch size 2
+144.6s 57 [static_k4] 2/100 done | running acc 100.0% | elapsed 7s
+152.2s 58 [static_k4] 4/100 done | running acc 100.0% | elapsed 15s
+166.3s 59 [static_k4] 6/100 done | running acc 66.7% | elapsed 29s
+175.6s 60 [static_k4] 8/100 done | running acc 75.0% | elapsed 38s
+183.9s 61 [static_k4] 10/100 done | running acc 80.0% | elapsed 47s
+192.1s 62 [static_k4] 12/100 done | running acc 83.3% | elapsed 55s
+199.9s 63 [static_k4] 14/100 done | running acc 85.7% | elapsed 63s
+206.4s 64 [static_k4] 16/100 done | running acc 87.5% | elapsed 69s
+213.1s 65 [static_k4] 18/100 done | running acc 88.9% | elapsed 76s
+225.0s 66 [static_k4] 20/100 done | running acc 90.0% | elapsed 88s
+239.8s 67 [static_k4] 22/100 done | running acc 90.9% | elapsed 103s
+252.3s 68 [static_k4] 24/100 done | running acc 91.7% | elapsed 115s
+258.4s 69 [static_k4] 26/100 done | running acc 92.3% | elapsed 121s
+268.1s 70 [static_k4] 28/100 done | running acc 85.7% | elapsed 131s
+274.0s 71 [static_k4] 30/100 done | running acc 86.7% | elapsed 137s
+280.9s 72 [static_k4] 32/100 done | running acc 87.5% | elapsed 144s
+286.9s 73 [static_k4] 34/100 done | running acc 88.2% | elapsed 150s
+296.6s 74 [static_k4] 36/100 done | running acc 86.1% | elapsed 159s
+304.7s 75 [static_k4] 38/100 done | running acc 86.8% | elapsed 167s
+310.0s 76 [static_k4] 40/100 done | running acc 87.5% | elapsed 173s
+317.4s 77 [static_k4] 42/100 done | running acc 88.1% | elapsed 180s
+325.1s 78 [static_k4] 44/100 done | running acc 88.6% | elapsed 188s
+333.6s 79 [static_k4] 46/100 done | running acc 89.1% | elapsed 196s
+341.9s 80 [static_k4] 48/100 done | running acc 89.6% | elapsed 205s
+349.6s 81 [static_k4] 50/100 done | running acc 88.0% | elapsed 212s
+358.4s 82 [static_k4] 52/100 done | running acc 88.5% | elapsed 221s
+369.6s 83 [static_k4] 54/100 done | running acc 88.9% | elapsed 232s
+379.8s 84 [static_k4] 56/100 done | running acc 87.5% | elapsed 242s
+388.0s 85 [static_k4] 58/100 done | running acc 87.9% | elapsed 251s
+396.7s 86 [static_k4] 60/100 done | running acc 88.3% | elapsed 259s
+402.8s 87 [static_k4] 62/100 done | running acc 88.7% | elapsed 266s
+412.3s 88 [static_k4] 64/100 done | running acc 89.1% | elapsed 275s
+419.5s 89 [static_k4] 66/100 done | running acc 87.9% | elapsed 282s
+430.4s 90 [static_k4] 68/100 done | running acc 86.8% | elapsed 293s
+438.0s 91 [static_k4] 70/100 done | running acc 84.3% | elapsed 301s
+449.8s 92 [static_k4] 72/100 done | running acc 84.7% | elapsed 313s
+458.1s 93 [static_k4] 74/100 done | running acc 85.1% | elapsed 321s
+468.6s 94 [static_k4] 76/100 done | running acc 84.2% | elapsed 331s
+477.4s 95 [static_k4] 78/100 done | running acc 84.6% | elapsed 340s
+484.0s 96 [static_k4] 80/100 done | running acc 85.0% | elapsed 347s
+491.8s 97 [static_k4] 82/100 done | running acc 85.4% | elapsed 355s
+499.3s 98 [static_k4] 84/100 done | running acc 85.7% | elapsed 362s
+509.1s 99 [static_k4] 86/100 done | running acc 86.0% | elapsed 372s
+519.3s 100 [static_k4] 88/100 done | running acc 86.4% | elapsed 382s
+530.9s 101 [static_k4] 90/100 done | running acc 86.7% | elapsed 394s
+539.3s 102 [static_k4] 92/100 done | running acc 87.0% | elapsed 402s
+547.8s 103 [static_k4] 94/100 done | running acc 87.2% | elapsed 411s
+557.8s 104 [static_k4] 96/100 done | running acc 87.5% | elapsed 421s
+566.4s 105 [static_k4] 98/100 done | running acc 87.8% | elapsed 429s
+573.3s 106 [static_k4] 100/100 done | running acc 88.0% | elapsed 436s
+573.3s 107 [static_k4] acc 88/100 | mean exit depth 4.0 | mean computed loops/tok 4.0 | hist {'L1': 0, 'L2': 0, 'L3': 0, 'L4': 2350} | 5.39 tok/s | 67.34 W | 12.49456 J/tok | 436.041 s | peak VRAM 7.44 GB
+573.3s 108 
+573.3s 109 [RUN] Live Adaptive Exit (tau=0.7) | batch size 2
+580.5s 110 [adaptive_tau07] 2/100 done | running acc 100.0% | elapsed 7s
+588.2s 111 [adaptive_tau07] 4/100 done | running acc 100.0% | elapsed 15s
+601.9s 112 [adaptive_tau07] 6/100 done | running acc 66.7% | elapsed 29s
+610.7s 113 [adaptive_tau07] 8/100 done | running acc 75.0% | elapsed 37s
+619.0s 114 [adaptive_tau07] 10/100 done | running acc 80.0% | elapsed 46s
+627.1s 115 [adaptive_tau07] 12/100 done | running acc 83.3% | elapsed 54s
+634.9s 116 [adaptive_tau07] 14/100 done | running acc 85.7% | elapsed 62s
+641.1s 117 [adaptive_tau07] 16/100 done | running acc 87.5% | elapsed 68s
+647.5s 118 [adaptive_tau07] 18/100 done | running acc 88.9% | elapsed 74s
+660.0s 119 [adaptive_tau07] 20/100 done | running acc 90.0% | elapsed 87s
+673.4s 120 [adaptive_tau07] 22/100 done | running acc 90.9% | elapsed 100s
+683.6s 121 [adaptive_tau07] 24/100 done | running acc 91.7% | elapsed 110s
+689.6s 122 [adaptive_tau07] 26/100 done | running acc 92.3% | elapsed 116s
+699.0s 123 [adaptive_tau07] 28/100 done | running acc 85.7% | elapsed 126s
+704.9s 124 [adaptive_tau07] 30/100 done | running acc 86.7% | elapsed 132s
+711.6s 125 [adaptive_tau07] 32/100 done | running acc 87.5% | elapsed 138s
+717.4s 126 [adaptive_tau07] 34/100 done | running acc 88.2% | elapsed 144s
+726.6s 127 [adaptive_tau07] 36/100 done | running acc 86.1% | elapsed 153s
+734.5s 128 [adaptive_tau07] 38/100 done | running acc 86.8% | elapsed 161s
+739.6s 129 [adaptive_tau07] 40/100 done | running acc 87.5% | elapsed 166s
+746.9s 130 [adaptive_tau07] 42/100 done | running acc 88.1% | elapsed 174s
+754.6s 131 [adaptive_tau07] 44/100 done | running acc 88.6% | elapsed 181s
+763.1s 132 [adaptive_tau07] 46/100 done | running acc 89.1% | elapsed 190s
+771.0s 133 [adaptive_tau07] 48/100 done | running acc 89.6% | elapsed 198s
+778.4s 134 [adaptive_tau07] 50/100 done | running acc 88.0% | elapsed 205s
+787.2s 135 [adaptive_tau07] 52/100 done | running acc 88.5% | elapsed 214s
+797.8s 136 [adaptive_tau07] 54/100 done | running acc 88.9% | elapsed 225s
+807.8s 137 [adaptive_tau07] 56/100 done | running acc 87.5% | elapsed 234s
+815.9s 138 [adaptive_tau07] 58/100 done | running acc 87.9% | elapsed 243s
+824.5s 139 [adaptive_tau07] 60/100 done | running acc 88.3% | elapsed 251s
+830.6s 140 [adaptive_tau07] 62/100 done | running acc 88.7% | elapsed 257s
+840.0s 141 [adaptive_tau07] 64/100 done | running acc 89.1% | elapsed 267s
+847.2s 142 [adaptive_tau07] 66/100 done | running acc 87.9% | elapsed 274s
+857.8s 143 [adaptive_tau07] 68/100 done | running acc 86.8% | elapsed 285s
+865.3s 144 [adaptive_tau07] 70/100 done | running acc 84.3% | elapsed 292s
+876.9s 145 [adaptive_tau07] 72/100 done | running acc 84.7% | elapsed 304s
+885.1s 146 [adaptive_tau07] 74/100 done | running acc 85.1% | elapsed 312s
+895.3s 147 [adaptive_tau07] 76/100 done | running acc 84.2% | elapsed 322s
+904.0s 148 [adaptive_tau07] 78/100 done | running acc 84.6% | elapsed 331s
+910.3s 149 [adaptive_tau07] 80/100 done | running acc 85.0% | elapsed 337s
+916.8s 150 [adaptive_tau07] 82/100 done | running acc 85.4% | elapsed 343s
+924.2s 151 [adaptive_tau07] 84/100 done | running acc 85.7% | elapsed 351s
+933.9s 152 [adaptive_tau07] 86/100 done | running acc 86.0% | elapsed 361s
+943.8s 153 [adaptive_tau07] 88/100 done | running acc 86.4% | elapsed 370s
+954.6s 154 [adaptive_tau07] 90/100 done | running acc 86.7% | elapsed 381s
+962.8s 155 [adaptive_tau07] 92/100 done | running acc 87.0% | elapsed 390s
+971.2s 156 [adaptive_tau07] 94/100 done | running acc 87.2% | elapsed 398s
+980.8s 157 [adaptive_tau07] 96/100 done | running acc 87.5% | elapsed 408s
+989.2s 158 [adaptive_tau07] 98/100 done | running acc 87.8% | elapsed 416s
+996.0s 159 [adaptive_tau07] 100/100 done | running acc 88.0% | elapsed 423s
+996.0s 160 [adaptive_tau07] acc 88/100 | mean exit depth 3.7419 | mean computed loops/tok 3.7419 | hist {'L1': 0, 'L2': 0, 'L3': 604, 'L4': 1736} | 5.54 tok/s | 67.51 W | 12.19579 J/tok | 422.699 s | peak VRAM 7.44 GB
+996.0s 161 
+996.0s 162 [RUN] Live Adaptive Exit (tau=0.5) | batch size 2
+1002.5s 163 [adaptive_tau05] 2/100 done | running acc 100.0% | elapsed 7s
+1008.5s 164 [adaptive_tau05] 4/100 done | running acc 100.0% | elapsed 12s
+1018.8s 165 [adaptive_tau05] 6/100 done | running acc 66.7% | elapsed 23s
+1026.6s 166 [adaptive_tau05] 8/100 done | running acc 75.0% | elapsed 31s
+1034.5s 167 [adaptive_tau05] 10/100 done | running acc 80.0% | elapsed 38s
+1043.3s 168 [adaptive_tau05] 12/100 done | running acc 83.3% | elapsed 47s
+1050.0s 169 [adaptive_tau05] 14/100 done | running acc 85.7% | elapsed 54s
+1055.2s 170 [adaptive_tau05] 16/100 done | running acc 87.5% | elapsed 59s
+1062.3s 171 [adaptive_tau05] 18/100 done | running acc 88.9% | elapsed 66s
+1072.8s 172 [adaptive_tau05] 20/100 done | running acc 90.0% | elapsed 77s
+1085.4s 173 [adaptive_tau05] 22/100 done | running acc 90.9% | elapsed 89s
+1095.1s 174 [adaptive_tau05] 24/100 done | running acc 91.7% | elapsed 99s
+1100.2s 175 [adaptive_tau05] 26/100 done | running acc 92.3% | elapsed 104s
+1108.8s 176 [adaptive_tau05] 28/100 done | running acc 85.7% | elapsed 113s
+1116.3s 177 [adaptive_tau05] 30/100 done | running acc 86.7% | elapsed 120s
+1124.5s 178 [adaptive_tau05] 32/100 done | running acc 87.5% | elapsed 128s
+1130.1s 179 [adaptive_tau05] 34/100 done | running acc 88.2% | elapsed 134s
+1141.0s 180 [adaptive_tau05] 36/100 done | running acc 86.1% | elapsed 145s
+1148.2s 181 [adaptive_tau05] 38/100 done | running acc 86.8% | elapsed 152s
+1152.6s 182 [adaptive_tau05] 40/100 done | running acc 87.5% | elapsed 157s
+1158.9s 183 [adaptive_tau05] 42/100 done | running acc 88.1% | elapsed 163s
+1166.2s 184 [adaptive_tau05] 44/100 done | running acc 88.6% | elapsed 170s
+1176.1s 185 [adaptive_tau05] 46/100 done | running acc 89.1% | elapsed 180s
+1182.1s 186 [adaptive_tau05] 48/100 done | running acc 89.6% | elapsed 186s
+1188.8s 187 [adaptive_tau05] 50/100 done | running acc 88.0% | elapsed 193s
+1194.7s 188 [adaptive_tau05] 52/100 done | running acc 88.5% | elapsed 199s
+1204.4s 189 [adaptive_tau05] 54/100 done | running acc 88.9% | elapsed 208s
+1213.5s 190 [adaptive_tau05] 56/100 done | running acc 87.5% | elapsed 218s
+1220.5s 191 [adaptive_tau05] 58/100 done | running acc 87.9% | elapsed 225s
+1227.9s 192 [adaptive_tau05] 60/100 done | running acc 88.3% | elapsed 232s
+1235.0s 193 [adaptive_tau05] 62/100 done | running acc 88.7% | elapsed 239s
+1242.9s 194 [adaptive_tau05] 64/100 done | running acc 89.1% | elapsed 247s
+1249.3s 195 [adaptive_tau05] 66/100 done | running acc 87.9% | elapsed 253s
+1257.9s 196 [adaptive_tau05] 68/100 done | running acc 86.8% | elapsed 262s
+1264.5s 197 [adaptive_tau05] 70/100 done | running acc 85.7% | elapsed 268s
+1271.8s 198 [adaptive_tau05] 72/100 done | running acc 86.1% | elapsed 276s
+1285.9s 199 [adaptive_tau05] 74/100 done | running acc 86.5% | elapsed 290s
+1292.8s 200 [adaptive_tau05] 76/100 done | running acc 85.5% | elapsed 297s
+1300.2s 201 [adaptive_tau05] 78/100 done | running acc 85.9% | elapsed 304s
+1306.6s 202 [adaptive_tau05] 80/100 done | running acc 86.2% | elapsed 311s
+1312.3s 203 [adaptive_tau05] 82/100 done | running acc 86.6% | elapsed 316s
+1318.7s 204 [adaptive_tau05] 84/100 done | running acc 86.9% | elapsed 323s
+1327.7s 205 [adaptive_tau05] 86/100 done | running acc 87.2% | elapsed 332s
+1336.1s 206 [adaptive_tau05] 88/100 done | running acc 87.5% | elapsed 340s
+1345.7s 207 [adaptive_tau05] 90/100 done | running acc 87.8% | elapsed 350s
+1353.0s 208 [adaptive_tau05] 92/100 done | running acc 88.0% | elapsed 357s
+1360.7s 209 [adaptive_tau05] 94/100 done | running acc 88.3% | elapsed 365s
+1368.9s 210 [adaptive_tau05] 96/100 done | running acc 88.5% | elapsed 373s
+1376.4s 211 [adaptive_tau05] 98/100 done | running acc 88.8% | elapsed 380s
+1382.4s 212 [adaptive_tau05] 100/100 done | running acc 89.0% | elapsed 386s
+1382.4s 213 [adaptive_tau05] acc 89/100 | mean exit depth 3.2279 | mean computed loops/tok 3.2279 | hist {'L1': 0, 'L2': 78, 'L3': 1714, 'L4': 630} | 6.27 tok/s | 67.29 W | 10.73524 J/tok | 386.411 s | peak VRAM 7.44 GB
+1383.1s 214 
+1383.1s 215 Saved /kaggle/working/arc_adaptive_exit_results.json
+1383.1s 216 Saved /kaggle/working/arc_adaptive_exit_summary.png
+1383.1s 217 
+1383.1s 218 === ARC_BENCHMARK_FINAL_JSON ===
+1383.1s 219 {
+1383.1s 220 "benchmark": "Non-math live adaptive exit check: AI2 ARC-Challenge, first 100 test questions",
+1383.1s 221 "gpu": "Tesla T4",
+1383.1s 222 "runtime_s": 1372.4,
+1383.1s 223 "peak_vram_gb": 7.44,
+1383.1s 224 "correctness_checks": {
+1383.1s 225 "q0_static_matches_ouro_forward": true,
+1383.1s 226 "q0_static_depth_all_4": true,
+1383.1s 227 "q0_tau_above_1_matches_static": true,
+1383.1s 228 "q0_tau_above_1_depth_all_4": true,
+1383.1s 229 "q0_tau05_computed_equals_exit_on_decode": true,
+1383.1s 230 "q0_tau05_decode_loops_not_above_4": true,
+1383.1s 231 "q44_static_matches_ouro_forward": true,
+1383.1s 232 "q44_static_depth_all_4": true,
+1383.1s 233 "q44_tau_above_1_matches_static": true,
+1383.1s 234 "q44_tau_above_1_depth_all_4": true,
+1383.1s 235 "q44_tau05_computed_equals_exit_on_decode": true,
+1383.1s 236 "q44_tau05_decode_loops_not_above_4": true
+1383.1s 237 },
+1383.1s 238 "runs": {
+1383.1s 239 "static_k4": {
+1383.1s 240 "mode": "Static 4-Loop",
+1383.1s 241 "threshold": null,
+1383.1s 242 "correct": 88,
+1383.1s 243 "n_questions": 100,
+1383.1s 244 "accuracy_pct": 88.0,
+1383.1s 245 "mean_exit_depth": 4.0,
+1383.1s 246 "mean_computed_loops_per_token": 4.0,
+1383.1s 247 "exit_depth_histogram": {
+1383.1s 248 "L1": 0,
+1383.1s 249 "L2": 0,
+1383.1s 250 "L3": 0,
+1383.1s 251 "L4": 2350
+1383.1s 252 },
+1383.1s 253 "tokens_per_s": 5.39,
+1383.1s 254 "mean_power_w": 67.34,
+1383.1s 255 "energy_joules": 29362.21,
+1383.1s 256 "joules_per_token": 12.49456,
+1383.1s 257 "wall_clock_s": 436.041,
+1383.1s 258 "generated_tokens": 2350,
+1383.1s 259 "no_answer_extracted": 0
+1383.1s 260 },
+1383.1s 261 "adaptive_tau07": {
+1383.1s 262 "mode": "Live Adaptive Exit (tau=0.7)",
+1383.1s 263 "threshold": 0.7,
+1383.1s 264 "correct": 88,
+1383.1s 265 "n_questions": 100,
+1383.1s 266 "accuracy_pct": 88.0,
+1383.1s 267 "mean_exit_depth": 3.7419,
+1383.1s 268 "mean_computed_loops_per_token": 3.7419,
+1383.1s 269 "exit_depth_histogram": {
+1383.1s 270 "L1": 0,
+1383.1s 271 "L2": 0,
+1383.1s 272 "L3": 604,
+1383.1s 273 "L4": 1736
+1383.1s 274 },
+1383.1s 275 "tokens_per_s": 5.54,
+1383.1s 276 "mean_power_w": 67.51,
+1383.1s 277 "energy_joules": 28538.16,
+1383.1s 278 "joules_per_token": 12.19579,
+1383.1s 279 "wall_clock_s": 422.699,
+1383.1s 280 "generated_tokens": 2340,
+1383.1s 281 "no_answer_extracted": 0
+1383.1s 282 },
+1383.1s 283 "adaptive_tau05": {
+1383.1s 284 "mode": "Live Adaptive Exit (tau=0.5)",
+1383.1s 285 "threshold": 0.5,
+1383.1s 286 "correct": 89,
+1383.1s 287 "n_questions": 100,
+1383.1s 288 "accuracy_pct": 89.0,
+1383.1s 289 "mean_exit_depth": 3.2279,
+1383.1s 290 "mean_computed_loops_per_token": 3.2279,
+1383.1s 291 "exit_depth_histogram": {
+1383.1s 292 "L1": 0,
+1383.1s 293 "L2": 78,
+1383.1s 294 "L3": 1714,
+1383.1s 295 "L4": 630
+1383.1s 296 },
+1383.1s 297 "tokens_per_s": 6.27,
+1383.1s 298 "mean_power_w": 67.29,
+1383.1s 299 "energy_joules": 26000.76,
+1383.1s 300 "joules_per_token": 10.73524,
+1383.1s 301 "wall_clock_s": 386.411,
+1383.1s 302 "generated_tokens": 2422,
+1383.1s 303 "no_answer_extracted": 0
+1383.1s 304 }
+1383.1s 305 },
+1383.1s 306 "comparisons": {
+1383.1s 307 "adaptive_tau07": {
+1383.1s 308 "accuracy_change_points_vs_static": 0.0,
+1383.1s 309 "computed_loops_change_pct_vs_static": -6.45,
+1383.1s 310 "throughput_change_pct_vs_static": 2.78,
+1383.1s 311 "energy_per_token_change_pct_vs_static": -2.39,
+1383.1s 312 "same_predicted_letter_as_static": 100
+1383.1s 313 },
+1383.1s 314 "adaptive_tau05": {
+1383.1s 315 "accuracy_change_points_vs_static": 1.0,
+1383.1s 316 "computed_loops_change_pct_vs_static": -19.3,
+1383.1s 317 "throughput_change_pct_vs_static": 16.33,
+1383.1s 318 "energy_per_token_change_pct_vs_static": -14.08,
+1383.1s 319 "same_predicted_letter_as_static": 98
+1383.1s 320 }
+1383.1s 321 },
+1383.1s 322 "question_ids_first_last": [
+1383.1s 323 "Mercury_7175875",
+1383.1s 324 "Mercury_SC_417677"
+1383.1s 325 ],
+1383.1s 326 "files": [
+1383.1s 327 "/kaggle/working/arc_adaptive_exit_results.json",
+1383.1s 328 "/kaggle/working/arc_adaptive_exit_summary.png"
+1383.1s 329 ]
+1383.1s 330 }
+1383.1s 331 === END ARC_BENCHMARK_FINAL_JSON ===
+1389.2s 332 /usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\|'
+1389.2s 333 cells[i][c] = re.sub('\\\\\|', '|', cell)
+1389.4s 334 /usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+1389.4s 335 text = re.sub(r'_', '\_', text) # Escape underscores in display text
+1390.1s 336 [NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+1390.2s 337 [NbConvertApp] Writing 266318 bytes to __notebook__.ipynb
+1392.8s 338 [NbConvertApp] Converting notebook __notebook__.ipynb to html
+1393.4s 339 [NbConvertApp] Writing 643212 bytes to __results__.html

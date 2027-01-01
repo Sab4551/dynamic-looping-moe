@@ -1,0 +1,48 @@
+✓ Initialized. View run at 
+https://modal.com/apps/sabrann735/main/ap-QmWAxVy9rnSQ1iBXiLpQm2
+✓ Created objects.
+├── ✓ Uploaded 
+│   /workspace/raw-readings-tests/to-run-2026-12-31/benchmarks/modal_p1_h200/mod
+│   al_p1_multi_h100.py
+└── ✓ Created Function run_p1_multi_h100.
+[NODE] 4x NVIDIA H100 80GB HBM3 | Combined MaxP=2800.0 W | Idle=288.83 W ([71.51, 72.19, 71.07, 74.06])
+
+[1AFetching 13 files:   0%|          | 0/13 [00:00<?, ?it/s]
+[1AFetching 13 files:  62%|██████▏   | 8/13 [00:00<00:00,  9.41it/s]
+[1AFetching 13 files: 100%|██████████| 13/13 [00:10<00:00,  1.23it/s]
+
+[1AGenerating train split:   0%|          | 0/7473 [00:00<?, ? examples/s]Generating train split: 100%|██████████| 7473/7473 [00:00<00:00, 352913.74 examples/s]
+
+[1AGenerating test split:   0%|          | 0/1319 [00:00<?, ? examples/s]Generating test split: 100%|██████████| 1319/1319 [00:00<00:00, 314853.28 examples/s]
+[CACHE] Pre-downloaded ByteDance/Ouro-2.6B + GSM8K in 13.5s
+/usr/local/lib/python3.11/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+/usr/local/lib/python3.11/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+/usr/local/lib/python3.11/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+/usr/local/lib/python3.11/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+  [Worker 3] ready | VRAM=7.9 GB
+  [Worker 2] ready | VRAM=7.9 GB
+  [Worker 1] ready | VRAM=7.9 GB
+  [Worker 0] ready | VRAM=7.9 GB
+
+=== 4x H100 Batch B_per_gpu=256 (B_total=1024) ===
+  static   |   6121.4 tok/s | Mean=1277.3W (45.6% MaxP) | Swing= 373.8W (13.3% MaxP) | Std= 79.0W (CV= 6.2%) | |dP/dt|= 167.9 W/s | 0.2055 J/tok
+  barrier  |   7102.3 tok/s | Mean=1170.8W (41.8% MaxP) | Swing= 519.7W (18.6% MaxP) | Std= 90.2W (CV= 7.7%) | |dP/dt|= 213.8 W/s | 0.1616 J/tok
+  fscpq    |   9265.3 tok/s | Mean=1367.3W (48.8% MaxP) | Swing= 641.8W (22.9% MaxP) | Std=105.2W (CV= 7.7%) | |dP/dt|= 166.5 W/s | 0.1443 J/tok
+  >>> B_total=1024: FS-CPQ vs Barrier: 1.305x tok/s, Swing -23.5%, Std -16.5%, Energy saved 10.7% (vs Static: 29.8%)
+
+=== 4x H100 Batch B_per_gpu=512 (B_total=2048) ===
+  static   |  10476.3 tok/s | Mean=1818.8W (65.0% MaxP) | Swing= 910.8W (32.5% MaxP) | Std=155.1W (CV= 8.5%) | |dP/dt|= 238.2 W/s | 0.1694 J/tok
+  barrier  |  11668.9 tok/s | Mean=1581.9W (56.5% MaxP) | Swing= 842.1W (30.1% MaxP) | Std=139.2W (CV= 8.8%) | |dP/dt|= 361.0 W/s | 0.1329 J/tok
+  fscpq    |  14994.2 tok/s | Mean=1884.2W (67.3% MaxP) | Swing= 927.2W (33.1% MaxP) | Std=159.2W (CV= 8.4%) | |dP/dt|= 206.7 W/s | 0.1225 J/tok
+  >>> B_total=2048: FS-CPQ vs Barrier: 1.285x tok/s, Swing -10.1%, Std -14.3%, Energy saved 7.8% (vs Static: 27.7%)
+
+[DONE] Priority 1 (4x H100) completed in 108.84s.
+Saved /workspace/modal-bench/multi_h100_power_stability.json
+Saved chart /workspace/modal-bench/multi_h100_power_stability_chart.png
+Stopping app - local entrypoint completed.
+✓ App completed. View run at 
+https://modal.com/apps/sabrann735/main/ap-QmWAxVy9rnSQ1iBXiLpQm2

@@ -1,0 +1,363 @@
+{
+  "batch_size": 64,
+  "jobs": 256,
+  "trials": 3,
+  "k_max": 4,
+  "seed": 42,
+  "quick": false,
+  "device": {
+    "cuda_available": false,
+    "gpu_name": null,
+    "tdp_w": null,
+    "nvidia_smi": false
+  },
+  "power": {
+    "n_samples": 0,
+    "mean_w": null,
+    "peak_w": null,
+    "tdp_w": null,
+    "pct_tdp": null
+  },
+  "gpu_kernel_s": 0.0,
+  "duration_s": 0.01828822199604474,
+  "total_tokens": 768,
+  "policies": {
+    "static": {
+      "tok_s": 16000.0,
+      "step_p99_ms": 1.0,
+      "token_p99_ms": 16.0,
+      "starvation_steps": 0.0,
+      "slot_utilization": 1.0,
+      "mean_w": null,
+      "pct_tdp": null,
+      "power_n_samples": 0,
+      "j_per_tok": null,
+      "inference_mfu_pct": null
+    },
+    "barrier": {
+      "tok_s": 16000.0,
+      "step_p99_ms": 1.0,
+      "token_p99_ms": 16.0,
+      "starvation_steps": 0.0,
+      "slot_utilization": 0.6389973958333334,
+      "mean_w": null,
+      "pct_tdp": null,
+      "power_n_samples": 0,
+      "j_per_tok": null,
+      "inference_mfu_pct": null
+    },
+    "fscpq": {
+      "tok_s": 20239.31623931624,
+      "step_p99_ms": 1.0,
+      "token_p99_ms": 12.0,
+      "starvation_steps": 0.0,
+      "slot_utilization": 0.8078592414529915,
+      "mean_w": null,
+      "pct_tdp": null,
+      "power_n_samples": 0,
+      "j_per_tok": null,
+      "inference_mfu_pct": null
+    },
+    "fscpq_res": {
+      "tok_s": 20239.31623931624,
+      "step_p99_ms": 1.0,
+      "token_p99_ms": 12.0,
+      "starvation_steps": 0.0,
+      "slot_utilization": 0.8078592414529915,
+      "mean_w": null,
+      "pct_tdp": null,
+      "power_n_samples": 0,
+      "j_per_tok": null,
+      "inference_mfu_pct": null
+    }
+  },
+  "trials_raw": {
+    "static": [
+      {
+        "policy": "static",
+        "completed": 256,
+        "steps": 16,
+        "throughput_tok_s": 16000.0,
+        "step_p99_ms": 1.0,
+        "token_p99_ms": 16.0,
+        "token_mean_ms": 10.0,
+        "starvation_steps": 0,
+        "active_slot_utilization": 1.0,
+        "executed_loops": 1024,
+        "max_slots": 64,
+        "k_max": 4,
+        "reservation_frac": 0.0,
+        "wall_s": 0.0005457389997900464,
+        "active_ok": true
+      },
+      {
+        "policy": "static",
+        "completed": 256,
+        "steps": 16,
+        "throughput_tok_s": 16000.0,
+        "step_p99_ms": 1.0,
+        "token_p99_ms": 16.0,
+        "token_mean_ms": 10.0,
+        "starvation_steps": 0,
+        "active_slot_utilization": 1.0,
+        "executed_loops": 1024,
+        "max_slots": 64,
+        "k_max": 4,
+        "reservation_frac": 0.0,
+        "wall_s": 0.0004823399940505624,
+        "active_ok": true
+      },
+      {
+        "policy": "static",
+        "completed": 256,
+        "steps": 16,
+        "throughput_tok_s": 16000.0,
+        "step_p99_ms": 1.0,
+        "token_p99_ms": 16.0,
+        "token_mean_ms": 10.0,
+        "starvation_steps": 0,
+        "active_slot_utilization": 1.0,
+        "executed_loops": 1024,
+        "max_slots": 64,
+        "k_max": 4,
+        "reservation_frac": 0.0,
+        "wall_s": 0.00047701299627078697,
+        "active_ok": true
+      }
+    ],
+    "barrier": [
+      {
+        "policy": "barrier",
+        "completed": 256,
+        "steps": 16,
+        "throughput_tok_s": 16000.0,
+        "step_p99_ms": 1.0,
+        "token_p99_ms": 16.0,
+        "token_mean_ms": 8.50390625,
+        "starvation_steps": 0,
+        "active_slot_utilization": 0.6259765625,
+        "executed_loops": 641,
+        "max_slots": 64,
+        "k_max": 4,
+        "reservation_frac": 0.0,
+        "wall_s": 0.0004336419951869175,
+        "active_ok": true
+      },
+      {
+        "policy": "barrier",
+        "completed": 256,
+        "steps": 16,
+        "throughput_tok_s": 16000.0,
+        "step_p99_ms": 1.0,
+        "token_p99_ms": 16.0,
+        "token_mean_ms": 8.62890625,
+        "starvation_steps": 0,
+        "active_slot_utilization": 0.6572265625,
+        "executed_loops": 673,
+        "max_slots": 64,
+        "k_max": 4,
+        "reservation_frac": 0.0,
+        "wall_s": 0.0004212640051264316,
+        "active_ok": true
+      },
+      {
+        "policy": "barrier",
+        "completed": 256,
+        "steps": 16,
+        "throughput_tok_s": 16000.0,
+        "step_p99_ms": 1.0,
+        "token_p99_ms": 16.0,
+        "token_mean_ms": 8.53515625,
+        "starvation_steps": 0,
+        "active_slot_utilization": 0.6337890625,
+        "executed_loops": 649,
+        "max_slots": 64,
+        "k_max": 4,
+        "reservation_frac": 0.0,
+        "wall_s": 0.0004132230023969896,
+        "active_ok": true
+      }
+    ],
+    "fscpq": [
+      {
+        "policy": "fscpq",
+        "completed": 256,
+        "steps": 12,
+        "throughput_tok_s": 21333.333333333332,
+        "step_p99_ms": 1.0,
+        "token_p99_ms": 12.0,
+        "token_mean_ms": 6.1640625,
+        "starvation_steps": 0,
+        "active_slot_utilization": 0.8346354166666666,
+        "executed_loops": 641,
+        "max_slots": 64,
+        "k_max": 4,
+        "reservation_frac": 0.0,
+        "wall_s": 0.0012383259963826276,
+        "active_ok": true
+      },
+      {
+        "policy": "fscpq",
+        "completed": 256,
+        "steps": 13,
+        "throughput_tok_s": 19692.30769230769,
+        "step_p99_ms": 1.0,
+        "token_p99_ms": 12.0,
+        "token_mean_ms": 6.28515625,
+        "starvation_steps": 0,
+        "active_slot_utilization": 0.8088942307692307,
+        "executed_loops": 673,
+        "max_slots": 64,
+        "k_max": 4,
+        "reservation_frac": 0.0,
+        "wall_s": 0.001316762005444616,
+        "active_ok": true
+      },
+      {
+        "policy": "fscpq",
+        "completed": 256,
+        "steps": 13,
+        "throughput_tok_s": 19692.30769230769,
+        "step_p99_ms": 1.0,
+        "token_p99_ms": 12.0,
+        "token_mean_ms": 6.203125,
+        "starvation_steps": 0,
+        "active_slot_utilization": 0.7800480769230769,
+        "executed_loops": 649,
+        "max_slots": 64,
+        "k_max": 4,
+        "reservation_frac": 0.0,
+        "wall_s": 0.0012528149964055046,
+        "active_ok": true
+      }
+    ],
+    "fscpq_res": [
+      {
+        "policy": "fscpq_res",
+        "completed": 256,
+        "steps": 12,
+        "throughput_tok_s": 21333.333333333332,
+        "step_p99_ms": 1.0,
+        "token_p99_ms": 12.0,
+        "token_mean_ms": 6.1640625,
+        "starvation_steps": 0,
+        "active_slot_utilization": 0.8346354166666666,
+        "executed_loops": 641,
+        "max_slots": 64,
+        "k_max": 4,
+        "reservation_frac": 0.1,
+        "wall_s": 0.0012160589976701885,
+        "active_ok": true
+      },
+      {
+        "policy": "fscpq_res",
+        "completed": 256,
+        "steps": 13,
+        "throughput_tok_s": 19692.30769230769,
+        "step_p99_ms": 1.0,
+        "token_p99_ms": 12.0,
+        "token_mean_ms": 6.28515625,
+        "starvation_steps": 0,
+        "active_slot_utilization": 0.8088942307692307,
+        "executed_loops": 673,
+        "max_slots": 64,
+        "k_max": 4,
+        "reservation_frac": 0.1,
+        "wall_s": 0.0012780880060745403,
+        "active_ok": true
+      },
+      {
+        "policy": "fscpq_res",
+        "completed": 256,
+        "steps": 13,
+        "throughput_tok_s": 19692.30769230769,
+        "step_p99_ms": 1.0,
+        "token_p99_ms": 12.0,
+        "token_mean_ms": 6.203125,
+        "starvation_steps": 0,
+        "active_slot_utilization": 0.7800480769230769,
+        "executed_loops": 649,
+        "max_slots": 64,
+        "k_max": 4,
+        "reservation_frac": 0.1,
+        "wall_s": 0.0012477060008677654,
+        "active_ok": true
+      }
+    ]
+  },
+  "raw_readings": {
+    "note": "Raw power samples, not rounded, taken across the whole benchmark (all policies and trials together), not per policy. Times are time.perf_counter() seconds. Empty if nvidia-smi was not used. Step times here are scheduler model values (config step_ms), not measured GPU step times.",
+    "power_samples": [],
+    "per_policy_note": "Each policy's mean_w, pct_tdp and j_per_tok use only the samples whose time falls inside that policy's own run windows. A policy with no sample inside its windows gets None, not the whole-benchmark average.",
+    "per_policy": {
+      "static": {
+        "windows_perf_counter": [
+          [
+            32947.231200989,
+            32947.231976343
+          ],
+          [
+            32947.235455753,
+            32947.236112276
+          ],
+          [
+            32947.239666869,
+            32947.240314373
+          ]
+        ],
+        "power_samples": []
+      },
+      "barrier": {
+        "windows_perf_counter": [
+          [
+            32947.231977051,
+            32947.232599039
+          ],
+          [
+            32947.236112525,
+            32947.236696777
+          ],
+          [
+            32947.240314589,
+            32947.240888171
+          ]
+        ],
+        "power_samples": []
+      },
+      "fscpq": {
+        "windows_perf_counter": [
+          [
+            32947.232599383,
+            32947.234003361
+          ],
+          [
+            32947.236696978,
+            32947.238175937
+          ],
+          [
+            32947.24088834,
+            32947.242301218
+          ]
+        ],
+        "power_samples": []
+      },
+      "fscpq_res": {
+        "windows_perf_counter": [
+          [
+            32947.234003565,
+            32947.235388983
+          ],
+          [
+            32947.238176153,
+            32947.239613761
+          ],
+          [
+            32947.242301398,
+            32947.243710104
+          ]
+        ],
+        "power_samples": []
+      }
+    }
+  }
+}
