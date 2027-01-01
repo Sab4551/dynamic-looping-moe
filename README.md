@@ -222,6 +222,12 @@ The Kaggle Tesla T4 FP16 run used frozen `ByteDance/Ouro-2.6B` on the first 100 
 - Adaptive `tau=0.5`: `89/100`, mean depth `3.2279`, `6.56 tok/s`, `9.84 J/tok`, `-19.3%` loops, `+16.73%` tok/s, `-13.95%` J/tok, and `98/100` letter agreement with Static.
 - All 12 correctness checks passed.
 
+The later ARC rerun, marked NEW DATA, is in [`arc_adaptive_exit_results_NEW_1jan2027.json`](arc_adaptive_exit_results_NEW_1jan2027.json):
+
+- Static 4-loop: `88/100`, `5.39 tok/s`, `12.49456 J/tok`.
+- Adaptive `tau=0.7`: `88/100`, mean depth `3.7419`, `5.54 tok/s`, `12.19579 J/tok`.
+- Adaptive `tau=0.5`: `89/100`, mean depth `3.2279`, `6.27 tok/s`, `10.73524 J/tok`, `-14.08%` J/tok.
+
 ![ARC-Challenge Test 2 adaptive-exit summary](figures/arc_adaptive_exit_summary.png)
 
 ## License
