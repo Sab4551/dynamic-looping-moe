@@ -56,8 +56,10 @@ This repository holds the paper, source, figures, simulators, and hardware measu
 | [`ts_fb_esrl_chart.png`](ts_fb_esrl_chart.png) | Summary chart of the Test 1 TS-FB-ESRL proof-of-concept |
 | [`figures/ts_fb_esrl_chart.png`](figures/ts_fb_esrl_chart.png) | Same Test 1 chart, as included by the paper source |
 | [`arc_adaptive_exit_benchmark.py`](arc_adaptive_exit_benchmark.py) | Kaggle T4 script for the Test 2 ARC-Challenge non-math adaptive-exit benchmark |
-| [`arc_adaptive_exit_results.json`](arc_adaptive_exit_results.json) | Raw JSON from the Test 2 ARC-Challenge run on 100 questions |
-| [`figures/arc_adaptive_exit_summary.png`](figures/arc_adaptive_exit_summary.png) | Summary chart of the Test 2 ARC-Challenge adaptive-exit benchmark |
+| [`arc_adaptive_exit_results_NEW_1jan2027.json`](arc_adaptive_exit_results_NEW_1jan2027.json) | Raw JSON from the later Test 2 ARC-Challenge rerun on 100 questions |
+| [`figures/arc_adaptive_exit_summary_NEW_1jan2027.png`](figures/arc_adaptive_exit_summary_NEW_1jan2027.png) | Summary chart of the later Test 2 ARC-Challenge adaptive-exit rerun |
+| [`moe-test-results-1-jan-2027/kaggle/20270101-203526_real/`](moe-test-results-1-jan-2027/kaggle/20270101-203526_real/) | Later Kaggle serving follow-up run (not added to the paper PDF) |
+| [`moe-test-results-1-jan-2027/modal/20270101-203359_real/`](moe-test-results-1-jan-2027/modal/20270101-203359_real/) | Later Modal serving follow-up run (not added to the paper PDF) |
 | [`pyproject.toml`](pyproject.toml) | PEP 621 package metadata for `vllm-fscpq` 0.1.0 |
 | [`README.md`](README.md) | This file |
 | [`LICENSE`](LICENSE) | Dual license: CC BY 4.0 for the paper, documentation, and figures; MIT for code |
@@ -215,22 +217,20 @@ The Tesla T4 FP16 proof-of-concept used frozen `ByteDance/Ouro-2.6B` on the firs
 
 ## Test 2: ARC-Challenge non-math adaptive exit on 100 questions
 
-The Kaggle Tesla T4 FP16 run used frozen `ByteDance/Ouro-2.6B` on the first 100 `allenai/ai2_arc` ARC-Challenge test questions. Raw measurements are in [`arc_adaptive_exit_results.json`](arc_adaptive_exit_results.json), the script is [`arc_adaptive_exit_benchmark.py`](arc_adaptive_exit_benchmark.py), and the chart is [`figures/arc_adaptive_exit_summary.png`](figures/arc_adaptive_exit_summary.png).
-
-- Static 4-loop: `88/100`, `5.62 tok/s`, `11.43 J/tok`.
-- Adaptive `tau=0.7`: `88/100`, mean depth `3.7419`, `5.79 tok/s`, `11.16 J/tok`.
-- Adaptive `tau=0.5`: `89/100`, mean depth `3.2279`, `6.56 tok/s`, `9.84 J/tok`, `-19.3%` loops, `+16.73%` tok/s, `-13.95%` J/tok, and `98/100` letter agreement with Static.
-- All 12 correctness checks passed.
-
-The later ARC rerun, marked NEW DATA, is in [`arc_adaptive_exit_results_NEW_1jan2027.json`](arc_adaptive_exit_results_NEW_1jan2027.json):
+The later Kaggle Tesla T4 FP16 rerun, marked NEW DATA, used frozen `ByteDance/Ouro-2.6B` on the first 100 `allenai/ai2_arc` ARC-Challenge test questions. Raw measurements are in [`arc_adaptive_exit_results_NEW_1jan2027.json`](arc_adaptive_exit_results_NEW_1jan2027.json), the script is [`arc_adaptive_exit_benchmark.py`](arc_adaptive_exit_benchmark.py), and the chart is [`figures/arc_adaptive_exit_summary_NEW_1jan2027.png`](figures/arc_adaptive_exit_summary_NEW_1jan2027.png).
 
 - Static 4-loop: `88/100`, `5.39 tok/s`, `12.49456 J/tok`.
 - Adaptive `tau=0.7`: `88/100`, mean depth `3.7419`, `5.54 tok/s`, `12.19579 J/tok`.
 - Adaptive `tau=0.5`: `89/100`, mean depth `3.2279`, `6.27 tok/s`, `10.73524 J/tok`, `-14.08%` J/tok.
 
-![ARC-Challenge Test 2 adaptive-exit summary](figures/arc_adaptive_exit_summary.png)
-
 ![NEW DATA. ARC-Challenge Test 2 adaptive-exit summary from the later rerun](figures/arc_adaptive_exit_summary_NEW_1jan2027.png)
+
+## Later serving follow-up runs
+
+Two later serving follow-up runs from 1 January 2027 are saved in this repository. They are named here only and are not added to the paper PDF.
+
+- Kaggle: [`moe-test-results-1-jan-2027/kaggle/20270101-203526_real`](moe-test-results-1-jan-2027/kaggle/20270101-203526_real)
+- Modal: [`moe-test-results-1-jan-2027/modal/20270101-203359_real`](moe-test-results-1-jan-2027/modal/20270101-203359_real)
 
 ## License
 
