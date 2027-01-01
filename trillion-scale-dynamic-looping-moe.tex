@@ -569,6 +569,8 @@ To stress-test Proposal~A (Eqs.~\ref{eq:slot_sum}--\ref{eq:littles_law} and Algo
 
 \subsection{Single-GPU Decode Reality Check (\texttt{ByteDance/Ouro-2.6B}, Tesla T4)}
 \label{sec:t4_check}
+\paragraph{OLD DATA.} The tables, figures, and findings in this subsection that appear before the NEW DATA paragraphs are the old results. They are kept unchanged.
+
 
 To test the FS-CPQ slot-refill mechanism on real hardware, we ran a single-GPU, decode-only microbenchmark on one \textbf{Tesla T4} (15.64\,GB VRAM) in FP16 (PyTorch 2.14.1+cu130, \texttt{transformers} 4.55.4), using the public dense looped model \texttt{ByteDance/Ouro-2.6B} (2{,}667{,}974{,}657 parameters, 48 shared layers, $K_{\max}{=}4$). \textbf{Scope:} this is a slot-refill test with $P_{\text{loop}}{=}1$ on one GPU. It has no pipeline parallelism, no expert parallelism, and no multi-node communication, and it runs in eager PyTorch. It is therefore \emph{not} the paper's multi-node Gate~1 (Table~\ref{tab:gates}), which remains a prospective test. Each job is one decode token of a request whose 32-token prompt was prefilled at all $K_{\max}$ loops; the model's own learned exit gate decides the exit loop of each token. We compare four schedulers on the same seeded stream of 256 decode tokens (\texttt{seed=42}, 3 timed trials each, one discarded warmup): Static $K_{\max}{=}4$, Naive Barrier (the batch waits for its deepest token before the next batch starts), FS-CPQ (a finished token's slot is refilled at once from the waiting queue), and FS-CPQ with a $10\%$ new-token reservation floor.
 
@@ -640,8 +642,51 @@ The companion files are supplied as supplementary material:
 
 All Gate~1, Gate~2 GSM8K, Gate~2B power, H100/B200, 4$\times$ H200, B200 GSM8K and scale-stress Modal, T4 TS-FB-ESRL, and Kaggle T4 ARC-Challenge artifacts, the \path{shared_kv_looping/} and \path{vllm_fscpq/} packages, together with the paper PDF and its LaTeX source, are published in the public GitHub repository (the ARC-Challenge files are added with this revision):\\ \url{https://github.com/Sab4551/dynamic-looping-moe}.
 
+
+\paragraph{NEW DATA: Colab Tesla T4 decode rerun.}
+The old Table~\ref{tab:t4} and Figure~\ref{fig:t4} above are kept unchanged. The new rerun is saved as \path{gate1_t4_results_NEW_1jan2027.json}, with raw trials inside that file, and \path{gate1_t4_chart_NEW_1jan2027.png}.
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.08}
+\caption{\textbf{NEW DATA.} Single-GPU decode-only microbenchmark rerun on Tesla T4 (\texttt{ByteDance/Ouro-2.6B}, FP16, $\tau{=}0.7$, 256 decode tokens, mean $\pm$ sample std over 3 trials; data from \texttt{gate1\_t4\_results\_NEW\_1jan2027.json}). The old results remain in Table~\ref{tab:t4}.}
+\label{tab:t4_new}
+\begin{tabular}{@{}clcccccc@{}}
+\toprule
+$B$ & \textbf{Scheduler} & \textbf{tok/s} & \textbf{vs.\ Static} & \textbf{vs.\ Barrier} & \textbf{Mean lat.} & \textbf{p99 lat.} & \textbf{Peak} \\
+ & & & & & \textbf{(ms)} & \textbf{(ms)} & \textbf{VRAM (GB)} \\
+\midrule
+\multirow{4}{*}{16} & Static $K_{\max}{=}4$ & $51.6 \pm 2.9$ & $1.00\times$ & $1.00\times$ & $2612.2$ & $4976.3$ & $8.05$ \\
+ & Naive Barrier & $51.7 \pm 2.9$ & $1.00\times$ & $1.00\times$ & $2668.8$ & $4961.5$ & $8.05$ \\
+ & FS-CPQ & $44.2 \pm 3.6$ & $0.86\times$ & $0.86\times$ & $2893.9$ & $5723.3$ & $8.45$ \\
+ & FS-CPQ + 10\% reservation & $45.8 \pm 3.3$ & $0.89\times$ & $0.89\times$ & $2865.8$ & $5608.9$ & $8.45$ \\
+\addlinespace[2pt]
+\multirow{4}{*}{32} & Static $K_{\max}{=}4$ & $94.2 \pm 9.9$ & $1.00\times$ & $0.95\times$ & $1543.1$ & $2738.7$ & $9.09$ \\
+ & Naive Barrier & $99.6 \pm 5.2$ & $1.06\times$ & $1.00\times$ & $1419.4$ & $2576.0$ & $9.09$ \\
+ & FS-CPQ & $91.0 \pm 3.3$ & $0.97\times$ & $0.91\times$ & $1481.1$ & $2769.3$ & $9.49$ \\
+ & FS-CPQ + 10\% reservation & $83.5 \pm 6.4$ & $0.89\times$ & $0.84\times$ & $1693.2$ & $3076.0$ & $9.49$ \\
+\addlinespace[2pt]
+\multirow{4}{*}{64} & Static $K_{\max}{=}4$ & $172.3 \pm 8.5$ & $1.00\times$ & $1.04\times$ & $913.2$ & $1488.7$ & $11.17$ \\
+ & Naive Barrier & $165.8 \pm 21.8$ & $0.96\times$ & $1.00\times$ & $988.1$ & $1563.9$ & $11.17$ \\
+ & FS-CPQ & $168.8 \pm 1.0$ & $0.98\times$ & $1.02\times$ & $852.1$ & $1516.9$ & $11.57$ \\
+ & FS-CPQ + 10\% reservation & $129.5 \pm 18.8$ & $0.75\times$ & $0.78\times$ & $1203.8$ & $2006.1$ & $11.57$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/new-1jan/gate1_t4_chart_NEW.png}
+  \caption{\textbf{NEW DATA.} Graph from the Colab Tesla T4 decode rerun. The old graph remains Figure~\ref{fig:t4}.}
+  \label{fig:t4_new}
+\end{figure}
+
 \subsection{Gate 2: Real GSM8K Questions---Accuracy versus Loop Depth and Batched Serving}
 \label{sec:gate2_gsm8k}
+\paragraph{OLD DATA.} The tables, figures, and notes in this subsection that appear before the NEW DATA paragraphs are the old results. They are kept unchanged.
+
 
 The single-GPU check in Section~\ref{sec:t4_check} used 32 hand-built easy and hard prompts. This follow-up repeats the measurement on \emph{real} questions: \texttt{ByteDance/Ouro-2.6B} in FP16 on one NVIDIA Tesla T4, evaluated on the first 50 questions of the \texttt{openai/gsm8k} test split (indices 0--49) with a 2-shot prompt, greedy decoding, \texttt{max\_\allowbreak{}new\_\allowbreak{}tokens}${=}$256 and \texttt{seed=42}. \textbf{Naming and scope:} ``Gate~2'' here is the label of the experiment files (\texttt{gate2\_gsm8k\_results.json}); it is a single-GPU check and is \emph{not} the prospective multi-node Gate~2 of Table~\ref{tab:gates} (ragged KV writer-depth integrity), which remains untested. As in Section~\ref{sec:t4_check}, there is no pipeline or expert parallelism and no multi-node communication.
 
@@ -714,8 +759,121 @@ The $10\%$ new-token reservation removed starvation completely: $0$ starvation s
   \label{fig:gsm8k}
 \end{figure}
 
+
+\paragraph{NEW DATA: GSM8K accuracy and batched serving rerun.}
+The old Tables~\ref{tab:gsm8k_acc} and~\ref{tab:gsm8k_serving} and Figure~\ref{fig:gsm8k} are kept unchanged, including the note that Table~\ref{tab:gsm8k_serving} was superseded pending rerun. The new GSM8K rerun is saved as \path{gate2_gsm8k_results_NEW_1jan2027.json}, with per-question rows and raw serving trials, and \path{gate2_gsm8k_chart_NEW_1jan2027.png}.
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.08}
+\caption{\textbf{NEW DATA.} GSM8K exact-match accuracy versus loop depth on 50 real test questions, rerun (data from \texttt{gate2\_gsm8k\_results\_NEW\_1jan2027.json}). Old results remain in Table~\ref{tab:gsm8k_acc}.}
+\label{tab:gsm8k_acc_new}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Mode} & \textbf{Correct} & \textbf{Accuracy} & \textbf{Mean chosen} & \textbf{Generated} & \textbf{tok/s} & \textbf{P99 latency} \\
+ & & & \textbf{depth / token} & \textbf{tokens} & & \textbf{(ms)} \\
+\midrule
+Fixed 1 loop & $16/50$ & $32.0\%$ & $1.00$ & $4{,}811$ & $16.49$ & $15{,}886$ \\
+Fixed 2 loops & $33/50$ & $66.0\%$ & $2.00$ & $6{,}234$ & $8.78$ & $30{,}688$ \\
+Fixed 4 loops & $40/50$ & $80.0\%$ & $4.00$ & $6{,}310$ & $4.48$ & $57{,}539$ \\
+Adaptive exit ($\tau{=}0.7$) & $40/50$ & $80.0\%$ & $3.50$ & $6{,}310$ & $4.34$ & $57{,}913$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.08}
+\caption{\textbf{NEW DATA.} Batched serving on real GSM8K prompt prefixes, rerun (mean $\pm$ sample std over 3 trials; data from \texttt{gate2\_gsm8k\_results\_NEW\_1jan2027.json}). Old Table~\ref{tab:gsm8k_serving} is kept, including its superseded-pending-rerun note.}
+\label{tab:gsm8k_serving_new}
+\begin{tabular}{@{}clcccccc@{}}
+\toprule
+$B$ & \textbf{Scheduler} & \textbf{tok/s} & \textbf{vs.\ Static} & \textbf{Step P99} & \textbf{Token P99} & \textbf{Starvation} & \textbf{Peak VRAM} \\
+ & & & & \textbf{(ms)} & \textbf{(ms)} & \textbf{steps} & \textbf{(GB)} \\
+\midrule
+\multirow{4}{*}{16} & Static $K_{\max}{=}4$ & $58.1 \pm 2.0$ & $1.00\times$ & $87.3$ & $4{,}592.2$ & $48$ & $8.95$ \\
+ & Naive Barrier & $60.0 \pm 1.5$ & $1.03\times$ & $87.0$ & $4{,}398.3$ & $48$ & $8.95$ \\
+ & FS-CPQ & $57.9 \pm 0.7$ & $1.00\times$ & $87.6$ & $4{,}470.2$ & $45$ & $9.36$ \\
+ & FS-CPQ + 10\% reservation & $40.8 \pm 0.6$ & $0.70\times$ & $131.9$ & $6{,}206.5$ & $0$ & $9.36$ \\
+\addlinespace[2pt]
+\multirow{4}{*}{32} & Static $K_{\max}{=}4$ & $105.7 \pm 1.8$ & $1.00\times$ & $101.8$ & $2{,}468.9$ & $24$ & $9.99$ \\
+ & Naive Barrier & $106.1 \pm 0.2$ & $1.00\times$ & $102.3$ & $2{,}416.0$ & $24$ & $9.99$ \\
+ & FS-CPQ & $105.6 \pm 0.4$ & $1.00\times$ & $102.3$ & $2{,}431.5$ & $21$ & $10.40$ \\
+ & FS-CPQ + 10\% reservation & $71.9 \pm 0.4$ & $0.68\times$ & $180.2$ & $3{,}549.1$ & $0$ & $10.40$ \\
+\addlinespace[2pt]
+\multirow{4}{*}{64} & Static $K_{\max}{=}4$ & $171.1 \pm 1.8$ & $1.00\times$ & $151.1$ & $1{,}514.2$ & $12$ & $12.08$ \\
+ & Naive Barrier & $172.1 \pm 0.2$ & $1.01\times$ & $151.6$ & $1{,}489.9$ & $12$ & $12.08$ \\
+ & FS-CPQ & $171.9 \pm 0.4$ & $1.00\times$ & $151.2$ & $1{,}493.7$ & $9$ & $12.48$ \\
+ & FS-CPQ + 10\% reservation & $108.9 \pm 2.6$ & $0.64\times$ & $259.6$ & $2{,}348.6$ & $0$ & $12.48$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/new-1jan/gate2_gsm8k_chart_NEW.png}
+  \caption{\textbf{NEW DATA.} GSM8K rerun graph. The old graph remains Figure~\ref{fig:gsm8k}.}
+  \label{fig:gsm8k_new}
+\end{figure}
+
+\paragraph{NEW DATA: earlier Kaggle short serving rerun.}
+A separate Kaggle T4 rerun of Gate 2 and Gate 2B serving is saved as \path{t4_rerun_gate2_serving_power_results_NEW_1jan2027.json}, with raw power windows, and graphs \path{t4_rerun_gate2_table6_serving_chart_NEW_1jan2027.png} and \path{t4_rerun_gate2_power_window_chart_NEW_1jan2027.png}. The serving speeds below are the unsampled Table 6 fields, averaged over 3 repeats. An earlier short run, saved as \path{t4_rerun_gate2_serving_power_results_EARLIER_NEW_1jan2027.json}, has no raw readings and is kept as a file only.
+
+\begin{table}[H]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.08}
+\caption{\textbf{NEW DATA.} Kaggle short rerun of batched serving (unsampled Table 6 timing, mean $\pm$ sample std over 3 repeats; data from \texttt{t4\_rerun\_gate2\_serving\_power\_results\_NEW\_1jan2027.json}).}
+\label{tab:gsm8k_serving_short_new}
+\begin{tabular}{@{}clcccccc@{}}
+\toprule
+$B$ & \textbf{Scheduler} & \textbf{tok/s} & \textbf{vs.\ Static} & \textbf{Step P99} & \textbf{Token P99} & \textbf{Starvation} & \textbf{Peak VRAM} \\
+ & & & & \textbf{(ms)} & \textbf{(ms)} & \textbf{steps} & \textbf{(GB)} \\
+\midrule
+\multirow{4}{*}{16} & Static $K_{\max}{=}4$ & $62.2 \pm 0.3$ & $1.00\times$ & $68.8$ & $4118.2$ & $48$ & $9.35$ \\
+ & Naive Barrier & $63.0 \pm 0.7$ & $1.01\times$ & $68.1$ & $4066.2$ & $48$ & $9.35$ \\
+ & FS-CPQ & $62.9 \pm 0.4$ & $1.01\times$ & $62.4$ & $4069.2$ & $45$ & $9.35$ \\
+ & FS-CPQ + 10\% reservation & $43.7 \pm 0.1$ & $0.70\times$ & $90.3$ & $5792.3$ & $0$ & $9.35$ \\
+\addlinespace[2pt]
+\multirow{4}{*}{32} & Static $K_{\max}{=}4$ & $117.6 \pm 0.2$ & $1.00\times$ & $61.6$ & $2177.3$ & $24$ & $10.40$ \\
+ & Naive Barrier & $116.1 \pm 0.6$ & $0.99\times$ & $64.5$ & $2204.1$ & $24$ & $10.40$ \\
+ & FS-CPQ & $115.9 \pm 1.0$ & $0.99\times$ & $69.1$ & $2209.1$ & $21$ & $10.40$ \\
+ & FS-CPQ + 10\% reservation & $79.5 \pm 0.2$ & $0.68\times$ & $81.4$ & $3218.2$ & $0$ & $10.40$ \\
+\addlinespace[2pt]
+\multirow{4}{*}{64} & Static $K_{\max}{=}4$ & $169.3 \pm 0.4$ & $1.00\times$ & $75.9$ & $1512.1$ & $12$ & $12.48$ \\
+ & Naive Barrier & $169.1 \pm 0.7$ & $1.00\times$ & $76.2$ & $1513.2$ & $12$ & $12.48$ \\
+ & FS-CPQ & $168.7 \pm 0.8$ & $1.00\times$ & $76.0$ & $1517.0$ & $9$ & $12.48$ \\
+ & FS-CPQ + 10\% reservation & $113.9 \pm 0.1$ & $0.67\times$ & $79.2$ & $2247.9$ & $0$ & $12.48$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/new-1jan/kaggle_short_serving_chart_NEW.png}
+  \caption{\textbf{NEW DATA.} Kaggle short rerun serving graph.}
+  \label{fig:short_serving_new}
+\end{figure}
+
+\paragraph{Saved Colab GSM8K notebook outputs.}
+The saved Colab GSM8K notebook outputs are kept as files, including \path{gate2_gsm8k_results_from_notebook_output_NEW_1jan2027.json} and \path{gate2_gsm8k_chart_from_notebook_NEW_1jan2027.png}. That Colab rerun stopped before the serving results and chart were finished, so the finished raw-data GSM8K rerun used above is the later Kaggle GSM8K and power rerun.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{figures/new-1jan/colab_gsm8k_chart_from_notebook_NEW.png}
+  \caption{\textbf{NEW DATA.} Chart saved from the Colab GSM8K notebook output. The Colab rerun did not finish the serving results.}
+  \label{fig:colab_gsm8k_saved}
+\end{figure}
+
 \subsection{Gate 2B: Live Tesla T4 GPU Power and Energy}
 \label{sec:gate2b_power}
+\paragraph{OLD DATA.} The tables, figures, and notes in this subsection that appear before the NEW DATA paragraphs are the old results. They are kept unchanged.
+
 
 To see how the schedulers use GPU power, board power was sampled live during the same \texttt{ByteDance/Ouro-2.6B} FP16 workloads on the Tesla T4, using \texttt{nvidia-smi} power readings every $0.05$\,s (20\,Hz). The sustained power limit was $70.0$\,W and the idle baseline was $30.38$\,W. Energy is mean power times wall-clock duration. As above, ``Gate~2B'' is the experiment label, and this is a single-GPU measurement, not a rack-level or multi-node result.
 
@@ -776,8 +934,85 @@ All four schedulers drew similar mean power, $60.76$--$66.94$\,W. In the raw JSO
   \label{fig:power}
 \end{figure}
 
+
+\paragraph{NEW DATA: live Tesla T4 power and energy rerun.}
+The old Tables~\ref{tab:power_single} and~\ref{tab:power_b64} and Figure~\ref{fig:power} are kept unchanged, including the note that Table~\ref{tab:power_b64} was superseded pending rerun. The new power file is \path{gate2_power_results_NEW_1jan2027.json}, with raw power samples, and the new graph is \path{gate2_power_chart_NEW_1jan2027.png}. The new file records idle power $46.34$\,W and power limit $70.0$\,W.
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.08}
+\caption{\textbf{NEW DATA.} Live Tesla T4 power while answering GSM8K questions one at a time, rerun (first 3 questions; data from \texttt{gate2\_power\_results\_NEW\_1jan2027.json}). Old results remain in Table~\ref{tab:power_single}.}
+\label{tab:power_single_new}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Mode} & \textbf{Mean power} & \textbf{\% of limit} & \textbf{Peak power} & \textbf{Mean GPU} & \textbf{J / question} & \textbf{J / token} \\
+ & \textbf{(W)} & & \textbf{(W)} & \textbf{util.\ (\%)} & & \\
+\midrule
+Fixed 1 loop & $67.16$ & $95.9\%$ & $100.73$ & $48.7$ & $297.50$ & $4.1902$ \\
+Fixed 2 loops & $67.14$ & $95.9\%$ & $94.33$ & $48.1$ & $628.88$ & $8.4225$ \\
+Fixed 4 loops & $67.39$ & $96.3\%$ & $103.28$ & $48.7$ & $2{,}018.23$ & $16.5428$ \\
+Adaptive exit ($\tau{=}0.7$) & $67.33$ & $96.2\%$ & $98.86$ & $48.7$ & $2{,}020.09$ & $16.5581$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.08}
+\caption{\textbf{NEW DATA.} Live Tesla T4 power and energy for batched serving at $B{=}64$, rerun (data from \texttt{gate2\_power\_results\_NEW\_1jan2027.json}). Old Table~\ref{tab:power_b64} is kept, including its superseded-pending-rerun note.}
+\label{tab:power_b64_new}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Scheduler} & \textbf{Mean power} & \textbf{Peak power} & \textbf{tok/s} & \textbf{vs.\ Static} & \textbf{J / token} & \textbf{vs.\ Static} \\
+ & \textbf{(W)} & \textbf{(W)} & & & & \\
+\midrule
+Static $K_{\max}{=}4$ & $65.25$ & $76.71$ & $169.18$ & --- & $0.3857$ & --- \\
+Naive Barrier & $64.68$ & $73.84$ & $168.82$ & $-0.2\%$ & $0.3831$ & $-0.7\%$ \\
+FS-CPQ & $65.17$ & $73.25$ & $167.98$ & $-0.7\%$ & $0.3880$ & $+0.6\%$ \\
+FS-CPQ + 10\% reservation & $61.76$ & $86.59$ & $108.51$ & $-35.9\%$ & $0.5692$ & $+47.6\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/new-1jan/gate2_power_chart_NEW.png}
+  \caption{\textbf{NEW DATA.} Power and energy graph from the GSM8K and power rerun. The old graph remains Figure~\ref{fig:power}.}
+  \label{fig:power_new}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\caption{\textbf{NEW DATA.} Kaggle short rerun power at $B{=}64$, mean over 3 repeats (data from \texttt{t4\_rerun\_gate2\_serving\_power\_results\_NEW\_1jan2027.json}).}
+\label{tab:power_short_new}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Scheduler} & \textbf{Mean power (W)} & \textbf{Peak power (W)} & \textbf{tok/s} & \textbf{J / token} \\
+\midrule
+Static $K_{\max}{=}4$ & $66.13$ & $69.89$ & $168.79$ & $0.3918$ \\
+Naive Barrier & $66.47$ & $69.60$ & $169.03$ & $0.3933$ \\
+FS-CPQ & $66.33$ & $69.55$ & $168.53$ & $0.3935$ \\
+FS-CPQ + 10\% reservation & $63.42$ & $94.13$ & $112.08$ & $0.5657$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/new-1jan/kaggle_short_power_chart_NEW.png}
+  \caption{\textbf{NEW DATA.} Kaggle short rerun power-window graph.}
+  \label{fig:short_power_new}
+\end{figure}
+
 \subsection{Architectural Early-Exit Bottleneck, Shared-KV Proof-of-Concept, and vLLM Plugin}
 \label{sec:shared_kv}
+\paragraph{OLD DATA.} The tables, figures, and text in this subsection that appear before the NEW DATA paragraphs are the old results. They are kept unchanged.
+
 
 The caveat in Section~\ref{sec:gate2_gsm8k}---that Ouro's default code computes all 4 loops and only selects the exit-step hidden state---has an architectural root cause in the public \texttt{modeling\_ouro.py} source of \texttt{ByteDance/Ouro-2.6B}. First, \texttt{OuroModel.forward} executes every loop unconditionally (\texttt{for current\_ut in range(self.total\_ut\_steps)}, with \texttt{total\_ut\_steps=4}). Second, each attention layer writes a \emph{separate} KV-cache slot per loop step, indexed by \texttt{current\_ut * 48 + layer\_idx}; with 48 layers this is $48 \times 4 = 192$ independent KV slots. Under this layout, naive early-exit skipping is not exact. If token $t$ exits at step $k < K_{\max}$ and steps $k+1 \ldots K_{\max}$ are never run, those deeper slots never receive token $t$'s key and value, so a later token that is still looping at a deeper step reads a cache that is missing token $t$: a KV-cache length mismatch. Copying the exit-step KV into the deeper slots restores length alignment, but those slots then hold the wrong vectors, because a step-$k'$ query was trained against step-$k'$ keys and values, and the next-token logits drift. Either repair also keeps the $K_{\max}$-slot layout, so KV memory stays $K_{\max}$ times a single-pass cache (Section~\ref{sec:cost}).
 
@@ -814,8 +1049,49 @@ The repository also adds \path{vllm_fscpq/}, the PEP~621 installable package \te
 
 In the CPU fallback quick check (\texttt{-{}-quick}, \texttt{batch=16}, \texttt{jobs=32}, 1 trial), the CLI reports $4{,}571.43$ tok/s for FS-CPQ versus $4{,}000.00$ tok/s for Static $K_{\max}{=}4$ and Naive Barrier ($+14.3\%$), with token P99 of $7.00$ versus $8.00$ and $0.0$ starvation steps; power and MFU are reported as \texttt{n/a} because no CUDA device is present. \textbf{Scope:} these tok/s figures are scheduler-side counts, not GPU throughput. Every scheduler step is charged a fixed \texttt{step\_ms} of $1.0$, so throughput equals completed tokens divided by the number of abstract steps, and the benchmark does not run a language model. vLLM was not installed in this check. The later Modal H100 and B200 measurements in Section~\ref{sec:h100_b200} run \texttt{ByteDance/Ouro-2.6B} directly; they are not vLLM plugin measurements.
 
+
+\paragraph{NEW DATA: Loop-Shared KV rerun.}
+The old Table~\ref{tab:shared_kv} is kept unchanged. The new shared-KV result is saved as \path{shared_kv_demo_results_NEW_1jan2027.json}, with per-trial decode times, and \path{shared_kv_demo_chart_NEW_1jan2027.png}.
+It reports naive length mismatch \texttt{True}, exit-step copy max logit drift $0.3848$, shared-skip max logit drift $0.0000$, exact token match \texttt{True}, KV bytes $131{,}072$ versus $32{,}768$, and loop steps $128$ versus $80$. This is still a CPU check.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/new-1jan/shared_kv_demo_chart_NEW.png}
+  \caption{\textbf{NEW DATA.} Loop-Shared KV rerun graph.}
+  \label{fig:shared_kv_new}
+\end{figure}
+
+\paragraph{NEW DATA: vLLM plugin rerun.}
+The old vLLM text above is kept unchanged. The new vLLM report is saved as \path{vllm_fscpq_bench_report_NEW_1jan2027.json} and \path{vllm_fscpq_bench_report_chart_NEW_1jan2027.png}. It ran on CPU, batch 64, 256 jobs, 3 trials, and recorded no power samples.
+
+\begin{table}[H]
+\centering
+\small
+\caption{\textbf{NEW DATA.} vLLM FS-CPQ scheduler check on CPU (batch 64, 256 jobs, 3 trials; data from \texttt{vllm\_fscpq\_bench\_report\_NEW\_1jan2027.json}). Power is absent because there was no GPU.}
+\label{tab:vllm_new}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Scheduler} & \textbf{tok/s} & \textbf{Step P99 (ms)} & \textbf{Token P99 (ms)} & \textbf{Starvation steps} \\
+\midrule
+Static $K_{\max}{=}4$ & $16000.00$ & $1.0$ & $16.0$ & $0.0$ \\
+Naive Barrier & $16000.00$ & $1.0$ & $16.0$ & $0.0$ \\
+FS-CPQ & $20239.32$ & $1.0$ & $12.0$ & $0.0$ \\
+FS-CPQ + 10\% reservation & $20239.32$ & $1.0$ & $12.0$ & $0.0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/new-1jan/vllm_chart_NEW.png}
+  \caption{\textbf{NEW DATA.} vLLM CPU rerun graph.}
+  \label{fig:vllm_new}
+\end{figure}
+
 \subsection{\texorpdfstring{Live Datacenter GPU Validation: NVIDIA H100 80GB HBM3 (sm\_90, 700\,W TDP) and NVIDIA B200 192GB (sm\_100, 1000\,W TDP)}{Live Datacenter GPU Validation: NVIDIA H100 80GB HBM3 and NVIDIA B200 192GB}}
 \label{sec:h100_b200}
+\paragraph{OLD DATA.} The tables and figures in this subsection that appear before the NEW DATA paragraphs are the old results. They are kept unchanged.
+
 
 On 26~December~2026 we ran the same \texttt{ByteDance/Ouro-2.6B} decode workload on one NVIDIA H100 80GB HBM3 and one NVIDIA B200, using Modal and the script \path{benchmarks/modal_h100_b200/modal_fscpq_bench.py}. The H100 reports \texttt{sm\_90}, a $700$\,W power limit, and $85.03$\,GB of measured VRAM; the JSON hardware name is \texttt{NVIDIA H100 80GB HBM3}, and the dense BF16 peak used for MFU is the SXM5 figure $989.5$\,TFLOP/s. The B200 reports \texttt{sm\_100}, a $1000$\,W power limit, $191.51$\,GB of measured VRAM, and a dense BF16 peak of $2250$\,TFLOP/s. Both runs used BF16, \texttt{transformers} 4.55.4, PyTorch 2.16.0+cu132, CUDA 13.2, real GSM8K prompt prefixes of length 32, a \textbf{synthetic seeded random exit-depth distribution} $P(k{=}1..4) = [0.20, 0.35, 0.30, 0.15]$ with expected mean depth $\mathbb{E}[k]{=}2.40$ (drawn from a seeded PRNG rather than Ouro-2.6B's learned exit gate; for comparison, Ouro's real Gate~2 GSM8K mean exit depth is $3.498$ in \texttt{gate2\_gsm8k\_results.json}), and NVML power sampling at 20\,Hz. This is a single-GPU datacenter measurement. It is not a multi-node Gate~1 cluster result, and it is not a vLLM serving run.
 
@@ -899,8 +1175,90 @@ $B$ & \textbf{Scheduler} & \textbf{tok/s} & \textbf{vs Static} & \textbf{Mean W}
 \end{figure}
 
 
+
+\paragraph{NEW DATA: Modal H100 and B200 reruns.}
+The old Tables~\ref{tab:h100_live} and~\ref{tab:b200_live} and the old H100/B200 figure are kept unchanged. The new H100 file is \path{benchmarks/modal_h100_b200/h100_results_NEW_1jan2027.json} with graph \path{h100_results_chart_NEW_1jan2027.png}. The new B200 file is \path{benchmarks/modal_h100_b200/b200_results_NEW_1jan2027.json} with graph \path{b200_results_chart_NEW_1jan2027.png}. Both new files contain raw power samples.
+
+\begin{table}[H]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.06}
+\caption{\textbf{NEW DATA.} Live NVIDIA H100 decode benchmark rerun (data from \texttt{h100\_results\_NEW\_1jan2027.json}). Old results remain in Table~\ref{tab:h100_live}.}
+\label{tab:h100_live_new}
+\begin{tabular}{@{}clrrrrrrr@{}}
+\toprule
+$B$ & \textbf{Scheduler} & \textbf{tok/s} & \textbf{vs Static} & \textbf{Mean W} & \textbf{Peak W} & \textbf{\% MaxP} & \textbf{J/tok} & \textbf{MFU \%} \\
+ & & & & & & \textbf{mean/peak} & & \textbf{exec / $K{=}4$} \\
+\midrule
+\multirow{3}{*}{64} & Static $K{=}4$ & 544.24 & $1.00\times$ & 199.48 & 208.09 & 28.5\% / 29.7\% & 0.36653 & 1.174 / 1.174 \\
+ & Naive Barrier & 547.33 & --- & 201.29 & 209.02 & 28.8\% / 29.9\% & 0.36777 & 1.181 / 1.181 \\
+ & FS-CPQ & 572.19 & $+5.14\%$ & 188.99 & 195.44 & 27.0\% / 27.9\% & 0.33030 & 0.732 / 1.234 \\
+\addlinespace[1.5pt]
+\multirow{3}{*}{128} & Static $K{=}4$ & 1028.92 & $1.00\times$ & 253.55 & 269.70 & 36.2\% / 38.5\% & 0.24643 & 2.219 / 2.219 \\
+ & Naive Barrier & 1024.03 & --- & 256.75 & 269.49 & 36.7\% / 38.5\% & 0.25073 & 2.209 / 2.209 \\
+ & FS-CPQ & 1030.30 & $+0.13\%$ & 232.91 & 244.66 & 33.3\% / 35.0\% & 0.22606 & 1.329 / 2.222 \\
+\addlinespace[1.5pt]
+\multirow{3}{*}{256} & Static $K{=}4$ & 1871.56 & $1.00\times$ & 344.64 & 370.25 & 49.2\% / 52.9\% & 0.18415 & 4.037 / 4.037 \\
+ & Naive Barrier & 1857.90 & --- & 342.22 & 367.53 & 48.9\% / 52.5\% & 0.18420 & 4.008 / 4.008 \\
+ & FS-CPQ & 1896.97 & $+1.36\%$ & 305.49 & 324.66 & 43.6\% / 46.4\% & 0.16104 & 2.442 / 4.092 \\
+\addlinespace[1.5pt]
+\multirow{3}{*}{512} & Static $K{=}4$ & 2744.66 & $1.00\times$ & 448.01 & 476.90 & 64.0\% / 68.1\% & 0.16323 & 5.920 / 5.920 \\
+ & Naive Barrier & 2742.46 & --- & 449.82 & 478.09 & 64.3\% / 68.3\% & 0.16402 & 5.916 / 5.916 \\
+ & FS-CPQ & 3039.33 & $+10.74\%$ & 424.28 & 451.58 & 60.6\% / 64.5\% & 0.13960 & 3.857 / 6.556 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/new-1jan/h100_results_chart_NEW.png}
+  \caption{\textbf{NEW DATA.} H100 rerun graph.}
+  \label{fig:h100_new}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.06}
+\caption{\textbf{NEW DATA.} Live NVIDIA B200 decode benchmark rerun (data from \texttt{b200\_results\_NEW\_1jan2027.json}). Old results remain in Table~\ref{tab:b200_live}.}
+\label{tab:b200_live_new}
+\begin{tabular}{@{}clrrrrrrr@{}}
+\toprule
+$B$ & \textbf{Scheduler} & \textbf{tok/s} & \textbf{vs Static} & \textbf{Mean W} & \textbf{Peak W} & \textbf{\% MaxP} & \textbf{J/tok} & \textbf{MFU \%} \\
+ & & & & & & \textbf{mean/peak} & & \textbf{exec / $K{=}4$} \\
+\midrule
+\multirow{3}{*}{64} & Static $K{=}4$ & 846.71 & $1.00\times$ & 372.68 & 387.33 & 37.3\% / 38.7\% & 0.44015 & 0.803 / 0.803 \\
+ & Naive Barrier & 833.05 & --- & 371.08 & 384.21 & 37.1\% / 38.4\% & 0.44545 & 0.790 / 0.790 \\
+ & FS-CPQ & 895.98 & $+5.82\%$ & 358.50 & 371.26 & 35.9\% / 37.1\% & 0.40012 & 0.504 / 0.850 \\
+\addlinespace[1.5pt]
+\multirow{3}{*}{128} & Static $K{=}4$ & 1592.48 & $1.00\times$ & 432.25 & 457.61 & 43.2\% / 45.8\% & 0.27143 & 1.511 / 1.511 \\
+ & Naive Barrier & 1609.67 & --- & 436.43 & 457.46 & 43.6\% / 45.7\% & 0.27113 & 1.527 / 1.527 \\
+ & FS-CPQ & 1608.60 & $+1.01\%$ & 411.62 & 428.70 & 41.2\% / 42.9\% & 0.25589 & 0.913 / 1.526 \\
+\addlinespace[1.5pt]
+\multirow{3}{*}{256} & Static $K{=}4$ & 2864.54 & $1.00\times$ & 541.59 & 573.40 & 54.2\% / 57.3\% & 0.18907 & 2.717 / 2.717 \\
+ & Naive Barrier & 2852.12 & --- & 544.99 & 574.43 & 54.5\% / 57.4\% & 0.19108 & 2.706 / 2.706 \\
+ & FS-CPQ & 2860.49 & $-0.14\%$ & 504.70 & 526.85 & 50.5\% / 52.7\% & 0.17644 & 1.619 / 2.713 \\
+\addlinespace[1.5pt]
+\multirow{3}{*}{512} & Static $K{=}4$ & 3811.78 & $1.00\times$ & 639.53 & 676.46 & 64.0\% / 67.6\% & 0.16778 & 3.616 / 3.616 \\
+ & Naive Barrier & 3806.69 & --- & 641.40 & 678.59 & 64.1\% / 67.9\% & 0.16849 & 3.611 / 3.611 \\
+ & FS-CPQ & 4204.91 & $+10.31\%$ & 603.58 & 632.68 & 60.4\% / 63.3\% & 0.14354 & 2.347 / 3.989 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/new-1jan/b200_results_chart_NEW.png}
+  \caption{\textbf{NEW DATA.} B200 rerun graph.}
+  \label{fig:b200_new}
+\end{figure}
+
 \subsection{\texorpdfstring{Live Adaptive Exit Gate Validation on 100 Real GSM8K Math Problems (NVIDIA B200 192\,GB, BF16, 20\,Hz NVML)}{Live Adaptive Exit Gate Validation on 100 Real GSM8K Math Problems}}
 \label{sec:p2_gsm8k}
+\paragraph{OLD DATA.} The tables and figures in this subsection that appear before the NEW DATA paragraphs are the old results. They are kept unchanged.
+
 
 This run used \texttt{ByteDance/Ouro-2.6B} in BF16 on one NVIDIA B200 (\texttt{sm\_100}, measured VRAM $191.51$\,GB, $1000$\,W MaxP) on the first 100 questions of the \texttt{openai/gsm8k} test split, with a 2-shot chain-of-thought prompt, greedy decoding, and \texttt{max\_\allowbreak{}new\_\allowbreak{}tokens}${=}256$. Board power was sampled at 20\,Hz with NVML. The raw file is \path{benchmarks/modal_p2_b200_gsm8k/b200_live_gsm8k_adaptive.json}. This is a single-GPU check, not a multi-node Gate~1 result. Unlike the earlier T4 GSM8K serving run, this B200 run uses the model's live exit gate and, for FS-CPQ, skips unused loop steps by carrying forward the exit-step K/V tensors into deeper loop slots via \texttt{copy\_exit\_kv\_batch} (the same KV carry-forward approximation disclosed in Section~\ref{sec:arc_nonmath_t4} and Limitations).
 
@@ -935,8 +1293,39 @@ FS-CPQ, $\tau{=}0.5$ & $63/100$ & $63.0\%$ & 3.11 & 834 & 308.11 & 1.79722 & 55.
   \label{fig:p2_gsm8k}
 \end{figure}
 
+
+\paragraph{NEW DATA: B200 GSM8K adaptive-exit rerun.}
+The old Table~\ref{tab:p2_gsm8k} and Figure~\ref{fig:p2_gsm8k} are kept unchanged. The new file is \path{benchmarks/modal_p2_b200_gsm8k/b200_live_gsm8k_adaptive_NEW_1jan2027.json}, with raw power readings, and \path{b200_gsm8k_chart_NEW_1jan2027.png}. The old paper accuracies for this test were 58/69/69/63/63 because of a missing stop string. The new rerun accuracies are below.
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{\textbf{NEW DATA.} Live adaptive exit on 100 real GSM8K problems on NVIDIA B200, rerun (data from \texttt{b200\_live\_gsm8k\_adaptive\_NEW\_1jan2027.json}). Old results remain in Table~\ref{tab:p2_gsm8k}.}
+\label{tab:p2_gsm8k_new}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+\textbf{Mode} & \textbf{Correct} & \textbf{Accuracy} & \textbf{Mean depth} & \textbf{Loop steps} & \textbf{tok/s} & \textbf{J/tok} & \textbf{Mean \% MaxP} \\
+\midrule
+Static K=4 & 82/100 & $82.0\%$ & $4.000$ & 1020 & $122.87$ & $4.52584$ & $55.61\%$ \\
+Live Adaptive Barrier (tau=0.7) & 85/100 & $85.0\%$ & $3.477$ & 1009 & $119.54$ & $4.43592$ & $53.03\%$ \\
+Live Adaptive FS-CPQ (tau=0.7) & 85/100 & $85.0\%$ & $3.477$ & 882 & $140.35$ & $3.81871$ & $53.60\%$ \\
+Live Adaptive Barrier (tau=0.5) & 85/100 & $85.0\%$ & $3.068$ & 962 & $136.69$ & $4.06049$ & $55.50\%$ \\
+Live Adaptive FS-CPQ (tau=0.5) & 85/100 & $85.0\%$ & $3.068$ & 807 & $154.36$ & $3.48815$ & $53.84\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/new-1jan/b200_gsm8k_chart_NEW.png}
+  \caption{\textbf{NEW DATA.} B200 GSM8K rerun graph. The old graph remains Figure~\ref{fig:p2_gsm8k}.}
+  \label{fig:p2_gsm8k_new}
+\end{figure}
+
 \subsection{\texorpdfstring{Heavy NVIDIA B200 Scale Stress Test and Real-CUDA 192\,GB HBM3e Memory-Wall Crossover}{Heavy NVIDIA B200 Scale Stress Test and Real-CUDA Memory-Wall Crossover}}
 \label{sec:p3_stress}
+\paragraph{OLD DATA.} The tables and figures in this subsection that appear before the NEW DATA paragraphs are the old results. They are kept unchanged.
+
 
 This stress test uses the same B200 (\texttt{sm\_100}, $191.51$\,GB measured VRAM, $1000$\,W MaxP, dense BF16 peak $2250$\,TFLOP/s) with \texttt{ByteDance/Ouro-2.6B} in BF16. The results file is \path{benchmarks/modal_p3_b200_stress/b200_scale_stress.json}; because the saved script was truncated before the second run, this file was assembled by hand from the run logs (Parts~A and~B from the second run, the drift check from the first run), and the values match the logs (see the repository README). Part~A measures Shared-KV ($1\times$) hardware memory-bandwidth and power stress decode under 20\,Hz NVML, using \textbf{random Gaussian noise KV caches} (\texttt{torch.randn * 0.02}, not real prefilled prompts) and \textbf{synthetic seeded random exit depths} from $[0.20, 0.35, 0.30, 0.15]$ ($\mathbb{E}[k]{=}2.40$, not Ouro's learned exit gate; real Gate~2 GSM8K mean is $3.498$). Part~B measures the real-CUDA memory wall of per-loop KV versus shared KV.
 
@@ -1002,8 +1391,94 @@ The crossover is the first row where per-loop KV OOMs and shared KV still passes
   \label{fig:p3_stress}
 \end{figure}
 
+
+\paragraph{NEW DATA: B200 scale-stress reruns.}
+The old Tables~\ref{tab:p3_scale} and~\ref{tab:p3_memory} and Figure~\ref{fig:p3_stress} are kept unchanged. Two later stress files are saved beside the old files: \path{benchmarks/modal_p3_b200_stress/b200_scale_stress_NEW_1jan2027.json} with \path{b200_stress_chart_NEW_1jan2027.png}, and the later run \path{benchmarks/modal_p3_b200_stress/b200_scale_stress_new_NEW_1jan2027.json} with \path{b200_stress_new_chart_NEW_1jan2027.png}. The later run records that its KV caches and exit depths are synthetic.
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{\textbf{NEW DATA.} B200 scale-stress rerun (data from \texttt{b200\_scale\_stress\_NEW\_1jan2027.json}). Old results remain in Table~\ref{tab:p3_scale}.}
+\label{tab:p3_scale_new}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+\textbf{Workload} & \textbf{Scheduler} & \textbf{tok/s} & \textbf{vs Static} & \textbf{Mean W} & \textbf{Mean \% MaxP} & \textbf{J/tok} & \textbf{MFU exec / $K{=}4$} \\
+\midrule
+$B{=}256$, ctx $512$ & Static & $3651.08$ & $1.00\times$ & $727.70$ & $72.77\%$ & $0.19932$ & $3.463$ / $3.463$ \\
+ & Naive Barrier & $3643.22$ & --- & $750.95$ & $75.09\%$ & $0.20612$ & $3.456$ / $3.456$ \\
+ & FS-CPQ & $6063.10$ & $+66.06\%$ & $755.83$ & $75.58\%$ & $0.12467$ & $3.457$ / $5.752$ \\
+\addlinespace[1.5pt]
+$B{=}512$, ctx $512$ & Static & $4834.99$ & $1.00\times$ & $868.02$ & $86.80\%$ & $0.17952$ & $4.587$ / $4.587$ \\
+ & Naive Barrier & $4837.39$ & --- & $888.27$ & $88.83\%$ & $0.18361$ & $4.589$ / $4.589$ \\
+ & FS-CPQ & $8087.36$ & $+67.27\%$ & $888.24$ & $88.82\%$ & $0.10983$ & $4.578$ / $7.672$ \\
+\addlinespace[1.5pt]
+$B{=}256$, ctx $1024$ & Static & $2617.85$ & $1.00\times$ & $849.52$ & $84.95\%$ & $0.32453$ & $2.483$ / $2.483$ \\
+ & Naive Barrier & $2623.90$ & --- & $870.80$ & $87.08\%$ & $0.33185$ & $2.489$ / $2.489$ \\
+ & FS-CPQ & $4454.89$ & $+70.17\%$ & $872.15$ & $87.21\%$ & $0.19576$ & $2.491$ / $4.226$ \\
+\addlinespace[1.5pt]
+$B{=}1024$, ctx $256$ & Static & $8448.84$ & $1.00\times$ & $913.83$ & $91.38\%$ & $0.10816$ & $8.015$ / $8.015$ \\
+ & Naive Barrier & $8429.37$ & --- & $937.56$ & $93.76\%$ & $0.11122$ & $7.996$ / $7.996$ \\
+ & FS-CPQ & $13968.22$ & $+65.33\%$ & $932.74$ & $93.27\%$ & $0.06678$ & $8.001$ / $13.250$ \\
+\addlinespace[1.5pt]
+$B{=}512$, ctx $768$ & Static & $3836.16$ & $1.00\times$ & $924.83$ & $92.48\%$ & $0.24110$ & $3.639$ / $3.639$ \\
+ & Naive Barrier & $3827.88$ & --- & $943.42$ & $94.34\%$ & $0.24647$ & $3.631$ / $3.631$ \\
+ & FS-CPQ & $6363.35$ & $+65.88\%$ & $942.87$ & $94.29\%$ & $0.14818$ & $3.625$ / $6.036$ \\
+\addlinespace[1.5pt]
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/new-1jan/b200_stress_chart_NEW.png}
+  \caption{\textbf{NEW DATA.} B200 scale-stress rerun graph.}
+  \label{fig:p3_stress_new}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{\textbf{NEW DATA.} Later B200 scale-stress rerun (data from \texttt{b200\_scale\_stress\_new\_NEW\_1jan2027.json}). This file states that the KV caches are synthetic noise and the exit depths are synthetic.}
+\label{tab:p3_scale_later_new}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+\textbf{Workload} & \textbf{Scheduler} & \textbf{tok/s} & \textbf{vs Static} & \textbf{Mean W} & \textbf{Mean \% MaxP} & \textbf{J/tok} & \textbf{MFU exec / $K{=}4$} \\
+\midrule
+$B{=}256$, ctx $512$ & Static & $3672.22$ & $1.00\times$ & $669.39$ & $66.94\%$ & $0.18228$ & $3.484$ / $3.484$ \\
+ & Naive Barrier & $3655.32$ & --- & $686.98$ & $68.70\%$ & $0.18794$ & $3.467$ / $3.467$ \\
+ & FS-CPQ & $6099.43$ & $+66.10\%$ & $690.73$ & $69.07\%$ & $0.11324$ & $3.478$ / $5.786$ \\
+\addlinespace[1.5pt]
+$B{=}512$, ctx $512$ & Static & $4836.59$ & $1.00\times$ & $786.72$ & $78.67\%$ & $0.16267$ & $4.588$ / $4.588$ \\
+ & Naive Barrier & $4827.79$ & --- & $809.76$ & $80.98\%$ & $0.16772$ & $4.580$ / $4.580$ \\
+ & FS-CPQ & $8144.50$ & $+68.39\%$ & $811.44$ & $81.14\%$ & $0.09963$ & $4.609$ / $7.726$ \\
+\addlinespace[1.5pt]
+$B{=}256$, ctx $1024$ & Static & $2638.74$ & $1.00\times$ & $768.52$ & $76.85\%$ & $0.29125$ & $2.503$ / $2.503$ \\
+ & Naive Barrier & $2619.57$ & --- & $777.35$ & $77.73\%$ & $0.29674$ & $2.485$ / $2.485$ \\
+ & FS-CPQ & $4440.64$ & $+68.29\%$ & $779.48$ & $77.95\%$ & $0.17553$ & $2.483$ / $4.212$ \\
+\addlinespace[1.5pt]
+$B{=}1024$, ctx $256$ & Static & $8419.67$ & $1.00\times$ & $833.56$ & $83.36\%$ & $0.09899$ & $7.987$ / $7.987$ \\
+ & Naive Barrier & $8400.33$ & --- & $853.43$ & $85.34\%$ & $0.10160$ & $7.969$ / $7.969$ \\
+ & FS-CPQ & $13892.55$ & $+65.00\%$ & $852.35$ & $85.23\%$ & $0.06136$ & $7.957$ / $13.179$ \\
+\addlinespace[1.5pt]
+$B{=}512$, ctx $768$ & Static & $3838.08$ & $1.00\times$ & $832.58$ & $83.26\%$ & $0.21694$ & $3.641$ / $3.641$ \\
+ & Naive Barrier & $3835.53$ & --- & $849.40$ & $84.94\%$ & $0.22145$ & $3.638$ / $3.638$ \\
+ & FS-CPQ & $6406.24$ & $+66.91\%$ & $850.05$ & $85.00\%$ & $0.13269$ & $3.647$ / $6.077$ \\
+\addlinespace[1.5pt]
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/new-1jan/b200_stress_new_chart_NEW.png}
+  \caption{\textbf{NEW DATA.} Later B200 scale-stress rerun graph. The old graph remains Figure~\ref{fig:p3_stress}.}
+  \label{fig:p3_stress_later_new}
+\end{figure}
+
 \subsection{\texorpdfstring{4$\times$ NVIDIA H200: 4-GPU Node Power Fluctuation and Straggler Stability}{4x NVIDIA H200: 4-GPU Node Power Fluctuation and Straggler Stability}}
 \label{sec:h200_multi}
+\paragraph{OLD DATA.} The tables and figures in this subsection that appear before the NEW DATA paragraphs are the old results. They are kept unchanged.
+
 
 On 26~December~2026 we ran a simultaneous 4-GPU decode on Modal of \texttt{ByteDance/Ouro-2.6B} in BF16 with $K_{\max}{=}4$. The job requested 4$\times$ NVIDIA H100 and Modal placed it on 4$\times$ NVIDIA H200 at H100 pricing. The measured hardware is 4$\times$ \texttt{NVIDIA H200}, $700$\,W per GPU, $2{,}800$\,W combined MaxP, idle total $313.59$\,W. Power was sampled at 20\,Hz with NVML on all four GPUs at once. The raw file is \path{benchmarks/modal_p1_h200/multi_h100_power_stability.json}; the script is \path{benchmarks/modal_p1_h200/modal_p1_multi_h100.py}. This is a single-node 4-GPU measurement, not a multi-node Gate~1 cluster result. \textbf{Benchmark design disclosure:} in \texttt{modal\_p1\_multi\_h100.py}, each microbatch on each GPU draws \emph{one shared integer exit depth} from the synthetic random distribution $[0.20, 0.35, 0.30, 0.15]$ ($\mathbb{E}[k]{=}2.40$, not Ouro's learned gate; real Gate~2 mean is $3.498$), so all $B$ tokens in a microbatch run the same depth. The \texttt{"fscpq"} mode is identical to \texttt{"barrier"} with the cross-GPU \texttt{barrier.wait()} removed; it implements neither per-token slot refill nor mixed-depth batches. Accordingly, Table~\ref{tab:h200_multi} measures \textbf{cross-GPU straggler-wait removal} under synthetic per-microbatch depths, not full per-token FS-CPQ.
 
@@ -1043,8 +1518,41 @@ The full-window peak-to-trough swing includes the startup ramp, so it is not the
   \label{fig:h200_multi}
 \end{figure}
 
+
+\paragraph{NEW DATA: 4-GPU power-stability rerun.}
+The old Table~\ref{tab:h200_multi} and Figure~\ref{fig:h200_multi} are kept unchanged. The new file is \path{benchmarks/modal_p1_h200/multi_h100_power_stability_NEW_1jan2027.json}, with raw readings, and \path{multi_gpu_chart_NEW_1jan2027.png}. The new file reports the hardware as 4$\times$ NVIDIA H100 80GB HBM3, not H200. The swing and standard deviation below are the full-run values stored in that file.
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{\textbf{NEW DATA.} 4-GPU node power-stability rerun. Hardware recorded in the new file: 4$\times$ NVIDIA H100 80GB HBM3 (data from \texttt{multi\_h100\_power\_stability\_NEW\_1jan2027.json}). Old results remain in Table~\ref{tab:h200_multi}.}
+\label{tab:h200_multi_new}
+\begin{tabular}{@{}clrrrrrr@{}}
+\toprule
+$B_{\mathrm{total}}$ & \textbf{Scheduler} & \textbf{tok/s} & \textbf{J/tok} & \textbf{Mean W} & \textbf{Mean $|dP/dt|$} & \textbf{Swing W} & \textbf{Std W} \\
+\midrule
+\multirow{3}{*}{1024} & Static & $6121.45$ & $0.20551$ & $1277.35$ & $167.9$ & $373.84$ & $78.97$ \\
+ & Naive Barrier & $7102.28$ & $0.16162$ & $1170.78$ & $213.8$ & $519.74$ & $90.25$ \\
+ & FS-CPQ & $9265.27$ & $0.14427$ & $1367.33$ & $166.5$ & $641.79$ & $105.15$ \\
+\addlinespace[1.5pt]
+\multirow{3}{*}{2048} & Static & $10476.25$ & $0.16943$ & $1818.82$ & $238.2$ & $910.81$ & $155.14$ \\
+ & Naive Barrier & $11668.91$ & $0.13293$ & $1581.87$ & $361.0$ & $842.07$ & $139.22$ \\
+ & FS-CPQ & $14994.25$ & $0.12250$ & $1884.24$ & $206.7$ & $927.19$ & $159.17$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/new-1jan/multi_gpu_chart_NEW.png}
+  \caption{\textbf{NEW DATA.} 4-GPU rerun graph. The recorded hardware is 4$\times$ NVIDIA H100 80GB HBM3. The old graph remains Figure~\ref{fig:h200_multi}.}
+  \label{fig:h200_multi_new}
+\end{figure}
+
 \subsection{\texorpdfstring{Frozen-Backbone TS-FB-ESRL Proof-of-Concept on 100 Real GSM8K Problems (Tesla T4, FP16)}{Frozen-Backbone TS-FB-ESRL Proof-of-Concept on 100 Real GSM8K Problems}}
 \label{sec:ts_fb_esrl_t4}
+\paragraph{OLD DATA.} The tables and figures in this subsection that appear before the NEW DATA paragraphs are the old results. They are kept unchanged.
+
 
 This run tested a single-GPU proof-of-concept of Proposal~B (TS-FB-ESRL, Section~\ref{sec:phase2}) on frozen \texttt{ByteDance/\allowbreak{}Ouro-2.6B} (FP16, $2{,}667{,}974{,}657$ parameters, $K_{\max}{=}4$) on one Tesla T4 ($70$\,W power limit, NVML power sampling). The evaluation set was the first 100 questions of the \texttt{openai/gsm8k} test split with a 2-shot prompt, greedy decoding, \texttt{max\_\allowbreak{}new\_\allowbreak{}tokens}${=}256$, and seed~42. Total runtime was $14{,}543.1$\,s ($4$\,h\,$2$\,min\,$23$\,s) with overall peak VRAM of $6.94$\,GB. The raw artifacts are \texttt{ts\_\allowbreak{}fb\_\allowbreak{}esrl\_\allowbreak{}results.json}, \texttt{ts\_\allowbreak{}fb\_\allowbreak{}esrl\_\allowbreak{}chart.png}, and \texttt{ts\_\allowbreak{}fb\_\allowbreak{}esrl\_\allowbreak{}prototype.py}. Because the released Ouro checkpoint was used directly as the frozen backbone $\theta_{\text{core}}$, Prototype Stage~1 corresponds to paper Stage~2A (supervised BCE warmstart of a $1{,}061{,}953$-parameter exit head over $18{,}040$ cached positions from 160 GSM8K training problems, 6 epochs) and Prototype Stage~2 corresponds to paper Stage~2B (on-policy KV-coupled exit RL with GRPO clipped surrogate, 4 iterations, 8 prompts per iteration, group size 4, $\lambda \in \{0.1, 0.25\}$). All five implementation correctness checks passed (\texttt{prefill\_\allowbreak{}first\_\allowbreak{}token\_\allowbreak{}matches\_\allowbreak{}ouro}, \texttt{static\_\allowbreak{}text\_\allowbreak{}matches\_\allowbreak{}ouro\_\allowbreak{}first24}, \texttt{never\_\allowbreak{}exit\_\allowbreak{}head\_\allowbreak{}matches\_\allowbreak{}static}, \texttt{never\_\allowbreak{}exit\_\allowbreak{}depth\_\allowbreak{}is\_\allowbreak{}4}, and \texttt{always\_\allowbreak{}exit1\_\allowbreak{}decode\_\allowbreak{}depth\_\allowbreak{}is\_\allowbreak{}1} all \texttt{true}), and the frozen backbone was unchanged before and after training (identical SHA-256 hash and $0.0$ L2 weight delta). This is a single-GPU T4 prototype, not a multi-node cluster measurement.
 
@@ -1078,8 +1586,68 @@ This run tested a single-GPU proof-of-concept of Proposal~B (TS-FB-ESRL, Section
   \label{fig:ts_fb_esrl_t4}
 \end{figure}
 
+
+\paragraph{NEW DATA: TS-FB-ESRL Test 1 rerun.}
+The old Table~\ref{tab:ts_fb_esrl_t4} and Figure~\ref{fig:ts_fb_esrl_t4} are kept unchanged. The new file is \path{ts_fb_esrl_results_NEW_1jan2027.json}, with per-problem rows and raw power readings, and \path{ts_fb_esrl_chart_NEW_1jan2027.png}. Gate 4 did not pass in this rerun.
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{\textbf{NEW DATA.} Frozen-backbone TS-FB-ESRL Test 1 rerun on 100 real GSM8K problems (data from \texttt{ts\_fb\_esrl\_results\_NEW\_1jan2027.json}). Old results remain in Table~\ref{tab:ts_fb_esrl_t4}.}
+\label{tab:ts_fb_esrl_new}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Policy} & \textbf{Correct} & \textbf{Accuracy} & \textbf{Mean depth} & \textbf{tok/s} & \textbf{J/tok} & \textbf{Loop reduction} \\
+\midrule
+Static $K{=}4$ & 82/100 & $82.0\%$ & $4.0000$ & $3.54$ & $19.34593$ & $0.00\%$ \\
+Ouro gate $\tau{=}0.5$ & 86/100 & $86.0\%$ & $3.0798$ & $4.53$ & $15.06565$ & $23.00\%$ \\
+Ouro gate $\tau{=}0.7$ & 82/100 & $82.0\%$ & $3.4941$ & $4.02$ & $17.01272$ & $12.65\%$ \\
+Stage 1 exit head & 50/100 & $50.0\%$ & $1.1278$ & $11.43$ & $5.89013$ & $71.81\%$ \\
+Stage 2 exit RL $\lambda{=}0.1$ & 49/100 & $49.0\%$ & $1.0637$ & $12.04$ & $5.57929$ & $73.41\%$ \\
+Stage 2 exit RL $\lambda{=}0.25$ & 47/100 & $47.0\%$ & $1.0919$ & $11.77$ & $5.71248$ & $72.70\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/new-1jan/ts_fb_esrl_chart_NEW.png}
+  \caption{\textbf{NEW DATA.} TS-FB-ESRL Test 1 rerun graph. The old graph remains Figure~\ref{fig:ts_fb_esrl_t4}.}
+  \label{fig:ts_fb_esrl_new}
+\end{figure}
+
+\paragraph{NEW DATA: Kaggle 100-question GSM8K version 2.}
+A separate Kaggle T4 run on 100 GSM8K questions, version 2, is saved as \path{t4_rerun_gsm8k_100q_results_v2_NEW_1jan2027.json}, with raw readings in each repeat, and \path{t4_rerun_gsm8k_100q_accuracy_speed_chart_NEW_1jan2027.png}. The first long Kaggle run is saved as \path{t4_rerun_gsm8k_100q_results_FIRST_NEW_1jan2027.json}. That first long run has summary accuracies but no raw readings, so it is kept as a file and is not used as the raw-data result.
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{\textbf{NEW DATA.} Kaggle T4 100-question GSM8K version 2, means over 3 repeats (data from \texttt{t4\_rerun\_gsm8k\_100q\_results\_v2\_NEW\_1jan2027.json}).}
+\label{tab:gsm8k_100q_v2_new}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Mode} & \textbf{Accuracy} & \textbf{Mean depth} & \textbf{tok/s} & \textbf{J/tok} & \textbf{Mean W} & \textbf{Loop steps} \\
+\midrule
+Static K=4 & $83.0\%$ & $4.0000$ & $9.555$ & $6.93988$ & $66.31$ & $17812$ \\
+Live Adaptive Barrier (tau=0.5) & $86.0\%$ & $3.0654$ & $12.412$ & $5.33776$ & $66.25$ & $13431$ \\
+Live Adaptive FS-CPQ (tau=0.5) & $86.0\%$ & $3.0656$ & $11.247$ & $5.90353$ & $66.40$ & $12972$ \\
+Live Adaptive Barrier (tau=0.7) & $82.0\%$ & $3.4829$ & $10.315$ & $6.42405$ & $66.27$ & $16429$ \\
+Live Adaptive FS-CPQ (tau=0.7) & $82.0\%$ & $3.4829$ & $9.636$ & $6.90002$ & $66.49$ & $15298$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/new-1jan/kaggle_gsm8k_100q_v2_chart_NEW.png}
+  \caption{\textbf{NEW DATA.} Kaggle 100-question GSM8K version 2 graph.}
+  \label{fig:gsm8k_100q_v2_new}
+\end{figure}
+
 \subsection{\texorpdfstring{Non-Math Generalization: Live Adaptive Exit on 100 ARC-Challenge Science Questions (Kaggle Tesla T4, FP16)}{Non-Math Generalization: Live Adaptive Exit on 100 ARC-Challenge Science Questions}}
 \label{sec:arc_nonmath_t4}
+\paragraph{OLD DATA.} The tables and figures in this subsection that appear before the NEW DATA paragraphs are the old results. They are kept unchanged.
+
 
 This run tested whether live adaptive exit, previously measured only on GSM8K math problems (Sections~\ref{sec:gate2_gsm8k}, \ref{sec:p2_gsm8k}, and~\ref{sec:ts_fb_esrl_t4}), transfers to a non-math task. It used frozen \texttt{ByteDance/\allowbreak{}Ouro-2.6B} (FP16, $2{,}667{,}974{,}657$ parameters, $48$ layers $\times$ $4$ loops $= 192$ KV slots, $K_{\max}{=}4$) on one Kaggle Tesla T4 ($15.64$\,GB VRAM, $70.0$\,W power limit, NVML 20\,Hz power sampling; torch 2.11.0+cu130, transformers 4.55.4). The evaluation set was the first 100 questions of the \texttt{allenai/\allowbreak{}ai2\_\allowbreak{}arc} ARC-Challenge test split (indices 0--99; question ids \texttt{Mercury\_\allowbreak{}7175875} through \texttt{Mercury\_\allowbreak{}SC\_\allowbreak{}417677}), multiple-choice grade-school science questions. The prompt was an instruction plus 2 few-shot multiple-choice examples followed by the question with lettered choices (prompt length $182$--$287$ tokens, mean $219.9$), with greedy decoding, \texttt{max\_\allowbreak{}new\_\allowbreak{}tokens}${=}96$, batch size~2, and seed~42; answers were graded by strict letter extraction and exact match against the answer key (numeric keys mapped to letters). Total runtime was $1{,}289.3$\,s with overall peak VRAM of $7.44$\,GB. The raw artifacts are \texttt{arc\_\allowbreak{}adaptive\_\allowbreak{}exit\_\allowbreak{}results.json}, \texttt{figures/\allowbreak{}arc\_\allowbreak{}adaptive\_\allowbreak{}exit\_\allowbreak{}summary.png}, and \texttt{arc\_\allowbreak{}adaptive\_\allowbreak{}exit\_\allowbreak{}benchmark.py}. Three conditions were run: Static $K{=}4$ (every decode token runs all 4 loop steps), and live adaptive exit at $\tau{=}0.7$ and $\tau{=}0.5$ using Ouro's native exit gate with its cumulative-exit rule, where a decode token stops at the first loop step whose cumulative exit probability reaches $\tau$ and the remaining loop steps are really not computed. Because Ouro keeps a separate KV slot for every (loop step, layer) pair, the exited token's K/V from its exit step is carried forward into the deeper loop slots (no matmul); this is an approximation, since the carried K/V are exit-step values. The prompt prefill always runs all 4 loop steps. All 12 implementation correctness checks passed (on questions 0 and 44: static decode matches Ouro's native forward pass, static depth is 4 for every token, $\tau{>}1$ matches static and keeps depth 4, and at $\tau{=}0.5$ computed loops equal exit depth on decode and never exceed 4). This is a single-GPU T4 check, not a multi-node cluster measurement. (The \texttt{/content/} output paths recorded inside \texttt{arc\_\allowbreak{}adaptive\_\allowbreak{}exit\_\allowbreak{}results.json} come from the default save path of the benchmark script, which was originally written for Colab, when it was executed on the Kaggle T4.)
 
@@ -1126,6 +1694,33 @@ No answer extracted & $0$ & $0$ & $0$ \\
 
 \textbf{What this proves and what remains untested.} This result shows that the benefit of live adaptive exit is not confined to GSM8K math: on 100 multiple-choice science questions, adaptive exit at $\tau{=}0.5$ improved accuracy from $88\%$ to $89\%$ while cutting computed loops by about $19\%$ and energy per token by about $14\%$. It does not show that adaptive exit helps on every task. The check uses one 100-question slice, so each question is 1 accuracy point and the $+1$-point gain is a single question; the full ARC-Challenge test set, coding benchmarks, open-ended generation, other model sizes, MoE models, and multi-node serving remain untested. The KV carry-forward used for skipped loop steps is an approximation, and the run is a single-GPU FP16 measurement on a 2.67B dense model.
 
+
+
+\paragraph{NEW DATA: ARC-Challenge rerun with raw data.}
+The old Table~\ref{tab:arc_nonmath_t4} and Figure~\ref{fig:arc_nonmath_t4} are kept unchanged. The raw-data ARC rerun is saved as \path{arc_adaptive_exit_results_NEW_1jan2027.json}, with per-question rows and raw power readings, and \path{arc_adaptive_exit_summary_NEW_1jan2027.png}. The earlier ARC notebook \path{ts-fb-esrl-test2-arc-version-1_NEW_1jan2027.ipynb} saved outputs under \path{/content} and has no raw readings, so it is kept as a file and is not used as the raw ARC result.
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{\textbf{NEW DATA.} Adaptive exit on 100 ARC-Challenge questions, Kaggle Tesla T4 rerun with raw data (data from \texttt{arc\_adaptive\_exit\_results\_NEW\_1jan2027.json}). Old results remain in Table~\ref{tab:arc_nonmath_t4}.}
+\label{tab:arc_new}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+\textbf{Mode} & \textbf{Correct} & \textbf{Accuracy} & \textbf{Mean depth} & \textbf{Depth hist.} & \textbf{tok/s} & \textbf{Mean W} & \textbf{J/tok} \\
+\midrule
+Static 4-Loop & 88/100 & $88.0\%$ & $4.0000$ & 0/0/0/2350 & $5.39$ & $67.34$ & $12.49456$ \\
+Live Adaptive Exit (tau=0.7) & 88/100 & $88.0\%$ & $3.7419$ & 0/0/604/1736 & $5.54$ & $67.51$ & $12.19579$ \\
+Live Adaptive Exit (tau=0.5) & 89/100 & $89.0\%$ & $3.2279$ & 0/78/1714/630 & $6.27$ & $67.29$ & $10.73524$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/new-1jan/arc_adaptive_exit_summary_NEW.png}
+  \caption{\textbf{NEW DATA.} ARC-Challenge rerun graph with raw data. The old graph remains Figure~\ref{fig:arc_nonmath_t4}.}
+  \label{fig:arc_new}
+\end{figure}
 
 \subsection{Power-Envelope, Hardware Reliability, and Orthogonal Speculation Notes}
 Three operational constraints at 220,000-GPU scale merit explicit instrumentation during Gates~1--3:
