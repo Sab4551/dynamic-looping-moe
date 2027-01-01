@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate Figures 7, 11, 16, 19, and 24 on CPU from the repository's raw JSON data.
+"""Regenerate Figures 7, 11, 17, 20, and 25 on CPU from the repository's raw JSON data.
 
 Requires NumPy and Matplotlib.
 Usage:
@@ -25,7 +25,7 @@ def _output(o, relative):
 
 
 
-def plot_figures_6_and_7(O):
+def plot_figures_7_and_11(O):
     plt.rcdefaults()
     N = chr(10)
     WARN = "#8B1E1E"
@@ -168,7 +168,7 @@ def plot_figures_6_and_7(O):
     plt.close('all')
 
 
-def plot_figure_8(O):
+def plot_figure_17(O):
     plt.rcdefaults()
     with open(R / "benchmarks/modal_h100_b200/h100_b200_combined_results.json") as f:
         data = json.load(f)
@@ -353,7 +353,7 @@ def plot_figure_8(O):
     plt.close('all')
 
 
-def plot_figure_9(O):
+def plot_figure_20(O):
     plt.rcdefaults()
     with open(R / "benchmarks/modal_p2_b200_gsm8k/b200_live_gsm8k_adaptive.json") as f:
         data = json.load(f)
@@ -405,7 +405,7 @@ def plot_figure_9(O):
     ax.set_xticks(x)
     ax.set_xticklabels(labels_a, fontsize=9.2)
     ax.set_ylabel("Raw GSM8K Exact-Match Accuracy (%, N=100)")
-    ax.set_title("A. Raw accuracy, no stop string, unreliable (see Table 30)")
+    ax.set_title("A. Raw accuracy, no stop string, unreliable")
     ax.set_ylim(0, 88)
     ax.grid(axis="y", ls=":", alpha=0.55)
     ax.spines["top"].set_visible(False)
@@ -458,7 +458,7 @@ def plot_figure_9(O):
     plt.close('all')
 
 
-def plot_figure_11(O):
+def plot_figure_25(O):
     plt.rcdefaults()
     with open(R / "benchmarks/modal_p1_h200/multi_h100_power_stability.json") as f:
         data = json.load(f)
@@ -600,7 +600,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--output-dir", type=Path, default=R, help="root directory for generated images (default: repository root)")
     args = parser.parse_args()
-    for plot in (plot_figures_6_and_7, plot_figure_8, plot_figure_9, plot_figure_11):
+    for plot in (plot_figures_7_and_11, plot_figure_17, plot_figure_20, plot_figure_25):
         matplotlib.rcParams.update(matplotlib.rcParamsDefault)
         matplotlib.use("Agg")
         plot(args.output_dir)
