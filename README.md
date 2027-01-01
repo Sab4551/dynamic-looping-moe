@@ -8,13 +8,13 @@
 This repository holds the paper, source, figures, simulators, and hardware measurements for `ByteDance/Ouro-2.6B` on Tesla T4, H100, 4× H200, and B200. No multi-node cluster measurement is claimed.
 
 
-> **Audit Revision Notice (29 December 2026):** Following an independent post-submission code and manuscript audit, the submitted 30-page PDF (`98f9f3b8...`) is preserved untouched at tag `v1-submitted-jmld-2026-12-27` and branch `submitted-version`. This `main` branch contains the current 44-page PDF, which keeps the old results marked old and adds the 1 January 2027 results marked new, plus explicit methodology disclosures, code bug fixes, and Kaggle T4 rerun notebooks. See [`ERRATA.md`](ERRATA.md) for the complete item-by-item log.
+> **Audit Revision Notice (29 December 2026):** Following an independent post-submission code and manuscript audit, the submitted 30-page PDF (`98f9f3b8...`) is preserved untouched at tag `v1-submitted-jmld-2026-12-27` and branch `submitted-version`. This `main` branch contains the current 45-page PDF, which keeps the old results marked old and adds the 1 January 2027 results marked new, plus explicit methodology disclosures, code bug fixes, and Kaggle T4 rerun notebooks. See [`ERRATA.md`](ERRATA.md) for the complete item-by-item log.
 
 ## Repository contents
 
 | File | Role |
 | --- | --- |
-| [`trillion-scale-dynamic-looping-moe.pdf`](trillion-scale-dynamic-looping-moe.pdf) | Current paper PDF (44 pages; submitted 30-page PDF preserved at tag `v1-submitted-jmld-2026-12-27`) |
+| [`trillion-scale-dynamic-looping-moe.pdf`](trillion-scale-dynamic-looping-moe.pdf) | Current paper PDF (45 pages; submitted 30-page PDF preserved at tag `v1-submitted-jmld-2026-12-27`) |
 | [`trillion-scale-dynamic-looping-moe.tex`](trillion-scale-dynamic-looping-moe.tex) | LaTeX source of the paper |
 | [`ERRATA.md`](ERRATA.md) | Item-by-item audit revision log (29 December 2026) |
 | [`kaggle_t4_rerun_gsm8k_100q.ipynb`](kaggle_t4_rerun_gsm8k_100q.ipynb) | Self-contained Kaggle T4 rerun notebook for 100-question GSM8K (stop-string, warmup, rotated order, 3 repeats, incremental JSON save) |
