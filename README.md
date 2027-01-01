@@ -230,6 +230,8 @@ The later ARC rerun, marked NEW DATA, is in [`arc_adaptive_exit_results_NEW_1jan
 
 ![ARC-Challenge Test 2 adaptive-exit summary](figures/arc_adaptive_exit_summary.png)
 
+![NEW DATA. ARC-Challenge Test 2 adaptive-exit summary from the later rerun](figures/arc_adaptive_exit_summary_NEW_1jan2027.png)
+
 ## License
 
 The repository [`LICENSE`](LICENSE) file is the controlling statement.
