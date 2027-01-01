@@ -1,7 +1,7 @@
-# WARNING: This file was truncated when it was saved on 26 December 2026 and cannot be run.
-# The remaining code after line 496 (originally line 491) is missing: the rest of Parts A/B,
-# the Part C drift check, the return statement of run_p3_b200_stress(), and main().
-# The second B200 run used this truncated file, so b200_scale_stress.json was assembled by hand
+# NOTE: This file was truncated when it was saved on 26 December 2026.
+# The missing ending was restored on 1 January 2027 from the recovered full copy of this script.
+# The restored part is the rest of the shared-KV drift check, the return of run_p3_b200_stress(), and main().
+# The second B200 run used the truncated file, so b200_scale_stress.json was assembled by hand
 # from the run logs (Parts A/B from the second run, the drift check from the first run). See README.
 """
 Priority 3: Heavy B200 Scale & 192 GB HBM3e Memory-Wall Stress Test
@@ -494,3 +494,64 @@ def run_p3_b200_stress() -> str:
                         he = h
                 for j in range(self.nl):
                     kc[j] = ke[j] if kc[j] is None else torch.cat([kc[j], ke[j]], dim=2)
+                    vc[j] = ve[j] if vc[j] is None else torch.cat([vc[j], ve[j]], dim=2)
+                outs.append(self.head(he).squeeze(0).squeeze(0))
+            kv_b = sum(t.numel() * t.element_size() for t in kc + vc)
+            return torch.stack(outs), steps, kv_b
+
+    skv = SharedKVLoopedTransformer().to(device).float()
+    toks_skv = torch.randint(0, 256, (32,), device=device)
+    depths_skv = [1, 2, 3, 4] * 8
+    l_full, s_full, kv_b = skv.run(toks_skv, depths_skv, False)
+    l_skip, s_skip, _ = skv.run(toks_skv, depths_skv, True)
+    drift = float((l_full - l_skip).abs().max().item())
+    exact = bool(torch.equal(l_full.argmax(dim=-1), l_skip.argmax(dim=-1)))
+    print(f"\n[SharedKV Drift Check] max_abs_logit_drift={drift:.6f} | exact_match={exact} | KV={kv_b}B vs {kv_b*4}B (4.0x less)")
+
+    pynvml.nvmlShutdown()
+    wall_s = round(time.perf_counter() - t_wall0, 2)
+    print(f"\n[DONE] Priority 3 (B200 Heavy Scale & Memory-Wall Stress Test) completed in {wall_s}s.")
+
+    return json.dumps({
+        "benchmark": "Priority 3: Heavy B200 Scale & 192 GB HBM3e Memory-Wall Stress Test",
+        "hardware": {
+            "gpu_name": gpu_name,
+            "sm_capability": f"sm_{props.major}{props.minor}",
+            "vram_total_gb": vram_total_gb,
+            "power_limit_w": power_limit_w,
+            "idle_power_w": idle_w,
+            "peak_bf16_tflops_dense": peak_bf16_tflops,
+            "torch_version": str(torch.__version__),
+            "cuda_version": str(torch.version.cuda),
+            "driver_version": driver_ver,
+            "transformers_version": str(transformers.__version__),
+        },
+        "model": {
+            "model_id": MODEL_ID,
+            "dtype": "bfloat16",
+            "parameters": n_params,
+            "num_hidden_layers": n_layers,
+            "n_kv_heads": n_kv,
+            "head_dim": hd,
+            "K_max": K_MAX,
+            "weights_vram_gb": model_vram_gb,
+        },
+        "runtime_s": wall_s,
+        "memory_wall_crossover": memory_wall_results,
+        "heavy_scale_stress": stress_results,
+        "shared_kv_drift_verification": {
+            "max_abs_logit_drift": drift,
+            "exact_greedy_token_match": exact,
+            "kv_reduction_x": 4.0,
+            "steps_skip": s_skip,
+            "steps_full": s_full,
+        },
+    }, indent=2)
+
+
+@app.local_entrypoint()
+def main():
+    out_str = run_p3_b200_stress.remote()
+    out_path = Path("/workspace/modal-bench/b200_scale_stress.json")
+    out_path.write_text(out_str)
+    print(f"Saved {out_path}")
