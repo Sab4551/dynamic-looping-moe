@@ -24,7 +24,7 @@ This repository holds the paper, source, figures, simulators, and hardware measu
 | [`fig5_t4_ouro.pdf`](fig5_t4_ouro.pdf) | Vector Figure 5: Tesla T4 GPU reality check on `ByteDance/Ouro-2.6B` |
 | [`sim_fscpq_gate0.py`](sim_fscpq_gate0.py) | Pre-Gate discrete-event queue simulator (`seed=42`) |
 | [`verify_equations.py`](verify_equations.py) | Analytical equation verifier for the paper's equations |
-| [`plot_audit_figures.py`](plot_audit_figures.py) | CPU-only script that regenerates Figures 6, 7, 8, 9, and 11 from the raw JSON measurements |
+| [`plot_audit_figures.py`](plot_audit_figures.py) | CPU-only script that regenerates Figures 7, 11, 16, 19, and 24 from the raw JSON measurements |
 | [`make_fig5_t4_ouro.py`](make_fig5_t4_ouro.py) | CPU-only script that regenerates Figure 5 from the raw JSON measurements |
 | [`colab_fscpq_ouro26b_gate1.ipynb`](colab_fscpq_ouro26b_gate1.ipynb) | Self-contained Google Colab T4 GPU benchmark notebook for `ByteDance/Ouro-2.6B` |
 | [`gate1_t4_results.json`](gate1_t4_results.json) | Raw JSON measurements from the Tesla T4 GPU run on `ByteDance/Ouro-2.6B` |
