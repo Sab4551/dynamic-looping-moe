@@ -62,3 +62,22 @@ This document records all corrections, disclosures, and benchmark-code fixes app
 - **Incomplete script:** `benchmarks/modal_p3_b200_stress/modal_p3_b200_stress.py` was truncated on 26 December 2026 by a partial read-and-rewrite edit and cannot be run. The second B200 run used the truncated script, so `b200_scale_stress.json` was assembled by hand from the run logs (Parts A and B from the second run, the drift check from the first run); the printed values match the logs and no numbers were changed. Earlier wording calling it raw output of the full run was wrong.
 - Adjusted only the layout of Figure 5 to separate overlapping labels and added its plotting script, `make_fig5_t4_ouro.py`. No plotted data changed.
 - Added `ts_fb_esrl_prototype.py`, `arc_adaptive_exit_benchmark.py`, the two Kaggle T4 rerun notebooks, and `make_fig5_t4_ouro.py` to the MIT examples in `LICENSE`.
+
+
+## 6. Current paper numbering (1 January 2027)
+
+The sections above are the 29 December 2026 errata record. They are kept unchanged, including the 32-page count and the table and figure numbers used on that date.
+
+The current paper is 44 pages. It was 45 pages before the blank lower half of the power-window page was filled by fitting Figure 13 onto that page. No paper content was removed for that layout change.
+
+The new GPU vLLM table and graph are now numbered. They are Table 18 and Figure 16. The CPU vLLM table remains Table 17, and the CPU vLLM graph remains Figure 15.
+
+Because those two items are now numbered, later table and figure numbers are one higher than before that numbering. Current numbers for items named in the old record:
+
+- Gate 2 batched serving is Table 7 and Figure 7. Gate 2B batched serving is Table 12 and Figure 11.
+- The old H100 table is Table 19, the old B200 table is Table 20, and the old H100/B200 graph is Figure 17.
+- The old B200 GSM8K table is Table 23 and the old B200 GSM8K graph is Figure 20.
+- The old B200 scale-stress tables are Table 25 and Table 26, and the old stress graph is Figure 22.
+- The old 4-GPU table is Table 29 and the old 4-GPU graph is Figure 25. The old run recorded 4× NVIDIA H200. The later 4-GPU rerun recorded 4× NVIDIA H100 80GB HBM3.
+- The stop-string TS-FB-ESRL table is Table 31, and the kept old TS-FB-ESRL graph is Figure 27.
+- The old ARC table is Table 34. The old ARC energy saving is 13.95%. The later ARC rerun gives 14.08%.
