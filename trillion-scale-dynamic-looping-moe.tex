@@ -615,6 +615,9 @@ $B$ & \textbf{Scheduler} & \textbf{tok/s} & \textbf{vs.\ Static} & \textbf{vs.\ 
   \label{fig:t4}
 \end{figure}
 
+\paragraph{Code-audit note for the Gate 1 notebook.}
+In \texttt{colab\_fscpq\_ouro26b\_gate1.ipynb}, \texttt{run\_batched} allocates \texttt{SlotCache} inside the batch loop, while \texttt{run\_fscpq} allocates it once.
+
 \paragraph{Finding 1: anti-starvation validated on a real GPU.} In the $B{=}32$ hard-token wave (easy tokens, then a wave of hard-prompt tokens, then easy tokens), plain FS-CPQ had $3/29$ starvation steps, defined as steps where new tokens were still waiting but fewer than $10\%$ of slots ran new tokens. FS-CPQ with the $10\%$ reservation floor had $0/29$ starvation steps and deferred 10 recycled tokens. The floor costs throughput in this eager implementation: on the steady stream at $B{=}64$, FS-CPQ with reservation reached $147.2$ tok/s versus $182.6$ tok/s for plain FS-CPQ (Table~\ref{tab:t4}).
 
 \paragraph{Finding 2: the single-GPU T4 result is consistent with the break-even condition.} Because $\mathbb{E}[k]=3.41$ of 4 leaves only $1.17\times$ headroom, and because this prototype moves KV-cache rows with eager PyTorch \texttt{index\_copy\_} routing across all 48 layers at every step, the per-step copy overhead consumes that headroom. FS-CPQ trailed Static $K_{\max}{=}4$ at every batch size: $0.86\times$ at $B{=}16$, $0.94\times$ at $B{=}32$, and $0.97\times$ at $B{=}64$. At $B{=}64$, FS-CPQ beat Naive Barrier by $1.08\times$ ($182.6$ vs.\ $169.7$ tok/s) and had the lowest mean latency ($786.1$\,ms vs.\ $848.8$\,ms for Static and $932.4$\,ms for Naive Barrier). This matches the break-even inequalities of Section~\ref{sec:cost} (Eqs.~\eqref{eq:breakeven_post} and~\eqref{eq:breakeven_pre}) and the failure regimes of Section~\ref{sec:failures}: a net throughput gain over static batching requires either zero-copy C++/CUDA paged-attention slot pointer tables, or a stronger early-exit skew with $K_{\max}/\mathbb{E}[k]$ well above $1.17\times$, or both.
@@ -682,9 +685,6 @@ $B$ & \textbf{Scheduler} & \textbf{tok/s} & \textbf{vs.\ Static} & \textbf{vs.\ 
   \caption{\textbf{NEW DATA.} Graph from the Colab Tesla T4 decode rerun. The old graph remains Figure~\ref{fig:t4}.}
   \label{fig:t4_new}
 \end{figure}
-
-\paragraph{Code-audit note for the Gate 1 notebook.}
-In \texttt{colab\_fscpq\_ouro26b\_gate1.ipynb}, \texttt{run\_batched} allocates \texttt{SlotCache} inside the batch loop, while \texttt{run\_fscpq} allocates it once.
 
 \subsection{Gate 2: Real GSM8K Questions---Accuracy versus Loop Depth and Batched Serving}
 \label{sec:gate2_gsm8k}
@@ -824,7 +824,7 @@ $B$ & \textbf{Scheduler} & \textbf{tok/s} & \textbf{vs.\ Static} & \textbf{Step 
 \end{figure}
 
 \paragraph{NEW DATA: earlier Kaggle short serving rerun.}
-A separate Kaggle T4 rerun of Gate 2 and Gate 2B serving is saved as \path{t4_rerun_gate2_serving_power_results_NEW_1jan2027.json}, with raw power windows, and graphs \path{t4_rerun_gate2_table6_serving_chart_NEW_1jan2027.png} and \path{t4_rerun_gate2_power_window_chart_NEW_1jan2027.png}. The serving speeds below are the unsampled Table 10 fields, averaged over 3 repeats. An earlier short run, saved as \path{t4_rerun_gate2_serving_power_results_EARLIER_NEW_1jan2027.json}, has no raw readings and is kept as a file only.
+A separate Kaggle T4 rerun of Gate 2 and Gate 2B serving is saved as \path{t4_rerun_gate2_serving_power_results_NEW_1jan2027.json}, with raw power windows, and graphs \path{t4_rerun_gate2_table6_serving_chart_NEW_1jan2027.png} (the Table 10 serving chart) and \path{t4_rerun_gate2_power_window_chart_NEW_1jan2027.png}. The serving speeds below are the unsampled Table 10 fields, averaged over 3 repeats. An earlier short run, saved as \path{t4_rerun_gate2_serving_power_results_EARLIER_NEW_1jan2027.json}, has no raw readings and is kept as a file only.
 
 \begin{table}[H]
 \centering
@@ -876,7 +876,7 @@ The saved Colab GSM8K notebook outputs are kept as files, including \path{gate2_
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.92\linewidth]{figures/new-1jan/colab_gsm8k_chart_from_notebook_labels_separated_NEW.png}
-  \caption*{\textbf{NEW DATA.} Copy of Figure~\ref{fig:colab_gsm8k_saved} with the labels ``Adaptive exit (tau=0.7)'' and ``Fixed 4 loops'' moved apart so both can be read.}
+  \caption*{\textbf{Figure 10b.} \textbf{NEW DATA.} Copy of Figure~\ref{fig:colab_gsm8k_saved} with the labels ``Adaptive exit (tau=0.7)'' and ``Fixed 4 loops'' moved apart so both can be read.}
 \end{figure}
 
 \subsection{Gate 2B: Live Tesla T4 GPU Power and Energy}
