@@ -711,7 +711,7 @@ def make_chart(runs):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    labels = ["Static\n4-Loop", "Adaptive Exit\ntau=0.7", "Adaptive Exit\ntau=0.5"]
+    labels = ["Static\n4-Loop", "Adaptive Exit\nτ=0.7", "Adaptive Exit\nτ=0.5"]
     colors = ["#4C72B0", "#DD8452", "#55A868"]
     panels = [
         ("accuracy_pct", "Exact-match accuracy (%)", "{:.1f}"),

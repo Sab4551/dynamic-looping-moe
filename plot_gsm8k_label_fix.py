@@ -29,7 +29,7 @@ def load_acc(path: Path) -> dict:
 
 
 def plot_chart(acc: dict, out_path: Path, dpi: int) -> None:
-    labels = [acc[k]["label"] for k in KEYS]
+    labels = [acc[k]["label"].replace("tau=", "τ=") for k in KEYS]
     n_questions = acc[KEYS[0]]["n_questions"]
     fig, axes = plt.subplots(1, 3, figsize=(17, 4.8))
 

@@ -1083,8 +1083,11 @@ def make_chart(results):
     ax.set_xlabel("Stage 2 iteration"); ax.set_title("Stage 2 depth and KL to Stage 1"); ax.grid(alpha=0.3); ax.legend(fontsize=8)
     ax = axes[2]
     for name, e in results["evaluation"].items():
-        ax.scatter(e["mean_exit_depth"], e["accuracy_pct"], s=70)
-        ax.annotate(name, (e["mean_exit_depth"], e["accuracy_pct"]), fontsize=8, xytext=(4, 4), textcoords="offset points")
+        ax.scatter(e["mean_exit_depth"], e["accuracy_pct"], s=70, label=name)
+    # Run IDs stay literal. A legend keeps those labels off the dots and the border.
+    ax.legend(fontsize=7, loc="center left", frameon=True, borderpad=0.4)
+    ax.set_xlim(0.85, 4.25)
+    ax.set_ylim(42, 92)
     ax.set_xlabel("mean loop depth k_bar"); ax.set_ylabel("GSM8K test accuracy (%)")
     ax.set_title("Accuracy vs depth (held-out 100 GSM8K test)"); ax.grid(alpha=0.3)
     fig.suptitle(f"TS-FB-ESRL proof-of-concept, frozen {MODEL_ID}, {results['hardware']['gpu']}")
