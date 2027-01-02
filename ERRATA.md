@@ -59,7 +59,7 @@ This document records all corrections, disclosures, and benchmark-code fixes app
 ## 5. Final Check Fixes (29 December 2026)
 
 - Restored the end of `benchmarks/modal_h100_b200/modal_fscpq_bench.py`, which commit `a8ba28e` accidentally removed, from `v1-submitted-jmld-2026-12-27`, keeping the audit disclosure comments.
-- **Incomplete script:** `benchmarks/modal_p3_b200_stress/modal_p3_b200_stress.py` was truncated on 26 December 2026 by a partial read-and-rewrite edit and cannot be run. The second B200 run used the truncated script, so `b200_scale_stress.json` was assembled by hand from the run logs (Parts A and B from the second run, the drift check from the first run); the printed values match the logs and no numbers were changed. Earlier wording calling it raw output of the full run was wrong. On 1 January 2027 the missing ending of this script was restored on GitHub. The earlier truncation note is kept.
+- **Restored script:** `benchmarks/modal_p3_b200_stress/modal_p3_b200_stress.py` was truncated on 26 December 2026 by a partial read-and-rewrite edit. The second B200 run used the truncated script, so `b200_scale_stress.json` was assembled by hand from the run logs (Parts A and B from the second run, the drift check from the first run); the printed values match the logs and no numbers were changed. Earlier wording calling it raw output of the full run was wrong. On 1 January 2027 the missing ending of this script was restored on GitHub. The current script ends by saving JSON. The earlier truncation note is kept.
 - Adjusted only the layout of Figure 5 to separate overlapping labels and added its plotting script, `make_fig5_t4_ouro.py`. No plotted data changed.
 - Added `ts_fb_esrl_prototype.py`, `arc_adaptive_exit_benchmark.py`, the two Kaggle T4 rerun notebooks, and `make_fig5_t4_ouro.py` to the MIT examples in `LICENSE`.
 
@@ -68,7 +68,7 @@ This document records all corrections, disclosures, and benchmark-code fixes app
 
 The sections above are the 29 December 2026 errata record. They are kept unchanged, including the 32-page count and the table and figure numbers used on that date.
 
-The current paper is 45 pages. It was 45 pages before the blank lower half of the power-window page was filled by fitting Figure 13 onto that page. No paper content was removed for that layout change.
+The current paper is 45 pages. Fitting Figure 13 onto the power-window page filled the blank lower half of that page. That layout change removed no paper content, and the current paper remains 45 pages.
 
 The new GPU vLLM table and graph are now numbered. They are Table 18 and Figure 16. The CPU vLLM table remains Table 17, and the CPU vLLM graph remains Figure 15.
 
