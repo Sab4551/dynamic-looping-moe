@@ -122,7 +122,8 @@ def plot_figures_7_and_11(O):
     b1 = ax.bar(x-w/2, mean, w, color="#2563eb", edgecolor="#1e40af", lw=0.7, label="Mean Power (W)")
     b2 = ax.bar(x+w/2, peak, w, color="#f97316", edgecolor="#c2410c", lw=0.7, label="Peak Power (W)")
     for i in range(4):
-        ax.text(i-w/2, mean[i]+1.5, f"{mean[i]:.1f}W", ha="center", va="bottom", fontsize=9, fontweight="bold", color="#1e3a8a", zorder=5)
+        # Keep the mean-power labels inside the bars so the 70 W reference line does not cross them.
+        ax.text(i-w/2, mean[i]-2.4, f"{mean[i]:.1f}W", ha="center", va="top", fontsize=9, fontweight="bold", color="white", zorder=5)
         ax.text(i+w/2, peak[i]+1.5, f"{peak[i]:.1f}W", ha="center", va="bottom", fontsize=9, fontweight="bold", color="#9a3412", zorder=5)
     l1 = ax.axhline(p["power_limit_w"], color="#ef4444", ls="--", lw=1.3, label=f"T4 Sustained Limit ({p['power_limit_w']:.1f} W)")
     l2 = ax.axhline(p["idle_power_w"], color="#9ca3af", ls=":", lw=1.5, label=f"Idle Baseline ({p['idle_power_w']:.1f} W)")
@@ -389,7 +390,7 @@ def plot_figure_20(O):
     # Panel A: Real GSM8K Accuracy (%) vs Empirical Mean Exit Depth
     # =====================================================================
     ax = axes[0]
-    labels_a = ["Static K=4\n(depth 4.00)", "Adaptive tau=0.7\n(depth 3.48)", "Adaptive tau=0.5\n(depth 3.11)"]
+    labels_a = ["Static K=4\n(depth 4.00)", "Adaptive τ=0.7\n(depth 3.48)", "Adaptive τ=0.5\n(depth 3.11)"]
     x = np.arange(len(labels_a))
     accs = [st["accuracy_pct"], fs07["accuracy_pct"], fs05["accuracy_pct"]]
     depths = [st["mean_exit_depth"], fs07["mean_exit_depth"], fs05["mean_exit_depth"]]
@@ -405,7 +406,7 @@ def plot_figure_20(O):
     ax.set_xticks(x)
     ax.set_xticklabels(labels_a, fontsize=9.2)
     ax.set_ylabel("Raw GSM8K Exact-Match Accuracy (%, N=100)")
-    ax.set_title("A. Raw accuracy, no stop string, unreliable")
+    ax.set_title("A. Raw accuracy, no stop string, unreliable (see Table 31)")
     ax.set_ylim(0, 88)
     ax.grid(axis="y", ls=":", alpha=0.55)
     ax.spines["top"].set_visible(False)
@@ -415,7 +416,7 @@ def plot_figure_20(O):
     # Panel B: Live B200 Throughput (tok/s) & Energy (J/tok)
     # =====================================================================
     ax = axes[1]
-    modes_b = ["Static\nK=4", "Barrier\ntau=0.7", "FS-CPQ\ntau=0.7", "Barrier\ntau=0.5", "FS-CPQ\ntau=0.5"]
+    modes_b = ["Static\nK=4", "Barrier\nτ=0.7", "FS-CPQ\nτ=0.7", "Barrier\nτ=0.5", "FS-CPQ\nτ=0.5"]
     toks_b = [st["tokens_per_s"], br07["tokens_per_s"], fs07["tokens_per_s"], br05["tokens_per_s"], fs05["tokens_per_s"]]
     j_b = [st["joules_per_token"], br07["joules_per_token"], fs07["joules_per_token"], br05["joules_per_token"], fs05["joules_per_token"]]
     cols_b = [C_ST, C_BR, C_FS, C_BR, C_FS]
@@ -431,8 +432,8 @@ def plot_figure_20(O):
     j07 = 100.0 * (fs07["joules_per_token"] / br07["joules_per_token"] - 1.0)
     j05 = 100.0 * (fs05["joules_per_token"] / br05["joules_per_token"] - 1.0)
     ax.text(0.5, 0.97,
-            f"Same-tau comparison, FS-CPQ vs. Barrier (throughput, energy/token):\n"
-            f"tau=0.7: {d07:+.2f}% tok/s, {j07:.2f}% J/tok    |    tau=0.5: {d05:+.2f}% tok/s, {j05:.2f}% J/tok\n"
+            f"Same-τ comparison, FS-CPQ vs. Barrier (throughput, energy/token):\n"
+            f"τ=0.7: {d07:+.2f}% tok/s, {j07:.2f}% J/tok    |    τ=0.5: {d05:+.2f}% tok/s, {j05:.2f}% J/tok\n"
             "Static K=4 ran cold (no warmup)",
             transform=ax.transAxes, ha="center", va="top", fontsize=9.0, linespacing=1.5,
             color="#222222",
