@@ -8,6 +8,8 @@ Two real runs were made on Tesla T4: one on Kaggle and one on Modal.
 
 - Kaggle run folder: [`kaggle/20270101-192744_real/`](kaggle/20270101-192744_real/)
 - Modal run folder: [`modal/20270101-192653_real/`](modal/20270101-192653_real/)
+- Later Kaggle serving folder: [`kaggle/20270101-203526_real/`](kaggle/20270101-203526_real/) — GPU serving run of `Kameshr/looped-moe-gpt2-reasoning` on two Tesla T4 GPUs, recording Static, Naive Barrier, FS-CPQ, and FS-CPQ with reservation throughput.
+- Later Modal serving folder: [`modal/20270101-203359_real/`](modal/20270101-203359_real/) — GPU serving run of `Kameshr/looped-moe-gpt2-reasoning` on two Tesla T4 GPUs, recording the same four scheduler policies.
 
 Each run measured 33 tokens. Exit depth 2 was recorded for 12 tokens, and exit depth 3 was recorded for 21 tokens. The mean exit depth is 2.6363636363636362, which can be written as 2.64.
 
