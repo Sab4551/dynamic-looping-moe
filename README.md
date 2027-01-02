@@ -8,19 +8,20 @@
 This repository holds the paper, source, figures, simulators, and hardware measurements for `ByteDance/Ouro-2.6B` on Tesla T4, H100, 4× H200, B200, and the later 4× H100 rerun. No multi-node cluster measurement is claimed.
 
 
-> **Revision notice (2 January 2027):** Following an independent post-submission code and manuscript audit, the submitted 30-page PDF (`98f9f3b8...`) is preserved untouched at tag `v1-submitted-jmld-2026-12-27` and branch `submitted-version`. The 2 January 2027 v2 PDF is preserved byte-for-byte as [`Paper-1-RESULTS-2-Jan-2027-v2.pdf`](Paper-1-RESULTS-2-Jan-2027-v2.pdf) (SHA-256 `390a2a1c639a8dc0d125083e2eef8f61273c16746023a19ffe79be4e4b8cb93c`). This branch contains the current paper, v7, PDF SHA-256 `e270fb6cb39b7242b3b0685fecbf13894a68d4afbd11e0ef6879624d649c8108`, which keeps the OLD run results and the 1 January 2027 NEW DATA reruns, plus explicit methodology disclosures, code bug fixes, and Kaggle T4 rerun notebooks. See [`ERRATA.md`](ERRATA.md) for the complete item-by-item log.
+> **Revision notice (2 January 2027):** Following an independent post-submission code and manuscript audit, the submitted 30-page PDF (`98f9f3b8...`) is preserved untouched at tag `v1-submitted-jmld-2026-12-27` and branch `submitted-version`. The 2 January 2027 v2 PDF is preserved byte-for-byte as [`Paper-1-RESULTS-2-Jan-2027-v2.pdf`](Paper-1-RESULTS-2-Jan-2027-v2.pdf) (SHA-256 `390a2a1c639a8dc0d125083e2eef8f61273c16746023a19ffe79be4e4b8cb93c`). This branch contains the current paper, v8, PDF SHA-256 `8479c1fe5a3666c3505b626c210db29a5f9b3d76e7e915e08a2f8798343c1dd5`, which keeps the OLD run results and the 1 January 2027 NEW DATA reruns, plus explicit methodology disclosures, code bug fixes, and Kaggle T4 rerun notebooks. See [`ERRATA.md`](ERRATA.md) for the complete item-by-item log.
 
 ## Repository contents
 
 | File | Role |
 | --- | --- |
-| [`trillion-scale-dynamic-looping-moe.pdf`](trillion-scale-dynamic-looping-moe.pdf) | Current paper PDF (v7; submitted 30-page PDF preserved at tag `v1-submitted-jmld-2026-12-27`) |
+| [`trillion-scale-dynamic-looping-moe.pdf`](trillion-scale-dynamic-looping-moe.pdf) | Current paper PDF (v8; submitted 30-page PDF preserved at tag `v1-submitted-jmld-2026-12-27`) |
 | [`Paper-1-RESULTS-2-Jan-2027-v2.pdf`](Paper-1-RESULTS-2-Jan-2027-v2.pdf) | Byte-for-byte copy of the 2 January 2027 v2 PDF already sent to the journal editor |
 | [`Paper-1-RESULTS-2-Jan-2027-v3.pdf`](Paper-1-RESULTS-2-Jan-2027-v3.pdf) | Byte-for-byte copy of the v3 editorial PDF |
 | [`Paper-1-RESULTS-2-Jan-2027-v4.pdf`](Paper-1-RESULTS-2-Jan-2027-v4.pdf) | Byte-for-byte copy of the v4 PDF |
 | [`Paper-1-RESULTS-2-Jan-2027-v5.pdf`](Paper-1-RESULTS-2-Jan-2027-v5.pdf) | Byte-for-byte copy of the v5 PDF |
 | [`Paper-1-RESULTS-2-Jan-2027-v6.pdf`](Paper-1-RESULTS-2-Jan-2027-v6.pdf) | Byte-for-byte copy of the v6 PDF |
-| [`Paper-1-RESULTS-2-Jan-2027-v7.pdf`](Paper-1-RESULTS-2-Jan-2027-v7.pdf) | Byte-for-byte copy of the v7 PDF (current paper) |
+| [`Paper-1-RESULTS-2-Jan-2027-v7.pdf`](Paper-1-RESULTS-2-Jan-2027-v7.pdf) | Byte-for-byte copy of the v7 PDF |
+| [`Paper-1-RESULTS-2-Jan-2027-v8.pdf`](Paper-1-RESULTS-2-Jan-2027-v8.pdf) | Byte-for-byte copy of the v8 PDF (current paper) |
 | [`trillion-scale-dynamic-looping-moe.tex`](trillion-scale-dynamic-looping-moe.tex) | LaTeX source of the paper |
 | [`ERRATA.md`](ERRATA.md) | Item-by-item audit revision log (29 December 2026 to 2 January 2027) |
 | [`kaggle_t4_rerun_gsm8k_100q.ipynb`](kaggle_t4_rerun_gsm8k_100q.ipynb) | Self-contained Kaggle T4 rerun notebook for 100-question GSM8K (stop-string, warmup, rotated order, 3 repeats, incremental JSON save) |
