@@ -84,7 +84,7 @@ This paper is a \emph{systems design and validation architecture}, not an empiri
 \section{Introduction and Target Systems Regime}
 \label{sec:intro}
 
-Weight-tied depth recurrence---applying a shared block of transformer layers $K$ times per token---trades HBM parameter capacity for compute per token. In late 2026, fixed-depth looped MoEs crossed into production frontier scale: Xiaomi MiMiMo-700B executes a fixed 2-pass loop over a 22-layer MoE block ($+0.74\%$ parameters)~\cite{mimimo2026}, GLM-5.4 (750B) runs layers 27--54 twice on shared weights with a residual damp gate~\cite{fireworks2026}, and public disclosures on the SpaceXAI Grok~4.8 training regime (December~24--26, 2026) describe a 1.8T looped MoE (``xGift'') in RL alongside a 3.6T looped MoE (``xMas'') teacher and RL evaluator training over $\sim 130\text{T}$ tokens in $\sim 20$ days on 220,000 NVIDIA GB300 GPUs. That cluster runs a custom plain-C training stack with heavy pipeline parallelism (PP) and BF16/NVFP4 mixed precision, pushing median rack power from 91~kW (67\% of 136~kW MaxP) on a 1.6T baseline to 124~kW (91\% MaxP) on the 3.6T looped model, while the RL infrastructure lags pretraining. On December~26, 2026, Elon Musk summarized the next architectural target in four words: \emph{``Dynamic looping is next.''}
+Weight-tied depth recurrence---applying a shared block of transformer layers $K$ times per token---trades HBM parameter capacity for compute per token. In late 2026, fixed-depth looped MoEs crossed into production frontier scale: Xiaomi MiMiMo-700B executes a fixed 2-pass loop over a 22-layer MoE block ($+0.74\%$ parameters)~\cite{mimimo2026}, GLM-5.4 (750B) runs layers 27--54 twice on shared weights with a residual damp gate~\cite{fireworks2026}, and public disclosures on the SpaceX Super Intelligence Grok~4.8 training regime (December~24--26, 2026) describe a 1.8T looped MoE (``xGift'') in RL alongside a 3.6T looped MoE (``xMas'') teacher and RL evaluator training over $\sim 130\text{T}$ tokens in $\sim 20$ days on 220,000 NVIDIA GB300 GPUs. That cluster runs a custom plain-C training stack with heavy pipeline parallelism (PP) and BF16/NVFP4 mixed precision, pushing median rack power from 91~kW (67\% of 136~kW MaxP) on a 1.6T baseline to 124~kW (91\% MaxP) on the 3.6T looped model, while the RL infrastructure lags pretraining. On December~26, 2026, Elon Musk summarized the next architectural target in four words: \emph{``Dynamic looping is next.''}
 
 Turning that target into wall-clock savings on 220,000 GPUs is a systems problem, not merely a gating-loss problem. A theoretical FLOP reduction from skipping loop iterations on easy tokens evaporates immediately if:
 \begin{enumerate}
@@ -831,7 +831,7 @@ A separate Kaggle T4 rerun of Gate 2 and Gate 2B serving is reported in Table~\r
 \scriptsize
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.08}
-\caption{\textbf{NEW DATA.} Kaggle short rerun of batched serving (unsampled Table 10 timing, mean $\pm$ sample std over 3 repeats; data from the 1 January 2027 rerun file).}
+\caption{\textbf{NEW DATA.} Kaggle short rerun of batched serving (serving speeds from that rerun's unsampled timing fields, mean $\pm$ sample std over 3 repeats; data from the 1 January 2027 rerun file).}
 \label{tab:gsm8k_serving_short_new}
 \begin{tabular}{@{}clcccccc@{}}
 \toprule
@@ -1306,11 +1306,11 @@ This run used \texttt{ByteDance/Ouro-2.6B} in BF16 on one NVIDIA B200 (\texttt{s
 \toprule
 \textbf{Mode} & \textbf{Correct} & \textbf{Acc.} & \textbf{Depth} & \textbf{Loop steps} & \textbf{tok/s} & \textbf{J/tok} & \textbf{\% MaxP} \\
 \midrule
-Static $K{=}4$ & $58/100$ & $58.0\%$ & 4.0 & 1020 & 246.59 & 2.2042 & 54.35 \\
+Static $K{=}4$ & $58/100$ & $58.0\%$ & 4.000 & 1020 & 246.59 & 2.20420 & 54.35 \\
 Barrier, $\tau{=}0.7$ & $69/100$ & $69.0\%$ & 3.484 & 1020 & 268.41 & 2.15438 & 57.82 \\
 FS-CPQ, $\tau{=}0.7$ & $69/100$ & $69.0\%$ & 3.484 & 957 & 269.83 & 2.06278 & 55.66 \\
-Barrier, $\tau{=}0.5$ & $63/100$ & $63.0\%$ & 3.11 & 1020 & 267.64 & 2.15676 & 57.72 \\
-FS-CPQ, $\tau{=}0.5$ & $63/100$ & $63.0\%$ & 3.11 & 834 & 308.11 & 1.79722 & 55.38 \\
+Barrier, $\tau{=}0.5$ & $63/100$ & $63.0\%$ & 3.110 & 1020 & 267.64 & 2.15676 & 57.72 \\
+FS-CPQ, $\tau{=}0.5$ & $63/100$ & $63.0\%$ & 3.110 & 834 & 308.11 & 1.79722 & 55.38 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1602,7 +1602,7 @@ This run tested a single-GPU proof-of-concept of Proposal~B (TS-FB-ESRL, Section
 \toprule
 \textbf{Policy} & \textbf{Correct} & \textbf{Acc.} & \textbf{Mean depth} & \textbf{tok/s} & \textbf{J/tok} & \textbf{Loop red.} \\
 \midrule
-\texttt{static\_k4} & $82/100$ & $82.0\%$ & 4.000 & 3.52 & 19.36944 & $0\%$ \\
+\texttt{static\_k4} & $82/100$ & $82.0\%$ & 4.0000 & 3.52 & 19.36944 & $0.00\%$ \\
 \texttt{ouro\_gate\_tau0.5} & $86/100$ & $86.0\%$ & 3.0798 & 4.54 & 15.00169 & $23.00\%$ \\
 \texttt{ouro\_gate\_tau0.7} & $82/100$ & $82.0\%$ & 3.4941 & 4.03 & 16.90366 & $12.65\%$ \\
 \texttt{stage1\_exit\_head} & $50/100$ & $50.0\%$ & 1.1278 & 11.45 & 5.86499 & $71.81\%$ \\
@@ -1700,16 +1700,16 @@ This run tested whether live adaptive exit, previously measured only on GSM8K ma
 Correct & $88/100$ & $88/100$ & $89/100$ \\
 Accuracy & $88.0\%$ & $88.0\%$ & $89.0\%$ \\
 Accuracy change vs.\ Static (points) & --- & $0.0$ & $+1.0$ \\
-Mean exit depth & $4.0$ & $3.7419$ & $3.2279$ \\
-Mean computed loops/token & $4.0$ & $3.7419$ & $3.2279$ \\
+Mean exit depth & $4.0000$ & $3.7419$ & $3.2279$ \\
+Mean computed loops/token & $4.0000$ & $3.7419$ & $3.2279$ \\
 Exit-depth histogram (L1/L2/L3/L4) & $0/0/0/2350$ & $0/0/604/1736$ & $0/78/1714/630$ \\
-Computed-loop reduction vs.\ Static & $0\%$ & $6.45\%$ & $19.3\%$ \\
+Computed-loop reduction vs.\ Static & $0.00\%$ & $6.45\%$ & $19.30\%$ \\
 Throughput (tok/s) & $5.62$ & $5.79$ & $6.56$ \\
-Throughput change vs.\ Static & $0\%$ & $+3.02\%$ & $+16.73\%$ \\
+Throughput change vs.\ Static & $0.00\%$ & $+3.02\%$ & $+16.73\%$ \\
 Mean power (W) & $64.28$ & $64.65$ & $64.53$ \\
-Energy (J) & $26867.4$ & $26119.56$ & $23828.12$ \\
-Energy (J/tok) & $11.43294$ & $11.16221$ & $9.8382$ \\
-Energy per token reduction vs.\ Static & $0\%$ & $2.37\%$ & $13.95\%$ \\
+Energy (J) & $26867.40$ & $26119.56$ & $23828.12$ \\
+Energy (J/tok) & $11.43294$ & $11.16221$ & $9.83820$ \\
+Energy per token reduction vs.\ Static & $0.00\%$ & $2.37\%$ & $13.95\%$ \\
 Same predicted letter as Static $K{=}4$ & $100/100$ & $100/100$ & $98/100$ \\
 Generated tokens & $2350$ & $2340$ & $2422$ \\
 Wall clock (s) & $417.974$ & $404.042$ & $369.273$ \\
